@@ -59,6 +59,14 @@
       background: var(--soft); color: var(--muted); margin-left: 6px; vertical-align: 2px;
     }
 
+    .tag.area { background: #fdeee4; color: var(--accent); }
+    .seg { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; margin: 0 0 8px; }
+    .seg button {
+      font: inherit; font-size: 0.85rem; font-weight: 600; border: 0; background: none; color: var(--muted);
+      padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    }
+    .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
     .scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 10px 0 6px; }
     .scale div { height: 26px; border-radius: 5px; color: #fff; font-size: 0.75rem; font-weight: 700;
       display: flex; align-items: center; justify-content: center; }
@@ -99,6 +107,11 @@
   <section>
     <h2>Hardest tables in Greater Seattle</h2>
     <p class="sub">Scored by how fast 6:00–7:30 PM tables for two disappear after they're released.</p>
+    <div class="seg" role="tablist" aria-label="Seat type">
+      <button type="button" id="mode-best" class="on" aria-pressed="true">Best seat</button>
+      <button type="button" id="mode-any" aria-pressed="false">Any seat</button>
+    </div>
+    <p class="sub" id="mode-note">Scored on each restaurant's most in-demand seating — e.g. the dining room, not the winter patio; the sushi bar, not the side tables.</p>
     <ul class="list" id="hard"></ul>
   </section>
 
@@ -114,13 +127,14 @@
     <div class="legend"><span>1 · prime time usually open</span><span>10 · gone in seconds</span></div>
     <ul class="how">
       <li><strong>10</strong> gone within ~15 seconds · <strong>9</strong> within a minute · <strong>8</strong> 5 min · <strong>7</strong> 30 min · <strong>6</strong> 2 hours · <strong>5</strong> a day · <strong>4</strong> 3 days · <strong>3</strong> a week · <strong>2</strong> sells out, but slowly · <strong>1</strong> prime time open two weeks out.</li>
-      <li>Resy scores time real releases (median of recent release days; "early" = fewer than 3 so far). OpenTable and Tock scores come from a weekly availability scan: 1–5 are exact, and "6+" means prime time is gone within hours (exact timing coming).</li>
+      <li>Resy scores time real releases (median of recent release days; "early" = fewer than 3 so far). OpenTable, Tock and SevenRooms scores come from a weekly availability scan: 1–5 are exact, and "6+" means prime time is gone within hours (exact timing coming).</li>
+      <li><strong>Best seat</strong> (default) scores each seating area separately — dining room, bar, counter, patio — and rates the restaurant on its hardest one, named next to it. <strong>Any seat</strong> rates how fast every table is gone. Seating details are newer than the scores, so some restaurants show only one so far.</li>
       <li id="easy-line"></li>
     </ul>
   </section>
 
   <footer>
-    Covers Resy, OpenTable and Tock. RezScore only reads public availability;
+    Covers Resy, OpenTable, Tock and SevenRooms. RezScore only reads public availability;
     it never books, holds, or resells reservations, and isn't affiliated with any reservation platform.
   </footer>
 </main>
@@ -150,7 +164,40 @@ function releaseText(r) {
   return `New dates open ${r.daysOut} days ahead at ${r.time}${r.exact ? "" : " (approx.)"}`;
 }
 
+let MODE = "best";
+const NOTES = {
+  best: "Scored on each restaurant's most in-demand seating — e.g. the dining room, not the winter patio; the sushi bar, not the side tables.",
+  any: "Scored on any table at all — patio, bar and side tables included.",
+};
+// The score shown for the current mode: { score (1–10 for color), label, sortKey }.
+function view(v) {
+  if (MODE === "any" && v.anyLabel != null) {
+    const label = String(v.anyLabel);
+    return { score: label === "6+" ? 6 : Number(label), label, sortKey: v.anySortKey ?? Number(label) };
+  }
+  return { score: v.score, label: v.scoreLabel ?? v.score, sortKey: v.sortKey ?? v.score };
+}
+function setMode(m) {
+  MODE = m;
+  for (const k of ["best", "any"]) {
+    const b = document.getElementById(`mode-${k}`);
+    b.classList.toggle("on", k === m); b.setAttribute("aria-pressed", String(k === m));
+  }
+  document.getElementById("mode-note").textContent = NOTES[m];
+  render();
+}
+document.getElementById("mode-best").onclick = () => setMode("best");
+document.getElementById("mode-any").onclick = () => setMode("any");
+
+function areasText(v) {
+  if (!v.areas) return "";
+  return Object.entries(v.areas).sort((a, b) => (b[1] === "6+" ? 6.5 : +b[1]) - (a[1] === "6+" ? 6.5 : +a[1]))
+    .map(([a, sc]) => `${a} ${sc}/10`).join(" · ");
+}
+
 function row(v) {
+  const vw = view(v);
+  v = { ...v, score: vw.score, scoreLabel: vw.label };
   const label = v.scoreLabel ?? v.score;
   const badge = v.score != null
     ? `<div class="badge" style="background:${color(v.score)}">${esc(label)}<small>/10</small></div>`
@@ -158,18 +205,19 @@ function row(v) {
   const early = (v.score != null && v.provisional ? `<span class="tag">early</span>` : "") +
     (v.platform && v.platform !== "Resy" ? `<span class="tag">${esc(v.platform)}</span>` : "") +
     (v.scoreLabel === "6+" ? `<span class="tag">exact score coming</span>` : "");
-  const bits = [v.neighborhood, releaseText(v.release)].filter(Boolean).map(esc).join(" · ");
+  const where = MODE === "best" && v.area ? `<span class="tag area">${esc(v.area)}</span>` : "";
+  const bits = [areasText(v), v.neighborhood, releaseText(v.release)].filter(Boolean).map(esc).join(" · ");
   return `<li class="item">${badge}<div>
-    <div class="name"><a href="${esc(v.bookUrl)}" target="_blank" rel="noopener">${esc(v.name)}</a>${early}</div>
+    <div class="name"><a href="${esc(v.bookUrl)}" target="_blank" rel="noopener">${esc(v.name)}</a>${where}${early}</div>
     <div class="detail">${bits || "&nbsp;"}</div></div></li>`;
 }
 
 function render() {
   const venues = DATA.venues;
-  const hard = venues.filter((v) => v.score >= 2)
-    .sort((a, b) => (b.sortKey ?? b.score) - (a.sortKey ?? a.score) || a.name.localeCompare(b.name));
+  const hard = venues.filter((v) => view(v).score >= 2)
+    .sort((a, b) => view(b).sortKey - view(a).sortKey || a.name.localeCompare(b.name));
   const measuring = venues.filter((v) => v.status === "measuring");
-  const easy = venues.filter((v) => v.score === 1);
+  const easy = venues.filter((v) => view(v).score === 1);
 
   document.getElementById("hard").innerHTML = hard.length
     ? hard.map(row).join("")
@@ -182,7 +230,7 @@ function render() {
   const updated = DATA.updatedAt ? new Date(DATA.updatedAt).toLocaleString("en-US",
     { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" }) : "—";
   document.getElementById("meta").textContent =
-    `Greater Seattle · ${venues.length} restaurants on Resy, OpenTable & Tock · updated ${updated}`;
+    `Greater Seattle · ${venues.length} restaurants on Resy, OpenTable, Tock & SevenRooms · updated ${updated}`;
 
   const withRule = venues.filter((v) => v.release).sort((a, b) => a.name.localeCompare(b.name));
   const sel = document.getElementById("venue");
