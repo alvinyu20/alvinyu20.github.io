@@ -59,6 +59,8 @@
       background: var(--soft); color: var(--muted); margin-left: 6px; vertical-align: 2px;
     }
 
+    .count { font-weight: 400; color: var(--muted); font-size: 0.9em; }
+    details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 0.9rem; margin: 4px 0 8px; }
     .advice { font-size: 0.88rem; font-weight: 600; color: var(--ink); margin-top: 2px; }
     .tag.area { background: #fdeee4; color: var(--accent); }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -124,9 +126,9 @@
   </section>
 
   <section id="measuring-section" hidden>
-    <h2>Being measured</h2>
-    <p class="sub">These sell out, but we haven't timed enough releases yet.</p>
-    <ul class="list" id="measuring"></ul>
+    <h2>Being measured <span id="measuring-count" class="count"></span></h2>
+    <p class="sub">Not fully evaluated yet: a score appears once both nights (and, for best seat, every seating area) have enough evidence.</p>
+    <details id="measuring-details"><summary>Show restaurants</summary><ul class="list" id="measuring"></ul></details>
   </section>
 
   <section>
@@ -185,20 +187,18 @@ const DAY_NOTES = {
 };
 const num = (l) => (l == null ? null : l === "6+" ? 6 : Number(l));
 // The score shown for the current filters: { score (1–10 for color), label, sortKey, area, areas }.
+// A number appears only when the restaurant is fully evaluated for the selected days and seats:
+// every open night (and, for best seat, every seating area) decided. Otherwise it's "being measured".
 function view(v) {
   const g = v.groups?.[DAY];
-  if (g) {
-    const label = MODE === "any" ? g.any : g.best;
-    return { score: num(label), label, sortKey: label === "6+" ? 6.5 : num(label) ?? -1,
-      area: MODE === "best" ? g.area : null, areas: g.areas, inferred: g.inferred,
-      how: MODE === "any" ? g.anyHow : g.how, days: g.days };
+  const label = g ? (MODE === "any" ? g.any : g.best) : null;
+  if (!g || label == null || v.provisional) {
+    const first = v.provisional && label != null ? label : null;
+    return { score: null, label: null, sortKey: -1, first };
   }
-  if (DAY === "wd") return { score: null, label: null, sortKey: -1 };
-  if (MODE === "any" && v.anyLabel != null) {
-    const label = String(v.anyLabel);
-    return { score: num(label), label, sortKey: v.anySortKey ?? num(label), areas: v.areas };
-  }
-  return { score: v.score, label: v.scoreLabel ?? v.score, sortKey: v.sortKey ?? v.score, area: v.area, areas: v.areas };
+  return { score: num(label), label, sortKey: label === "6+" ? 6.5 : num(label) ?? -1,
+    area: MODE === "best" ? g.area : null, areas: g.areas, inferred: g.inferred,
+    how: MODE === "any" ? g.anyHow : g.how, days: g.days };
 }
 function setFilter(kind, value) {
   if (kind === "mode") MODE = value; else DAY = value;
@@ -239,14 +239,14 @@ function advice(v, vw) {
 
 function row(v) {
   const vw = view(v);
-  const tip = advice(v, vw);
+  const tip = advice(v, vw) + (vw.inferred && vw.label ? " (assumed: Fri & Sat are open, weeknights not measured yet)" : "");
   const dayNote = DAY === "wd" && vw.days ? `measured on ${vw.days.map((d) => DOW[d]).join(" & ")} (closed Tue & Wed)` : "";
   v = { ...v, score: vw.score, scoreLabel: vw.label, area: vw.area, areas: vw.areas };
   const label = v.scoreLabel ?? v.score;
   const badge = v.score != null
     ? `<div class="badge" style="background:${color(v.score)}">${esc(label)}<small>/10</small></div>`
     : `<div class="badge pending">measuring</div>`;
-  const early = (v.score != null && v.provisional ? `<span class="tag">early</span>` : "") +
+  const early = (vw.first != null ? `<span class="tag">first reading ${esc(vw.first)}/10</span>` : "") +
     (v.platform && v.platform !== "Resy" ? `<span class="tag">${esc(v.platform)}</span>` : "") +
     (v.scoreLabel === "6+" ? `<span class="tag">exact score coming</span>` : "");
   const where = v.area ? `<span class="tag area">${esc(v.area)}</span>` : "";
@@ -262,7 +262,8 @@ function render() {
   const venues = DATA.venues;
   const hard = venues.filter((v) => view(v).score >= 2)
     .sort((a, b) => view(b).sortKey - view(a).sortKey || a.name.localeCompare(b.name));
-  const measuring = venues.filter((v) => v.status === "measuring" && view(v).score == null);
+  const measuring = venues.filter((v) => view(v).score == null)
+    .sort((a, b) => (view(b).first != null) - (view(a).first != null) || a.name.localeCompare(b.name));
   const easy = venues.filter((v) => view(v).score === 1);
 
   document.getElementById("hard").innerHTML = hard.length
@@ -270,9 +271,9 @@ function render() {
     : `<li class="empty">First scores are being measured — check back in a few days.</li>`;
   document.getElementById("measuring").innerHTML = measuring.map(row).join("");
   document.getElementById("measuring-section").hidden = !measuring.length;
+  document.getElementById("measuring-count").textContent = measuring.length ? `(${measuring.length})` : "";
   document.getElementById("easy-line").textContent =
-    `${easy.length} other Greater Seattle restaurants we checked usually have prime-time tables available (1/10)` +
-    (DAY === "wd" ? `; ${venues.filter((v) => view(v).score == null).length} don't have a weekday score yet.` : ".");
+    `${easy.length} other Greater Seattle restaurants we checked usually have prime-time tables available (1/10).`;
 
   const updated = DATA.updatedAt ? new Date(DATA.updatedAt).toLocaleString("en-US",
     { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" }) : "—";
