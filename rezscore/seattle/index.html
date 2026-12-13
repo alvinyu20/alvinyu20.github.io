@@ -59,6 +59,7 @@
       background: var(--soft); color: var(--muted); margin-left: 6px; vertical-align: 2px;
     }
 
+    .advice { font-size: 0.88rem; font-weight: 600; color: var(--ink); margin-top: 2px; }
     .tag.area { background: #fdeee4; color: var(--accent); }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; }
     .seg { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; margin: 0 0 8px; }
@@ -131,10 +132,11 @@
   <section>
     <h2>The scale</h2>
     <div class="scale" id="scale"></div>
-    <div class="legend"><span>1 · prime time usually open</span><span>10 · gone in seconds</span></div>
+    <div class="legend"><span>1 · open a few days out</span><span>5 · book 4+ weeks ahead</span><span>10 · gone in seconds</span></div>
     <ul class="how">
-      <li><strong>10</strong> gone within ~15 seconds · <strong>9</strong> within a minute · <strong>8</strong> 5 min · <strong>7</strong> 30 min · <strong>6</strong> 2 hours · <strong>5</strong> a day · <strong>4</strong> 3 days · <strong>3</strong> a week · <strong>2</strong> sells out, but slowly · <strong>1</strong> prime time open two weeks out.</li>
-      <li>Resy scores time real releases (median of recent release days; "early" = fewer than 3 so far). OpenTable, Tock and SevenRooms scores come from a weekly availability scan: 1–5 are exact, and "6+" means prime time is gone within hours (exact timing coming).</li>
+      <li><strong>6–10: gone the day they're released</strong> — be online when new dates open. <strong>10</strong> gone within ~15 seconds · <strong>9</strong> a minute · <strong>8</strong> 5 min · <strong>7</strong> 30 min · <strong>6</strong> 2 hours · <strong>6+</strong> the same day (exact minute coming).</li>
+      <li><strong>1–5: they last past release day</strong> — scored by how far ahead you need to book. <strong>5</strong> sold out 4+ weeks ahead · <strong>4</strong> 2–4 weeks · <strong>3</strong> 1–2 weeks · <strong>2</strong> under a week · <strong>1</strong> usually open a few days out.</li>
+      <li>Resy release times are measured on every release; OpenTable, Tock and SevenRooms get the same timing once a weekly scan finds them at 6+.</li>
       <li><strong>Fri &amp; Sat</strong> (default) and <strong>Weekdays</strong> are scored separately, the same way on every platform: each Friday/Saturday (or Tuesday/Wednesday) date is followed after it's released, and the restaurant is rated on the harder of the two nights.</li>
       <li><strong>Best seat</strong> (default) scores each seating area separately — dining room, bar, counter, patio — and rates the restaurant on its hardest one, named next to it. <strong>Any seat</strong> rates how fast every table is gone. Seating details are newer than the scores, so some restaurants show only one so far.</li>
       <li id="easy-line"></li>
@@ -179,7 +181,7 @@ const NOTES = {
 };
 const DAY_NOTES = {
   fs: "Friday & Saturday nights (the harder of the two).",
-  wd: "Weeknights, measured on Tuesdays & Wednesdays (the harder of the two).",
+  wd: "Weeknights, measured on Tuesdays & Wednesdays (the harder of the two; other weeknights if a restaurant is closed both).",
 };
 const num = (l) => (l == null ? null : l === "6+" ? 6 : Number(l));
 // The score shown for the current filters: { score (1–10 for color), label, sortKey, area, areas }.
@@ -188,7 +190,8 @@ function view(v) {
   if (g) {
     const label = MODE === "any" ? g.any : g.best;
     return { score: num(label), label, sortKey: label === "6+" ? 6.5 : num(label) ?? -1,
-      area: MODE === "best" ? g.area : null, areas: g.areas, inferred: g.inferred };
+      area: MODE === "best" ? g.area : null, areas: g.areas, inferred: g.inferred,
+      how: MODE === "any" ? g.anyHow : g.how, days: g.days };
   }
   if (DAY === "wd") return { score: null, label: null, sortKey: -1 };
   if (MODE === "any" && v.anyLabel != null) {
@@ -218,8 +221,26 @@ function areasText(areas) {
     .map(([a, sc]) => `${a} ${sc}/10`).join(" · ");
 }
 
+// What to do, from the score: 6–10 = be online at release; 1–5 = how far ahead to book.
+const LEAD_TEXT = {
+  "5": "Book 4+ weeks ahead", "4": "Book 2–4 weeks ahead", "3": "Book 1–2 weeks ahead",
+  "2": "Book a few days ahead", "1": "Usually open a few days out",
+};
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function advice(v, vw) {
+  const s = vw.label;
+  if (s == null) return "";
+  if (num(s) >= 6) {
+    const r = v.release;
+    return r ? `Be online at ${r.time}, ${r.daysOut} days before${r.exact ? "" : " (approx.)"}` : "Gone the day it's released";
+  }
+  return vw.how === "lead" || s === "1" ? LEAD_TEXT[s] || "" : "";
+}
+
 function row(v) {
   const vw = view(v);
+  const tip = advice(v, vw);
+  const dayNote = DAY === "wd" && vw.days ? `measured on ${vw.days.map((d) => DOW[d]).join(" & ")} (closed Tue & Wed)` : "";
   v = { ...v, score: vw.score, scoreLabel: vw.label, area: vw.area, areas: vw.areas };
   const label = v.scoreLabel ?? v.score;
   const badge = v.score != null
@@ -229,9 +250,11 @@ function row(v) {
     (v.platform && v.platform !== "Resy" ? `<span class="tag">${esc(v.platform)}</span>` : "") +
     (v.scoreLabel === "6+" ? `<span class="tag">exact score coming</span>` : "");
   const where = v.area ? `<span class="tag area">${esc(v.area)}</span>` : "";
-  const bits = [areasText(v.areas), v.neighborhood, releaseText(v.release)].filter(Boolean).map(esc).join(" · ");
+  const bits = [areasText(v.areas), v.neighborhood, dayNote, tip.startsWith("Be online") ? "" : releaseText(v.release)]
+    .filter(Boolean).map(esc).join(" · ");
   return `<li class="item">${badge}<div>
     <div class="name"><a href="${esc(v.bookUrl)}" target="_blank" rel="noopener">${esc(v.name)}</a>${where}${early}</div>
+    ${tip ? `<div class="advice">${esc(tip)}</div>` : ""}
     <div class="detail">${bits || "&nbsp;"}</div></div></li>`;
 }
 
