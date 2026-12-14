@@ -80,6 +80,10 @@
     button.link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; font-weight: 600; }
     footer { color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--line); padding-top: 16px; }
     .empty { color: var(--muted); font-style: italic; padding: 10px 0; }
+    .prog { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
+    .bar { flex: 0 0 90px; height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--accent); }
+    .needs { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -127,7 +131,7 @@
 
   <section id="measuring-section" hidden>
     <h2>Being measured <span id="measuring-count" class="count"></span></h2>
-    <p class="sub">Not fully evaluated yet: a score appears once both nights (and, for best seat, every seating area) have enough evidence.</p>
+    <p class="sub">Not fully evaluated yet: a score appears once both nights (and, for best seat, every seating area) have enough evidence. The bar counts the night-and-seating pieces already decided — it's a count of evidence, not a time estimate. Closest to done first.</p>
     <details id="measuring-details"><summary>Show restaurants</summary><ul class="list" id="measuring"></ul></details>
   </section>
 
@@ -139,7 +143,7 @@
       <li><strong>6–10: gone the day they're released</strong> — be online when new dates open. <strong>10</strong> gone within ~15 seconds · <strong>9</strong> a minute · <strong>8</strong> 5 min · <strong>7</strong> 30 min · <strong>6</strong> 2 hours · <strong>6+</strong> the same day (exact minute coming).</li>
       <li><strong>1–5: they last past release day</strong> — scored by how far ahead you need to book. <strong>5</strong> sold out 4+ weeks ahead · <strong>4</strong> 2–4 weeks · <strong>3</strong> 1–2 weeks · <strong>2</strong> under a week · <strong>1</strong> usually open a few days out.</li>
       <li>Resy release times are measured on every release; OpenTable, Tock and SevenRooms get the same timing once a weekly scan finds them at 6+.</li>
-      <li><strong>Fri &amp; Sat</strong> (default) and <strong>Weekdays</strong> are scored separately, the same way on every platform: each Friday/Saturday (or Tuesday/Wednesday) date is followed after it's released, and the restaurant is rated on the harder of the two nights.</li>
+      <li><strong>Fri &amp; Sat</strong> (default) and <strong>Weekdays</strong> are scored separately, the same way on every platform: each night is looked at a few days, then 1, 2 and 4 weeks ahead (stopping once tables are open), and on release day if it's still gone 4 weeks out. The restaurant is rated on the harder of the two nights.</li>
       <li><strong>Best seat</strong> (default) scores each seating area separately — dining room, bar, counter, patio — and rates the restaurant on its hardest one, named next to it. <strong>Any seat</strong> rates how fast every table is gone. Seating details are newer than the scores, so some restaurants show only one so far.</li>
       <li id="easy-line"></li>
     </ul>
@@ -237,6 +241,44 @@ function advice(v, vw) {
   return vw.how === "lead" || s === "1" ? LEAD_TEXT[s] || "" : "";
 }
 
+// Progress for the current filters: { frac, text, needs, next } — facts only (pieces decided, looks still
+// needed, when the next look is scheduled); never a guess at a score or a date.
+function progressInfo(v) {
+  const g = v.groups?.[DAY];
+  const p = g?.progress?.[MODE];
+  const resy = v.platform === "Resy";
+  if (resy && v.provisional) {
+    const n = Math.min(v.timedReleases || 0, 3);
+    return { frac: n / 3, text: `${n} of 3 timed releases`, needs: "", next: v.nextLook };
+  }
+  if (!p || !p.total) {
+    if (resy) return { frac: 0, text: "no timed release yet", needs: "", next: v.nextLook };
+    return { frac: 0, text: "not looked at yet", needs: "", next: v.nextLook };
+  }
+  const say = (need) => (resy && need === "release-day look" ? "a timed release" : need);
+  const byKey = new Map();
+  for (const n of p.needs || []) {
+    const k = `${n.night || ""}|${n.need}`;
+    if (!byKey.has(k)) byKey.set(k, { night: n.night, need: say(n.need), areas: [] });
+    if (n.area) byKey.get(k).areas.push(n.area);
+  }
+  const parts = [...byKey.values()].map((x) =>
+    `${x.night ? `${x.night}${x.areas.length ? ` (${x.areas.join(", ")})` : ""}: ` : ""}${x.need}`);
+  const needs = parts.length ? `Still needed — ${parts.slice(0, 3).join(" · ")}${parts.length > 3 ? ` · +${parts.length - 3} more` : ""}` : "";
+  return { frac: p.done / p.total, text: `${p.done} of ${p.total} pieces decided`, needs, next: v.nextLook };
+}
+function nextText(n) {
+  if (n == null) return "";
+  if (n === "queued") return "next look: in the queue";
+  if (n === "daily") return "looked at daily";
+  if (n === "every release") return "timed at every release";
+  if (typeof n === "number") {
+    const d = new Date(n);
+    return `next look: ${d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Los_Angeles" })}`;
+  }
+  return "";
+}
+
 function row(v) {
   const vw = view(v);
   const tip = advice(v, vw) + (vw.inferred && vw.label ? " (assumed: Fri & Sat are open, weeknights not measured yet)" : "");
@@ -252,10 +294,18 @@ function row(v) {
   const where = v.area ? `<span class="tag area">${esc(v.area)}</span>` : "";
   const bits = [areasText(v.areas), v.neighborhood, dayNote, tip.startsWith("Be online") ? "" : releaseText(v.release)]
     .filter(Boolean).map(esc).join(" · ");
+  let prog = "";
+  if (v.score == null) {
+    const pi = progressInfo(v);
+    const pct = Math.round(pi.frac * 100);
+    prog = `<div class="prog"><span class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span>` +
+      `<span>${esc([pi.text, nextText(pi.next)].filter(Boolean).join(" · "))}</span></div>` +
+      (pi.needs ? `<div class="needs">${esc(pi.needs)}</div>` : "");
+  }
   return `<li class="item">${badge}<div>
     <div class="name"><a href="${esc(v.bookUrl)}" target="_blank" rel="noopener">${esc(v.name)}</a>${where}${early}</div>
     ${tip ? `<div class="advice">${esc(tip)}</div>` : ""}
-    <div class="detail">${bits || "&nbsp;"}</div></div></li>`;
+    <div class="detail">${bits || "&nbsp;"}</div>${prog}</div></li>`;
 }
 
 function render() {
@@ -263,7 +313,8 @@ function render() {
   const hard = venues.filter((v) => view(v).score >= 2)
     .sort((a, b) => view(b).sortKey - view(a).sortKey || a.name.localeCompare(b.name));
   const measuring = venues.filter((v) => view(v).score == null)
-    .sort((a, b) => (view(b).first != null) - (view(a).first != null) || a.name.localeCompare(b.name));
+    .map((v) => ({ v, f: progressInfo(v).frac }))
+    .sort((a, b) => b.f - a.f || a.v.name.localeCompare(b.v.name)).map((x) => x.v);
   const easy = venues.filter((v) => view(v).score === 1);
 
   document.getElementById("hard").innerHTML = hard.length
