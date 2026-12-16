@@ -58,6 +58,7 @@
     .stage { display: grid; grid-template-columns: 400px 1fr; height: calc(100% - var(--bar-h)); min-height: 420px; }
     .side { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; position: relative; }
     #map { height: 100%; background: #e8ecea; }
+    .base-tiles { filter: grayscale(1) contrast(0.82) brightness(1.08); }
 
     .summary { padding: 12px 18px; font-size: 0.86rem; color: var(--muted); border-bottom: 1px solid var(--line); }
     .summary strong { color: var(--ink); }
@@ -135,9 +136,31 @@
     .dlg .scale-legend { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
     .dlg footer { margin-top: 18px; font-size: 0.82rem; color: var(--muted); }
 
+    /* Score range: two handles on a track that is the score scale itself. */
+    .range { display: inline-flex; align-items: center; gap: 10px; }
+    .range-label { font-size: 0.86rem; font-weight: 600; color: var(--muted); white-space: nowrap; min-width: 92px; }
+    .range-label b { color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 0.98rem; }
+    .dual { position: relative; width: 230px; height: 28px; }
+    .dual .track { position: absolute; left: 0; right: 0; top: 9px; height: 10px; border-radius: 5px;
+      background: linear-gradient(90deg, var(--s1) 0 10%, var(--s2) 10% 20%, var(--s3) 20% 30%, var(--s4) 30% 40%, var(--s5) 40% 50%,
+        var(--s6) 50% 60%, var(--s7) 60% 70%, var(--s8) 70% 80%, var(--s9) 80% 90%, var(--s10) 90% 100%); }
+    .dual .shade { position: absolute; top: 8px; height: 12px; background: rgba(243,245,242,.85); }
+    .dual .shade.lo { left: -1px; border-radius: 6px 0 0 6px; }
+    .dual .shade.hi { right: -1px; border-radius: 0 6px 6px 0; }
+    /* Each handle stops on the middle of its score's color block: the inputs span block 1's center to block 10's. */
+    .dual input { position: absolute; top: 0; bottom: 0; left: calc(5% - 9px); right: calc(5% - 9px); width: calc(90% + 18px);
+      margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+    .dual input::-webkit-slider-runnable-track { background: none; height: 28px; }
+    .dual input::-moz-range-track { background: none; }
+    .dual input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 18px; height: 18px; margin-top: 5px; border-radius: 50%;
+      background: #fff; border: 3px solid var(--ink); cursor: grab; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+    .dual input::-moz-range-thumb { pointer-events: auto; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); cursor: grab; }
+    .dual input:focus-visible { outline: none; }
+    .dual input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .dual input:focus-visible::-moz-range-thumb { outline: 3px solid var(--focus); outline-offset: 2px; }
+
     .filter-toggle { display: none; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 12px; font-weight: 600; cursor: pointer; }
     .filter-toggle[aria-expanded="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .short { display: none; }
 
     /* ---------- small screens: map on top, list below, filters behind a button */
     @media (max-width: 899px) {
@@ -150,8 +173,8 @@
       .filter-toggle { order: 4; display: inline-block; }
       .filters { display: none; }
       .filters.open { display: flex; }
-      .long { display: none; }
-      .short { display: inline; }
+      .range { width: 100%; }
+      .dual { flex: 1; width: auto; }
       .stage { display: flex; flex-direction: column; height: auto; }
       #map { height: 56vh; order: 1; }
       .side { order: 2; border-right: 0; overflow: visible; }
@@ -188,10 +211,15 @@
         <button type="button" data-mode="best" aria-pressed="true">Best seat</button>
         <button type="button" data-mode="any" aria-pressed="false">Any seat</button>
       </div>
-      <div class="seg" role="group" aria-label="How hard">
-        <button type="button" data-min="0" aria-pressed="true">All</button>
-        <button type="button" data-min="2" aria-pressed="false"><span class="long">Book ahead or harder</span><span class="short">2 and up</span></button>
-        <button type="button" data-min="6" aria-pressed="false"><span class="long">Gone on release day</span><span class="short">6 and up</span></button>
+      <div class="range" role="group" aria-labelledby="range-label">
+        <span class="range-label" id="range-label">Score <b id="range-text">6–10</b></span>
+        <div class="dual" id="dual">
+          <div class="track" aria-hidden="true"></div>
+          <div class="shade lo" id="shade-lo" aria-hidden="true"></div>
+          <div class="shade hi" id="shade-hi" aria-hidden="true"></div>
+          <input type="range" id="rmin" min="1" max="10" step="1" value="6" aria-label="Lowest score">
+          <input type="range" id="rmax" min="1" max="10" step="1" value="10" aria-label="Highest score">
+        </div>
       </div>
       <span class="chips" id="platforms" role="group" aria-label="Booking platforms"></span>
       <label class="check"><input type="checkbox" id="show-measuring"> Show restaurants still being measured</label>
@@ -252,7 +280,7 @@ function prettyDate(date) {
 const CITY = (location.pathname.match(/\/rezscore\/([a-z-]+)\/?/) || [])[1] || new URLSearchParams(location.search).get("city") || "seattle";
 
 // ---------------------------------------------------------------- state
-const S = { day: "fs", mode: "best", min: 0, measuring: false, platforms: new Set(), q: "", sel: null };
+const S = { day: "fs", mode: "best", lo: 6, hi: 10, measuring: false, platforms: new Set(), q: "", sel: null };
 let DATA = null, map = null, layer = null, markers = new Map();
 
 // The score for the current filters. A number appears only when the restaurant is fully evaluated
@@ -321,8 +349,8 @@ function badgeHtml(vw, big = false) {
 // ---------------------------------------------------------------- filtering
 function matches(v) {
   const vw = view(v);
-  if (vw.score == null && !S.measuring) return false;
-  if (S.min && !(vw.score >= S.min)) return false;
+  if (vw.score == null) { if (!S.measuring) return false; }
+  else if (vw.score < S.lo || vw.score > S.hi) return false; // "6+" counts as 6
   if (S.platforms.size && !S.platforms.has(v.platform)) return false;
   if (S.q) {
     const hay = `${v.name} ${v.neighborhood || ""} ${v.platform}`.toLowerCase();
@@ -360,10 +388,17 @@ function renderList(shown) {
   if (scored.length) html += `<ul class="list">${scored.map(rowHtml).join("")}</ul>`;
   if (measuring.length) html += `<h3>Still being measured (${measuring.length})</h3><ul class="list">${measuring.map(rowHtml).join("")}</ul>`;
   if (!shown.length) {
-    const hidden = DATA.venues.filter((v) => view(v).score == null).length;
-    html = `<div class="empty">Try a different search or fewer filters.${!S.measuring && hidden ? ` ${hidden} restaurants are still being measured.<br><button class="btn ghost" type="button" id="empty-measuring">Show them too</button>` : ""}</div>`;
+    const scoredAll = DATA.venues.filter((v) => view(v).score != null);
+    const inRange = scoredAll.filter((v) => view(v).score >= S.lo && view(v).score <= S.hi).length;
+    const hidden = DATA.venues.length - scoredAll.length;
+    const parts = [];
+    if (!inRange && (S.lo > 1 || S.hi < 10)) parts.push(`No restaurant here has a score of ${S.lo === S.hi ? S.lo : `${S.lo}–${S.hi}`} yet.<br><button class="btn ghost" type="button" id="empty-widen">Show every score (1–10)</button>`);
+    else parts.push("Try a different search or fewer filters.");
+    if (!S.measuring && hidden) parts.push(`${hidden} restaurants are still being measured.<br><button class="btn ghost" type="button" id="empty-measuring">Show them too</button>`);
+    html = `<div class="empty">${parts.join("<br><br>")}</div>`;
   }
   document.getElementById("results").innerHTML = html;
+  document.getElementById("empty-widen")?.addEventListener("click", () => { setRange(1, 10); render({ keepMapView: true }); });
   document.getElementById("empty-measuring")?.addEventListener("click", () => {
     document.getElementById("show-measuring").checked = true; S.measuring = true; render();
   });
@@ -382,9 +417,11 @@ function pinIcon(vw, selected) {
 function initMap() {
   const c = DATA.center || { lat: 47.6062, lon: -122.3321 };
   map = L.map("map", { zoomControl: true, preferCanvas: false }).setView([c.lat, c.lon], 11);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-    maxZoom: 19, subdomains: "abcd",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  // OpenStreetMap's own tiles (no key needed), greyed out in CSS so the score pins stand out.
+  // (CARTO's light tiles now require an API key.)
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, className: "base-tiles",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
   layer = L.layerGroup().addTo(map);
   const legend = L.control({ position: "bottomleft" });
@@ -506,7 +543,29 @@ function pressGroup(attr, value) {
 }
 for (const b of document.querySelectorAll("[data-day]")) b.onclick = () => { S.day = b.dataset.day; pressGroup("day", S.day); render({ keepMapView: true }); };
 for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => { S.mode = b.dataset.mode; pressGroup("mode", S.mode); render({ keepMapView: true }); };
-for (const b of document.querySelectorAll("[data-min]")) b.onclick = () => { S.min = Number(b.dataset.min); pressGroup("min", S.min); render({ keepMapView: true }); };
+function setRange(lo, hi, from) {
+  const rmin = document.getElementById("rmin"), rmax = document.getElementById("rmax");
+  lo = Math.max(1, Math.min(10, lo)); hi = Math.max(1, Math.min(10, hi));
+  if (lo > hi) { if (from === "min") hi = lo; else lo = hi; }
+  S.lo = lo; S.hi = hi;
+  rmin.value = lo; rmax.value = hi;
+  // Keep the lower handle grabbable when both sit at the top.
+  rmin.style.zIndex = lo >= 9 ? 3 : 1; rmax.style.zIndex = 2;
+  document.getElementById("range-text").textContent = lo === hi ? `${lo}` : `${lo}–${hi}`;
+  rmin.setAttribute("aria-valuetext", `Lowest score ${lo}`); rmax.setAttribute("aria-valuetext", `Highest score ${hi}`);
+  // Dim the scores outside the range (each score is a tenth of the track).
+  document.getElementById("shade-lo").style.width = lo > 1 ? `calc(${(lo - 1) * 10}% + 1px)` : "0";
+  document.getElementById("shade-hi").style.width = hi < 10 ? `calc(${(10 - hi) * 10}% + 1px)` : "0";
+}
+let rTimer = null;
+for (const [id, which] of [["rmin", "min"], ["rmax", "max"]]) {
+  document.getElementById(id).addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    if (which === "min") setRange(v, S.hi, "min"); else setRange(S.lo, v, "max");
+    clearTimeout(rTimer); rTimer = setTimeout(() => render({ keepMapView: true }), 60);
+  });
+}
+setRange(S.lo, S.hi);
 document.getElementById("filter-toggle").onclick = (e) => {
   const open = document.getElementById("filters").classList.toggle("open");
   e.currentTarget.setAttribute("aria-expanded", String(open));
