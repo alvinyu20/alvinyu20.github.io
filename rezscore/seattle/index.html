@@ -4,233 +4,274 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RezScore Seattle — How fast tables go, and when they drop</title>
-  <meta name="description" content="RezScore rates how hard it is to get a restaurant reservation in Greater Seattle, and tells you exactly when your date's tables are released.">
+  <meta name="description" content="A map of how hard it is to get a restaurant reservation, and exactly when your date's tables are released.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <style>
     :root {
-      --bg: #faf7f2; --card: #ffffff; --ink: #1d1a16; --muted: #6b645b;
-      --accent: #c2410c; --line: #e7e0d6; --soft: #f3ede4;
+      --paper: #f3f5f2; --panel: #ffffff; --ink: #17232a; --muted: #5b6b72; --line: #dce2e0; --soft: #e9eeec;
+      --focus: #1d6fd1;
+      /* Book ahead (1–5): cool. Gone on release day (6–10): hot. */
+      --s1: #c4dcd8; --s2: #93c2bb; --s3: #5fa39b; --s4: #2f857e; --s5: #156861;
+      --s6: #f2a65a; --s7: #ea7a43; --s8: #d9482f; --s9: #b0252e; --s10: #6e1230;
+      --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+      --body: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --bar-h: 118px;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0; background: var(--bg); color: var(--ink);
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.45;
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    a { color: var(--s5); }
+
+    /* ---------- top bar */
+    .top { position: relative; z-index: 1000; background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 18px 10px; }
+    .top-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+    .brand h1 { font-family: var(--display); font-weight: 800; font-size: 1.75rem; letter-spacing: -0.03em; margin: 0; line-height: 1; }
+    .brand h1 a { color: inherit; text-decoration: none; }
+    .brand h1 span { color: var(--s9); }
+    .brand .city { font-family: var(--display); font-weight: 500; font-size: 1.15rem; color: var(--muted); }
+    .search { flex: 1 1 320px; max-width: 520px; position: relative; }
+    .search input {
+      width: 100%; padding: 10px 14px 10px 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
     }
-    main { max-width: 760px; margin: 0 auto; padding: 40px 18px 64px; }
-    header h1 { font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.4rem); letter-spacing: -0.03em; margin: 0; }
-    header h1 span { color: var(--accent); }
-    .tagline { color: var(--muted); font-size: 1.1rem; margin: 4px 0 6px; }
-    .meta { color: var(--muted); font-size: 0.85rem; margin: 0 0 28px; }
+    .search input:focus { background: #fff; }
+    .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .how-btn { background: none; border: 0; padding: 6px 2px; font-weight: 600; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .how-btn:hover { color: var(--ink); }
 
-    section { margin-bottom: 36px; }
-    h2 { font-size: 1.15rem; margin: 0 0 4px; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
+    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+    .seg { display: inline-flex; background: var(--soft); border-radius: 9px; padding: 3px; }
+    .seg button { border: 0; background: none; padding: 5px 12px; border-radius: 7px; cursor: pointer; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 11px; font-size: 0.84rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: var(--soft); }
+    .filters label.check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .filters .group-label { font-size: 0.8rem; color: var(--muted); margin-right: -6px; }
 
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-    .calc label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    .calc .row { display: grid; grid-template-columns: 1fr 160px; gap: 10px; }
-    @media (max-width: 520px) { .calc .row { grid-template-columns: 1fr; } }
-    select, input[type="date"] {
-      width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line);
-      border-radius: 10px; background: #fff; color: var(--ink);
-    }
-    .answer { margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--soft); min-height: 52px; }
-    .answer strong { font-size: 1.05rem; }
-    .answer a { color: var(--accent); font-weight: 600; }
+    /* ---------- body: list + map */
+    .stage { display: grid; grid-template-columns: 400px 1fr; height: calc(100% - var(--bar-h)); min-height: 420px; }
+    .side { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; position: relative; }
+    #map { height: 100%; background: #e8ecea; }
 
+    .summary { padding: 12px 18px; font-size: 0.86rem; color: var(--muted); border-bottom: 1px solid var(--line); }
+    .summary strong { color: var(--ink); }
     .list { list-style: none; margin: 0; padding: 0; }
-    .item {
-      display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center;
-      padding: 14px 0; border-top: 1px solid var(--line);
-    }
-    .item:last-child { border-bottom: 1px solid var(--line); }
+    .side h3 { font-family: var(--display); font-size: 1rem; font-weight: 700; margin: 0; padding: 16px 18px 6px; }
+    .list li { border-bottom: 1px solid var(--soft); }
+    .row { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 10px 18px; cursor: pointer;
+      width: 100%; text-align: left; background: none; border: 0; }
+    .row:hover { background: #f7f9f8; }
+    .row[aria-current="true"] { background: var(--soft); }
+    .row > span:not(.badge) { display: block; min-width: 0; }
+    .row .nm { display: block; font-weight: 700; line-height: 1.25; }
+    .row .sub { display: block; font-size: 0.82rem; color: var(--muted); }
+    .row .adv { display: block; font-size: 0.82rem; font-weight: 600; }
+    .row .nopin { display: block; font-size: 0.75rem; color: var(--muted); font-style: italic; }
+
     .badge {
-      width: 52px; height: 52px; border-radius: 12px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 1.35rem; line-height: 1;
+      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+      font-family: var(--display); font-weight: 800; font-size: 1.15rem; line-height: 1; letter-spacing: -0.02em;
     }
-    .badge small { font-size: 0.6rem; font-weight: 600; opacity: 0.85; margin-top: 2px; }
-    .badge.pending { background: var(--soft); color: var(--muted); font-size: 0.65rem; text-align: center; padding: 4px; }
-    .name { font-weight: 700; }
-    .name a { color: inherit; text-decoration: none; }
-    .name a:hover { text-decoration: underline; }
-    .detail { color: var(--muted); font-size: 0.88rem; }
-    .tag {
-      display: inline-block; font-size: 0.7rem; padding: 1px 7px; border-radius: 999px;
-      background: var(--soft); color: var(--muted); margin-left: 6px; vertical-align: 2px;
-    }
+    .badge.big { width: 72px; height: 72px; font-size: 2rem; }
+    .badge.pending { background: #fff; border: 2px dashed #a3b0b4; color: var(--muted); font-family: var(--body); font-size: 0.62rem; font-weight: 700; }
+    .badge.plus { box-shadow: inset 0 0 0 3px rgba(255,255,255,.55); }
+    .empty { padding: 24px 18px; color: var(--muted); }
+    .empty button { margin-top: 8px; }
 
-    .count { font-weight: 400; color: var(--muted); font-size: 0.9em; }
-    details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 0.9rem; margin: 4px 0 8px; }
-    .advice { font-size: 0.88rem; font-weight: 600; color: var(--ink); margin-top: 2px; }
-    .tag.area { background: #fdeee4; color: var(--accent); }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-    .seg { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; margin: 0 0 8px; }
-    .seg button {
-      font: inherit; font-size: 0.85rem; font-weight: 600; border: 0; background: none; color: var(--muted);
-      padding: 6px 14px; border-radius: 999px; cursor: pointer;
-    }
-    .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    /* ---------- detail card */
+    .detail { padding: 18px; border-bottom: 1px solid var(--line); background: #fbfcfb; }
+    .detail[hidden] { display: none; }
+    .detail .head { display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: start; }
+    .detail h2 { font-family: var(--display); font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin: 2px 0 4px; }
+    .detail .where { color: var(--muted); font-size: 0.88rem; }
+    .detail .advice { font-weight: 700; margin: 12px 0 2px; font-size: 1rem; }
+    .detail .why { color: var(--muted); font-size: 0.88rem; margin: 0; }
+    .close { border: 0; background: var(--soft); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; line-height: 1; }
+    .areas { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .areas li { font-size: 0.82rem; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; }
+    .areas li b { font-family: var(--display); }
+    .when { margin-top: 14px; padding: 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+    .when label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; }
+    .when input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+    .when .ans { margin-top: 8px; font-size: 0.92rem; }
+    .actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-block; background: var(--ink); color: #fff; text-decoration: none; font-weight: 700; padding: 9px 14px; border-radius: 9px; font-size: 0.9rem; }
+    .btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); cursor: pointer; }
+    .prog { margin-top: 12px; font-size: 0.86rem; }
+    .bar { height: 7px; border-radius: 4px; background: var(--soft); overflow: hidden; margin: 6px 0; }
+    .bar i { display: block; height: 100%; background: var(--ink); }
+    .prog ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
 
-    .scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 10px 0 6px; }
-    .scale div { height: 26px; border-radius: 5px; color: #fff; font-size: 0.75rem; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; }
-    .legend { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
-    .how { font-size: 0.9rem; color: var(--muted); }
-    .how li { margin-bottom: 4px; }
-    button.link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; font-weight: 600; }
-    footer { color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--line); padding-top: 16px; }
-    .empty { color: var(--muted); font-style: italic; padding: 10px 0; }
-    .prog { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
-    .bar { flex: 0 0 90px; height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; }
-    .bar i { display: block; height: 100%; background: var(--accent); }
-    .needs { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    /* ---------- map pins + legend */
+    .pin {
+      display: grid; place-items: center; border-radius: 50%; font-family: var(--display); font-weight: 800;
+      box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(23,35,42,.35); letter-spacing: -0.02em; cursor: pointer;
+    }
+    .pin.sel { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px #fff, 0 3px 10px rgba(23,35,42,.45); }
+    .pin.measuring { background: #fff; border: 2px dashed #8a979c; box-shadow: none; }
+    .leaflet-tooltip.tip { font-family: var(--body); font-weight: 600; font-size: 0.8rem; border-radius: 6px; padding: 3px 8px; }
+    .legend { background: rgba(255,255,255,.95); border-radius: 10px; padding: 10px 12px; font-size: 0.78rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); line-height: 1.3; }
+    .legend .ramp { display: flex; gap: 3px; margin: 3px 0 7px; }
+    .legend .ramp span { width: 22px; height: 18px; border-radius: 4px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 0.72rem; }
+    .legend p { margin: 0; font-weight: 600; }
+    .legend .m { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px dashed #8a979c; vertical-align: -2px; margin-right: 4px; }
+
+    /* ---------- how-it-works dialog */
+    dialog { border: 0; border-radius: 14px; padding: 0; max-width: 640px; width: calc(100% - 32px); color: var(--ink); }
+    dialog::backdrop { background: rgba(23,35,42,.45); }
+    .dlg { padding: 22px 24px; }
+    .dlg h2 { font-family: var(--display); font-size: 1.5rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .dlg h3 { font-family: var(--display); font-size: 1.05rem; margin: 18px 0 4px; }
+    .dlg p, .dlg li { font-size: 0.93rem; }
+    .dlg ul { padding-left: 18px; margin: 4px 0; }
+    .dlg .scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 10px 0 4px; }
+    .dlg .scale span { height: 28px; border-radius: 6px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; }
+    .dlg .scale-legend { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+    .dlg footer { margin-top: 18px; font-size: 0.82rem; color: var(--muted); }
+
+    .filter-toggle { display: none; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 12px; font-weight: 600; cursor: pointer; }
+    .filter-toggle[aria-expanded="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .short { display: none; }
+
+    /* ---------- small screens: map on top, list below, filters behind a button */
+    @media (max-width: 899px) {
+      :root { --bar-h: 0px; }
+      .top { padding: 10px 14px; }
+      .top-row { gap: 8px 10px; }
+      .brand { order: 1; }
+      .how-btn { order: 2; font-size: 0.85rem; }
+      .search { order: 3; flex: 1 1 auto; max-width: none; }
+      .filter-toggle { order: 4; display: inline-block; }
+      .filters { display: none; }
+      .filters.open { display: flex; }
+      .long { display: none; }
+      .short { display: inline; }
+      .stage { display: flex; flex-direction: column; height: auto; }
+      #map { height: 56vh; order: 1; }
+      .side { order: 2; border-right: 0; overflow: visible; }
+      .brand h1 { font-size: 1.45rem; }
+      .brand .city { font-size: 1rem; }
+      .legend { padding: 7px 9px; font-size: 0.7rem; }
+      .legend .ramp span { width: 17px; height: 15px; font-size: 0.62rem; }
+      .detail .head { grid-template-columns: 56px 1fr auto; }
+      .badge.big { width: 56px; height: 56px; font-size: 1.6rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1><a href="../" style="color:inherit;text-decoration:none">Rez<span>Score</span></a></h1>
-    <p class="tagline">How fast tables go, and when they drop.</p>
-    <p class="meta" id="meta">Greater Seattle · loading…</p>
-  </header>
-
-  <section>
-    <h2>When do my tables open?</h2>
-    <p class="sub">Pick a restaurant and the night you want. We'll tell you the exact moment it's released.</p>
-    <div class="card calc">
-      <div class="row">
-        <div>
-          <label for="venue">Restaurant</label>
-          <select id="venue"><option value="">Loading…</option></select>
-        </div>
-        <div>
-          <label for="date">Date you want</label>
-          <input type="date" id="date">
-        </div>
+  <div class="top" id="top">
+    <div class="top-row">
+      <div class="brand">
+    <h1><a href="../">Rez<span>Score</span></a></h1>
+        <span class="city" id="city-name"></span>
       </div>
-      <div class="answer" id="answer">Choose a restaurant and a date.</div>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Restaurant or neighborhood" aria-label="Search restaurants or neighborhoods" autocomplete="off">
+      </div>
+      <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
+      <button class="how-btn" id="how-open" type="button">How scores work</button>
     </div>
-  </section>
-
-  <section>
-    <h2>Hardest tables in Greater Seattle</h2>
-    <p class="sub">Scored by how fast 6:00–7:30 PM tables for two disappear after they're released.</p>
-    <div class="filters">
-      <div class="seg" role="group" aria-label="Days">
-        <button type="button" id="day-fs" class="on" aria-pressed="true">Fri &amp; Sat</button>
-        <button type="button" id="day-wd" aria-pressed="false">Weekdays</button>
+    <div class="filters" id="filters" role="group" aria-label="Filters">
+      <div class="seg" role="group" aria-label="Nights">
+        <button type="button" data-day="fs" aria-pressed="true">Fri &amp; Sat</button>
+        <button type="button" data-day="wd" aria-pressed="false">Weeknights</button>
       </div>
-      <div class="seg" role="group" aria-label="Seat type">
-        <button type="button" id="mode-best" class="on" aria-pressed="true">Best seat</button>
-        <button type="button" id="mode-any" aria-pressed="false">Any seat</button>
+      <div class="seg" role="group" aria-label="Seating">
+        <button type="button" data-mode="best" aria-pressed="true">Best seat</button>
+        <button type="button" data-mode="any" aria-pressed="false">Any seat</button>
       </div>
+      <div class="seg" role="group" aria-label="How hard">
+        <button type="button" data-min="0" aria-pressed="true">All</button>
+        <button type="button" data-min="2" aria-pressed="false"><span class="long">Book ahead or harder</span><span class="short">2 and up</span></button>
+        <button type="button" data-min="6" aria-pressed="false"><span class="long">Gone on release day</span><span class="short">6 and up</span></button>
+      </div>
+      <span class="chips" id="platforms" role="group" aria-label="Booking platforms"></span>
+      <label class="check"><input type="checkbox" id="show-measuring"> Show restaurants still being measured</label>
     </div>
-    <p class="sub" id="mode-note">Friday &amp; Saturday nights (the harder of the two). Scored on each restaurant's most in-demand seating — e.g. the dining room, not the winter patio; the sushi bar, not the side tables.</p>
-    <ul class="list" id="hard"></ul>
-  </section>
+  </div>
 
-  <section id="measuring-section" hidden>
-    <h2>Being measured <span id="measuring-count" class="count"></span></h2>
-    <p class="sub">Not fully evaluated yet: a score appears once both nights (and, for best seat, every seating area) have enough evidence. The bar counts the night-and-seating pieces already decided — it's a count of evidence, not a time estimate. Closest to done first.</p>
-    <details id="measuring-details"><summary>Show restaurants</summary><ul class="list" id="measuring"></ul></details>
-  </section>
+  <div class="stage">
+    <aside class="side" aria-label="Restaurants">
+      <section class="detail" id="detail" hidden aria-live="polite"></section>
+      <div class="summary" id="summary">Loading scores…</div>
+      <div id="results"></div>
+    </aside>
+    <div id="map" role="region" aria-label="Map of restaurants"></div>
+  </div>
 
-  <section>
-    <h2>The scale</h2>
-    <div class="scale" id="scale"></div>
-    <div class="legend"><span>1 · open a few days out</span><span>5 · book 4+ weeks ahead</span><span>10 · gone in seconds</span></div>
-    <ul class="how">
-      <li><strong>6–10: gone the day they're released</strong> — be online when new dates open. <strong>10</strong> gone within ~15 seconds · <strong>9</strong> a minute · <strong>8</strong> 5 min · <strong>7</strong> 30 min · <strong>6</strong> 2 hours · <strong>6+</strong> the same day (exact minute coming).</li>
-      <li><strong>1–5: they last past release day</strong> — scored by how far ahead you need to book. <strong>5</strong> sold out 4+ weeks ahead · <strong>4</strong> 2–4 weeks · <strong>3</strong> 1–2 weeks · <strong>2</strong> under a week · <strong>1</strong> usually open a few days out.</li>
-      <li>Resy release times are measured on every release; OpenTable, Tock and SevenRooms get the same timing once a weekly scan finds them at 6+.</li>
-      <li><strong>Fri &amp; Sat</strong> (default) and <strong>Weekdays</strong> are scored separately, the same way on every platform: each night is looked at a few days, then 1, 2 and 4 weeks ahead (stopping once tables are open), and on release day if it's still gone 4 weeks out. The restaurant is rated on the harder of the two nights.</li>
-      <li><strong>Best seat</strong> (default) scores each seating area separately — dining room, bar, counter, patio — and rates the restaurant on its hardest one, named next to it. <strong>Any seat</strong> rates how fast every table is gone. Seating details are newer than the scores, so some restaurants show only one so far.</li>
-      <li id="easy-line"></li>
-    </ul>
-  </section>
+  <dialog id="how">
+    <div class="dlg">
+      <h2>How scores work</h2>
+      <p>Every score is about one thing: a table for two between 6:00 and 7:30 PM. We watch when those tables are released and how fast they disappear.</p>
+      <div class="scale" id="scale"></div>
+      <div class="scale-legend"><span>1: open a few days out</span><span>5: book 4+ weeks ahead</span><span>10: gone in seconds</span></div>
+      <h3>6–10: gone the day they're released</h3>
+      <p>Be online when new dates open. 10 means gone within about 15 seconds, 9 within a minute, 8 within 5 minutes, 7 within 30 minutes, 6 within 2 hours. "6+" means gone the same day, with the exact minute still being timed.</p>
+      <h3>1–5: they last past release day</h3>
+      <p>The score is how far ahead you need to book: 5 sold out 4+ weeks ahead, 4 two to four weeks, 3 one to two weeks, 2 under a week, 1 usually open a few days out.</p>
+      <h3>Nights and seats</h3>
+      <ul>
+        <li><b>Fri &amp; Sat</b> and <b>Weeknights</b> (Tuesdays and Wednesdays, or other weeknights if a restaurant is closed both) are scored separately. A restaurant gets the harder of its two nights.</li>
+        <li><b>Best seat</b> scores each seating area separately (dining room, bar, counter, patio) and rates the restaurant on its hardest one. <b>Any seat</b> rates how fast every table is gone.</li>
+        <li>Each night is checked a few days, then 1, 2 and 4 weeks ahead, and on release day if it's still gone 4 weeks out. Holidays and the weeks around them are left out, since they're not a normal week.</li>
+      </ul>
+      <h3>Being measured</h3>
+      <p>A number only appears once every night and every seating area has enough evidence. Until then a restaurant is "being measured", with the pieces already decided and the looks still needed. Scores keep updating: looks count for 6 weeks and release timings for 60 days.</p>
+      <footer>RezScore covers Resy, OpenTable, Tock and SevenRooms. It only reads public availability; it never books, holds or resells reservations, and isn't affiliated with any reservation platform. Map data © OpenStreetMap contributors.</footer>
+      <div class="actions"><button class="btn" type="button" id="how-close">Close</button></div>
+    </div>
+  </dialog>
 
-  <footer>
-    Covers Resy, OpenTable, Tock and SevenRooms. RezScore only reads public availability;
-    it never books, holds, or resells reservations, and isn't affiliated with any reservation platform.
-  </footer>
-</main>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const COLORS = ["#94a3b8","#a8a29e","#d6b36a","#e0a050","#e58a3c","#e0712c","#d65a20","#c2410c","#a3320a","#7c2508"];
-const color = (s) => COLORS[Math.min(10, Math.max(1, s)) - 1];
+// ---------------------------------------------------------------- constants and helpers
+const SCALE = Array.from({ length: 10 }, (_, i) => getComputedStyle(document.documentElement).getPropertyValue(`--s${i + 1}`).trim());
+const DARK_TEXT = new Set([1, 2, 6]); // light swatches get dark numerals
+const color = (s) => SCALE[Math.min(10, Math.max(1, s)) - 1];
+const textOn = (s) => (DARK_TEXT.has(s) ? "#17232a" : "#fff");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let DATA = null;
-
-document.getElementById("scale").innerHTML =
-  COLORS.map((c, i) => `<div style="background:${c}">${i + 1}</div>`).join("");
-
-function ptToday() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
-}
-function addDays(date, n) {
-  const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-function prettyDate(date) {
-  return new Date(date + "T12:00:00Z").toLocaleDateString("en-US",
-    { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
-}
-function releaseText(r) {
-  if (!r) return "";
-  return `New dates open ${r.daysOut} days ahead at ${r.time}${r.exact ? "" : " (approx.)"}`;
-}
-
-let MODE = "best", DAY = "fs";
-const NOTES = {
-  best: "Scored on each restaurant's most in-demand seating — e.g. the dining room, not the winter patio; the sushi bar, not the side tables.",
-  any: "Scored on any table at all — patio, bar and side tables included.",
-};
-const DAY_NOTES = {
-  fs: "Friday & Saturday nights (the harder of the two).",
-  wd: "Weeknights, measured on Tuesdays & Wednesdays (the harder of the two; other weeknights if a restaurant is closed both).",
-};
 const num = (l) => (l == null ? null : l === "6+" ? 6 : Number(l));
-// The score shown for the current filters: { score (1–10 for color), label, sortKey, area, areas }.
-// A number appears only when the restaurant is fully evaluated for the selected days and seats:
-// every open night (and, for best seat, every seating area) decided. Otherwise it's "being measured".
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function ptToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date()); }
+function addDays(date, n) { const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function prettyDate(date) {
+  return new Date(date + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+// City: /rezscore/<city>/ on the public site, ?city= anywhere, Seattle by default.
+const CITY = (location.pathname.match(/\/rezscore\/([a-z-]+)\/?/) || [])[1] || new URLSearchParams(location.search).get("city") || "seattle";
+
+// ---------------------------------------------------------------- state
+const S = { day: "fs", mode: "best", min: 0, measuring: false, platforms: new Set(), q: "", sel: null };
+let DATA = null, map = null, layer = null, markers = new Map();
+
+// The score for the current filters. A number appears only when the restaurant is fully evaluated
+// for those nights and seats; otherwise it's being measured.
 function view(v) {
-  const g = v.groups?.[DAY];
-  const label = g ? (MODE === "any" ? g.any : g.best) : null;
+  const g = v.groups?.[S.day];
+  const label = g ? (S.mode === "any" ? g.any : g.best) : null;
   if (!g || label == null || v.provisional) {
-    const first = v.provisional && label != null ? label : null;
-    return { score: null, label: null, sortKey: -1, first };
+    return { score: null, label: null, sortKey: -1, first: v.provisional && label != null ? label : null };
   }
   return { score: num(label), label, sortKey: label === "6+" ? 6.5 : num(label) ?? -1,
-    area: MODE === "best" ? g.area : null, areas: g.areas, inferred: g.inferred,
-    how: MODE === "any" ? g.anyHow : g.how, days: g.days };
-}
-function setFilter(kind, value) {
-  if (kind === "mode") MODE = value; else DAY = value;
-  const ids = kind === "mode" ? ["best", "any"] : ["fs", "wd"];
-  for (const k of ids) {
-    const b = document.getElementById(`${kind}-${k}`);
-    b.classList.toggle("on", k === value); b.setAttribute("aria-pressed", String(k === value));
-  }
-  document.getElementById("mode-note").textContent = `${DAY_NOTES[DAY]} ${NOTES[MODE]}`;
-  render();
-}
-document.getElementById("mode-best").onclick = () => setFilter("mode", "best");
-document.getElementById("mode-any").onclick = () => setFilter("mode", "any");
-document.getElementById("day-fs").onclick = () => setFilter("day", "fs");
-document.getElementById("day-wd").onclick = () => setFilter("day", "wd");
-
-function areasText(areas) {
-  if (!areas) return "";
-  return Object.entries(areas).sort((a, b) => (b[1] === "6+" ? 6.5 : +b[1]) - (a[1] === "6+" ? 6.5 : +a[1]))
-    .map(([a, sc]) => `${a} ${sc}/10`).join(" · ");
+    area: S.mode === "best" ? g.area : null, areas: g.areas, inferred: g.inferred,
+    how: S.mode === "any" ? g.anyHow : g.how, days: g.days };
 }
 
-// What to do, from the score: 6–10 = be online at release; 1–5 = how far ahead to book.
 const LEAD_TEXT = {
   "5": "Book 4+ weeks ahead", "4": "Book 2–4 weeks ahead", "3": "Book 1–2 weeks ahead",
   "2": "Book a few days ahead", "1": "Usually open a few days out",
 };
-const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function advice(v, vw) {
   const s = vw.label;
   if (s == null) return "";
@@ -238,23 +279,20 @@ function advice(v, vw) {
     const r = v.release;
     return r ? `Be online at ${r.time}, ${r.daysOut} days before${r.exact ? "" : " (approx.)"}` : "Gone the day it's released";
   }
-  return vw.how === "lead" || s === "1" ? LEAD_TEXT[s] || "" : "";
+  return LEAD_TEXT[s] || "";
 }
+function releaseText(r) { return r ? `New dates open ${r.daysOut} days ahead at ${r.time}${r.exact ? "" : " (approx.)"}.` : ""; }
 
-// Progress for the current filters: { frac, text, needs, next } — facts only (pieces decided, looks still
-// needed, when the next look is scheduled); never a guess at a score or a date.
+// Progress: pieces decided and looks still needed; facts only, never an estimate.
 function progressInfo(v) {
-  const g = v.groups?.[DAY];
-  const p = g?.progress?.[MODE];
+  const g = v.groups?.[S.day];
+  const p = g?.progress?.[S.mode];
   const resy = v.platform === "Resy";
   if (resy && v.provisional) {
     const n = Math.min(v.timedReleases || 0, 3);
-    return { frac: n / 3, text: `${n} of 3 timed releases`, needs: "", next: v.nextLook };
+    return { frac: n / 3, text: `${n} of 3 release timings`, needs: [], next: v.nextLook };
   }
-  if (!p || !p.total) {
-    if (resy) return { frac: 0, text: "no timed release yet", needs: "", next: v.nextLook };
-    return { frac: 0, text: "not looked at yet", needs: "", next: v.nextLook };
-  }
+  if (!p || !p.total) return { frac: 0, text: resy ? "No release timed yet" : "Not looked at yet", needs: [], next: v.nextLook };
   const say = (need) => (resy && need === "release-day look" ? "a timed release" : need);
   const byKey = new Map();
   for (const n of p.needs || []) {
@@ -262,107 +300,283 @@ function progressInfo(v) {
     if (!byKey.has(k)) byKey.set(k, { night: n.night, need: say(n.need), areas: [] });
     if (n.area) byKey.get(k).areas.push(n.area);
   }
-  const parts = [...byKey.values()].map((x) =>
-    `${x.night ? `${x.night}${x.areas.length ? ` (${x.areas.join(", ")})` : ""}: ` : ""}${x.need}`);
-  const needs = parts.length ? `Still needed — ${parts.slice(0, 3).join(" · ")}${parts.length > 3 ? ` · +${parts.length - 3} more` : ""}` : "";
+  const needs = [...byKey.values()].map((x) => `${x.night ? `${x.night}${x.areas.length ? ` (${x.areas.join(", ")})` : ""}: ` : ""}${x.need}`);
   return { frac: p.done / p.total, text: `${p.done} of ${p.total} pieces decided`, needs, next: v.nextLook };
 }
 function nextText(n) {
   if (n == null) return "";
-  if (n === "queued") return "next look: in the queue";
-  if (n === "daily") return "looked at daily";
-  if (n === "every release") return "timed at every release";
-  if (typeof n === "number") {
-    const d = new Date(n);
-    return `next look: ${d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Los_Angeles" })}`;
-  }
+  if (n === "queued") return "Next look: waiting in the queue.";
+  if (n === "daily") return "Looked at daily.";
+  if (n === "every release") return "Timed at every release.";
+  if (typeof n === "number") return `Next look: ${new Date(n).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Los_Angeles" })}.`;
   return "";
 }
 
-function row(v) {
+function badgeHtml(vw, big = false) {
+  if (vw.score == null) return `<span class="badge pending${big ? " big" : ""}" aria-label="Being measured">${big ? "measuring" : "…"}</span>`;
+  const plus = vw.label === "6+";
+  return `<span class="badge${big ? " big" : ""}${plus ? " plus" : ""}" style="background:${color(vw.score)};color:${textOn(vw.score)}" aria-label="Score ${esc(vw.label)} out of 10">${esc(vw.label)}</span>`;
+}
+
+// ---------------------------------------------------------------- filtering
+function matches(v) {
   const vw = view(v);
-  const tip = advice(v, vw) + (vw.inferred && vw.label ? " (assumed: Fri & Sat are open, weeknights not measured yet)" : "");
-  const dayNote = DAY === "wd" && vw.days ? `measured on ${vw.days.map((d) => DOW[d]).join(" & ")} (closed Tue & Wed)` : "";
-  v = { ...v, score: vw.score, scoreLabel: vw.label, area: vw.area, areas: vw.areas };
-  const label = v.scoreLabel ?? v.score;
-  const badge = v.score != null
-    ? `<div class="badge" style="background:${color(v.score)}">${esc(label)}<small>/10</small></div>`
-    : `<div class="badge pending">measuring</div>`;
-  const early = (vw.first != null ? `<span class="tag">first reading ${esc(vw.first)}/10</span>` : "") +
-    (v.platform && v.platform !== "Resy" ? `<span class="tag">${esc(v.platform)}</span>` : "") +
-    (v.scoreLabel === "6+" ? `<span class="tag">exact score coming</span>` : "");
-  const where = v.area ? `<span class="tag area">${esc(v.area)}</span>` : "";
-  const bits = [areasText(v.areas), v.neighborhood, dayNote, tip.startsWith("Be online") ? "" : releaseText(v.release)]
-    .filter(Boolean).map(esc).join(" · ");
-  let prog = "";
-  if (v.score == null) {
-    const pi = progressInfo(v);
-    const pct = Math.round(pi.frac * 100);
-    prog = `<div class="prog"><span class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span>` +
-      `<span>${esc([pi.text, nextText(pi.next)].filter(Boolean).join(" · "))}</span></div>` +
-      (pi.needs ? `<div class="needs">${esc(pi.needs)}</div>` : "");
+  if (vw.score == null && !S.measuring) return false;
+  if (S.min && !(vw.score >= S.min)) return false;
+  if (S.platforms.size && !S.platforms.has(v.platform)) return false;
+  if (S.q) {
+    const hay = `${v.name} ${v.neighborhood || ""} ${v.platform}`.toLowerCase();
+    if (!S.q.split(/\s+/).every((w) => hay.includes(w))) return false;
   }
-  return `<li class="item">${badge}<div>
-    <div class="name"><a href="${esc(v.bookUrl)}" target="_blank" rel="noopener">${esc(v.name)}</a>${where}${early}</div>
-    ${tip ? `<div class="advice">${esc(tip)}</div>` : ""}
-    <div class="detail">${bits || "&nbsp;"}</div>${prog}</div></li>`;
+  return true;
+}
+function sorted(list) {
+  return list.map((v) => ({ v, vw: view(v), f: progressInfo(v).frac }))
+    .sort((a, b) => b.vw.sortKey - a.vw.sortKey || (a.vw.score == null ? b.f - a.f : 0) || a.v.name.localeCompare(b.v.name));
 }
 
-function render() {
-  const venues = DATA.venues;
-  const hard = venues.filter((v) => view(v).score >= 2)
-    .sort((a, b) => view(b).sortKey - view(a).sortKey || a.name.localeCompare(b.name));
-  const measuring = venues.filter((v) => view(v).score == null)
-    .map((v) => ({ v, f: progressInfo(v).frac }))
-    .sort((a, b) => b.f - a.f || a.v.name.localeCompare(b.v.name)).map((x) => x.v);
-  const easy = venues.filter((v) => view(v).score === 1);
-
-  document.getElementById("hard").innerHTML = hard.length
-    ? hard.map(row).join("")
-    : `<li class="empty">First scores are being measured — check back in a few days.</li>`;
-  document.getElementById("measuring").innerHTML = measuring.map(row).join("");
-  document.getElementById("measuring-section").hidden = !measuring.length;
-  document.getElementById("measuring-count").textContent = measuring.length ? `(${measuring.length})` : "";
-  document.getElementById("easy-line").textContent =
-    `${easy.length} other Greater Seattle restaurants we checked usually have prime-time tables available (1/10).`;
-
-  const updated = DATA.updatedAt ? new Date(DATA.updatedAt).toLocaleString("en-US",
-    { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" }) : "—";
-  document.getElementById("meta").textContent =
-    `Greater Seattle · ${venues.length} restaurants on Resy, OpenTable, Tock & SevenRooms · updated ${updated}`;
-
-  const withRule = venues.filter((v) => v.release).sort((a, b) => a.name.localeCompare(b.name));
-  const sel = document.getElementById("venue");
-  sel.innerHTML = `<option value="">Choose a restaurant…</option>` +
-    withRule.map((v) => `<option value="${esc(v.slug)}">${esc(v.name)}</option>`).join("");
-  if (!withRule.length) sel.innerHTML = `<option value="">Release times are still being measured…</option>`;
+// ---------------------------------------------------------------- list
+function rowHtml({ v, vw }) {
+  const adv = advice(v, vw);
+  const sub = [v.neighborhood, v.platform].filter(Boolean).join(", ");
+  const extra = vw.score == null ? progressInfo(v).text : adv;
+  return `<li><button type="button" class="row" data-slug="${esc(v.slug)}"${S.sel === v.slug ? ' aria-current="true"' : ""}>
+    ${badgeHtml(vw)}
+    <span><span class="nm">${esc(v.name)}</span>
+      <span class="sub">${esc(sub)}</span>
+      ${extra ? `<span class="adv">${esc(extra)}</span>` : ""}
+      ${v.lat == null ? `<span class="nopin">Not on the map yet</span>` : ""}</span></button></li>`;
 }
 
-function calc() {
-  const out = document.getElementById("answer");
-  const slug = document.getElementById("venue").value;
-  const date = document.getElementById("date").value;
-  const v = DATA?.venues.find((x) => x.slug === slug);
-  if (!v || !v.release) { out.textContent = "Choose a restaurant and a date."; return; }
-  if (!date) { out.innerHTML = `${esc(v.name)}: ${esc(releaseText(v.release))}. Now pick a date.`; return; }
+function renderList(shown) {
+  const scored = shown.filter((x) => x.vw.score != null);
+  const measuring = shown.filter((x) => x.vw.score == null);
+  const onMap = shown.filter((x) => x.v.lat != null).length;
+  const total = DATA.venues.length;
+  document.getElementById("summary").innerHTML = shown.length
+    ? `<strong>${shown.length}</strong> of ${total} restaurants match. ${onMap} on the map.`
+    : `No restaurants match these filters.`;
+  let html = "";
+  if (scored.length) html += `<ul class="list">${scored.map(rowHtml).join("")}</ul>`;
+  if (measuring.length) html += `<h3>Still being measured (${measuring.length})</h3><ul class="list">${measuring.map(rowHtml).join("")}</ul>`;
+  if (!shown.length) {
+    const hidden = DATA.venues.filter((v) => view(v).score == null).length;
+    html = `<div class="empty">Try a different search or fewer filters.${!S.measuring && hidden ? ` ${hidden} restaurants are still being measured.<br><button class="btn ghost" type="button" id="empty-measuring">Show them too</button>` : ""}</div>`;
+  }
+  document.getElementById("results").innerHTML = html;
+  document.getElementById("empty-measuring")?.addEventListener("click", () => {
+    document.getElementById("show-measuring").checked = true; S.measuring = true; render();
+  });
+}
+
+// ---------------------------------------------------------------- map
+function pinIcon(vw, selected) {
+  if (vw.score == null) return L.divIcon({ className: "", html: `<div class="pin measuring${selected ? " sel" : ""}" style="width:14px;height:14px"></div>`, iconSize: [14, 14] });
+  const size = vw.score >= 6 ? 30 : vw.score >= 2 ? 24 : 14;
+  const label = vw.score >= 2 ? esc(vw.label) : "";
+  const fs = vw.score >= 6 ? 0.95 : 0.8;
+  return L.divIcon({ className: "", iconSize: [size, size],
+    html: `<div class="pin${selected ? " sel" : ""}" style="width:${size}px;height:${size}px;font-size:${fs}rem;background:${color(vw.score)};color:${textOn(vw.score)}">${label}</div>` });
+}
+
+function initMap() {
+  const c = DATA.center || { lat: 47.6062, lon: -122.3321 };
+  map = L.map("map", { zoomControl: true, preferCanvas: false }).setView([c.lat, c.lon], 11);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    maxZoom: 19, subdomains: "abcd",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+  const legend = L.control({ position: "bottomleft" });
+  legend.onAdd = () => {
+    const d = L.DomUtil.create("div", "legend");
+    const ramp = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
+      .map((s) => `<span style="background:${color(s)};color:${textOn(s)}">${s}</span>`).join("");
+    d.innerHTML = `<p>Gone on release day</p><div class="ramp">${ramp(6, 10)}</div><p>Book ahead</p><div class="ramp">${ramp(1, 5)}</div>` +
+      `<div><span class="m"></span>Being measured</div>`;
+    return d;
+  };
+  legend.addTo(map);
+}
+
+function renderMap(shown) {
+  layer.clearLayers();
+  markers = new Map();
+  // Easy ones first so the harder pins sit on top.
+  const pins = shown.filter((x) => x.v.lat != null).sort((a, b) => a.vw.sortKey - b.vw.sortKey);
+  for (const { v, vw } of pins) {
+    const m = L.marker([v.lat, v.lon], {
+      icon: pinIcon(vw, S.sel === v.slug), keyboard: true, title: v.name, alt: v.name,
+      zIndexOffset: Math.round((vw.sortKey + 1) * 100) + (S.sel === v.slug ? 5000 : 0),
+    });
+    m.bindTooltip(`${esc(v.name)}${vw.label ? `: ${esc(vw.label)}` : ""}`, { className: "tip", direction: "top", offset: [0, -10] });
+    m.on("click", () => select(v.slug, { pan: false }));
+    m.addTo(layer);
+    markers.set(v.slug, m);
+  }
+}
+
+// ---------------------------------------------------------------- detail card
+function whenAnswer(v, date) {
+  if (!v.release) return "Release times for this restaurant are still being measured.";
+  if (!date) return releaseText(v.release);
   const today = ptToday();
   const releaseDate = addDays(date, -v.release.daysOut);
   const when = `${prettyDate(releaseDate)} at ${v.release.time} Pacific`;
-  const book = `<a href="${esc(v.bookUrl)}" target="_blank" rel="noopener">Open on ${esc(v.platform || "Resy")} →</a>`;
-  if (date < today) out.textContent = "That date has passed.";
-  else if (releaseDate > today) out.innerHTML = `Tables for <strong>${prettyDate(date)}</strong> open <strong>${when}</strong>.${v.score >= 7 ? " Be ready right at that minute." : ""} ${book}`;
-  else if (releaseDate === today) out.innerHTML = `Tables for <strong>${prettyDate(date)}</strong> open <strong>today at ${v.release.time}</strong> Pacific (if they haven't already). ${book}`;
-  else out.innerHTML = `Tables for <strong>${prettyDate(date)}</strong> were released ${when}. Check for anything left or cancellations. ${book}`;
+  if (date < today) return "That date has passed.";
+  if (releaseDate > today) return `Tables for <strong>${prettyDate(date)}</strong> open <strong>${when}</strong>.${num(view(v).label) >= 7 ? " Be ready right at that minute." : ""}`;
+  if (releaseDate === today) return `Tables for <strong>${prettyDate(date)}</strong> open <strong>today at ${v.release.time}</strong> Pacific, if they haven't already.`;
+  return `Tables for <strong>${prettyDate(date)}</strong> were released ${when}. Check for anything left or for cancellations.`;
 }
 
-document.getElementById("venue").addEventListener("change", calc);
-document.getElementById("date").addEventListener("change", calc);
-document.getElementById("date").min = ptToday();
+function renderDetail() {
+  const box = document.getElementById("detail");
+  const v = DATA.venues.find((x) => x.slug === S.sel);
+  if (!v) { box.hidden = true; box.innerHTML = ""; return; }
+  const vw = view(v);
+  const adv = advice(v, vw);
+  const nights = S.day === "fs" ? "Friday and Saturday nights" : vw.days ? `${vw.days.map((d) => DOW[d]).join(" and ")} nights (closed Tue and Wed)` : "Tuesday and Wednesday nights";
+  const seat = S.mode === "best" ? (vw.area ? `its hardest seating, the ${vw.area.toLowerCase()}` : "its hardest seating") : "any table";
+  const why = vw.score != null
+    ? `${nights}, ${seat}.${vw.inferred ? " Assumed from Fri and Sat being open: weeknights aren't measured yet." : ""}`
+    : vw.first != null ? `First reading ${vw.first}/10, from fewer than 3 timed releases.` : "";
+  const areas = vw.areas && Object.keys(vw.areas).length > 1
+    ? `<ul class="areas">${Object.entries(vw.areas).sort((a, b) => num(b[1]) - num(a[1])).map(([a, s]) => `<li>${esc(a)} <b>${esc(s)}</b></li>`).join("")}</ul>` : "";
+  let prog = "";
+  if (vw.score == null) {
+    const pi = progressInfo(v);
+    prog = `<div class="prog"><strong>Being measured.</strong> ${esc(pi.text)}.
+      <div class="bar" role="progressbar" aria-valuenow="${Math.round(pi.frac * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round(pi.frac * 100)}%"></i></div>
+      ${pi.needs.length ? `Still needed:<ul>${pi.needs.slice(0, 5).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+      ${nextText(pi.next) ? `<div>${esc(nextText(pi.next))}</div>` : ""}</div>`;
+  }
+  const where = [v.neighborhood, v.platform].filter(Boolean).join(", ");
+  box.innerHTML = `
+    <div class="head">${badgeHtml(vw, true)}
+      <div><h2 id="detail-title">${esc(v.name)}</h2><div class="where">${esc(where)}</div></div>
+      <button class="close" type="button" id="detail-close" aria-label="Close details">×</button></div>
+    ${adv ? `<p class="advice">${esc(adv)}</p>` : ""}
+    ${why ? `<p class="why">${esc(why)}</p>` : ""}
+    ${areas}${prog}
+    <div class="when"><label for="when-date">When do tables for my date open?</label>
+      <input type="date" id="when-date" min="${ptToday()}">
+      <div class="ans" id="when-ans">${whenAnswer(v, "")}</div></div>
+    <div class="actions"><a class="btn" href="${esc(v.bookUrl)}" target="_blank" rel="noopener">Open on ${esc(v.platform || "Resy")}</a>
+      ${v.lat == null ? "" : `<button class="btn ghost" type="button" id="detail-zoom">Show on map</button>`}</div>`;
+  box.hidden = false;
+  document.getElementById("detail-close").onclick = () => select(null);
+  document.getElementById("when-date").onchange = (e) => { document.getElementById("when-ans").innerHTML = whenAnswer(v, e.target.value); };
+  document.getElementById("detail-zoom")?.addEventListener("click", () => focusPin(v));
+}
 
-// Same-origin on workers.dev; from other hosts (e.g. rezscore.pages.dev) read the Worker's API.
+function focusPin(v) {
+  if (v?.lat == null) return;
+  const z = Math.max(map.getZoom(), 14);
+  if (reduceMotion) map.setView([v.lat, v.lon], z); else map.flyTo([v.lat, v.lon], z, { duration: 0.6 });
+}
+
+function select(slug, { pan = true } = {}) {
+  S.sel = slug;
+  history.replaceState(null, "", slug ? `#${encodeURIComponent(slug)}` : location.pathname + location.search);
+  render({ keepMapView: true });
+  const v = DATA.venues.find((x) => x.slug === slug);
+  if (v && pan) focusPin(v);
+  if (v) {
+    document.querySelector(".side").scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    if (matchMedia("(max-width: 899px)").matches) document.getElementById("detail").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+  }
+}
+
+// ---------------------------------------------------------------- render
+function render({ keepMapView = false } = {}) {
+  const shown = sorted(DATA.venues.filter(matches));
+  renderDetail();
+  renderList(shown);
+  renderMap(shown);
+  if (!keepMapView && S.q) {
+    const pts = shown.filter((x) => x.v.lat != null).map((x) => [x.v.lat, x.v.lon]);
+    if (pts.length === 1) map.setView(pts[0], 14);
+    else if (pts.length > 1 && pts.length < 60) map.fitBounds(pts, { padding: [40, 40], maxZoom: 15 });
+  }
+}
+
+// ---------------------------------------------------------------- controls
+function pressGroup(attr, value) {
+  for (const b of document.querySelectorAll(`[data-${attr}]`)) b.setAttribute("aria-pressed", String(b.dataset[attr] === String(value)));
+}
+for (const b of document.querySelectorAll("[data-day]")) b.onclick = () => { S.day = b.dataset.day; pressGroup("day", S.day); render({ keepMapView: true }); };
+for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => { S.mode = b.dataset.mode; pressGroup("mode", S.mode); render({ keepMapView: true }); };
+for (const b of document.querySelectorAll("[data-min]")) b.onclick = () => { S.min = Number(b.dataset.min); pressGroup("min", S.min); render({ keepMapView: true }); };
+document.getElementById("filter-toggle").onclick = (e) => {
+  const open = document.getElementById("filters").classList.toggle("open");
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+  fitBar();
+};
+document.getElementById("show-measuring").onchange = (e) => { S.measuring = e.target.checked; render({ keepMapView: true }); };
+let qTimer = null;
+document.getElementById("q").addEventListener("input", (e) => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { S.q = e.target.value.trim().toLowerCase(); render(); }, 150);
+});
+document.getElementById("q").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const first = sorted(DATA.venues.filter(matches))[0];
+  if (first) select(first.v.slug);
+});
+document.getElementById("results").addEventListener("click", (e) => {
+  const li = e.target.closest(".row");
+  if (li) select(li.dataset.slug);
+});
+const how = document.getElementById("how");
+document.getElementById("how-open").onclick = () => how.showModal();
+document.getElementById("how-close").onclick = () => how.close();
+how.addEventListener("click", (e) => { if (e.target === how) how.close(); });
+document.getElementById("scale").innerHTML = SCALE.map((c, i) => `<span style="background:${c};color:${textOn(i + 1)}">${i + 1}</span>`).join("");
+
+function setupPlatforms() {
+  const present = ["Resy", "OpenTable", "Tock", "SevenRooms"].filter((p) => DATA.venues.some((v) => v.platform === p));
+  const box = document.getElementById("platforms");
+  box.innerHTML = present.map((p) => `<button type="button" class="chip" data-platform="${p}" aria-pressed="false">${p}</button>`).join("");
+  for (const b of box.querySelectorAll("button")) {
+    b.onclick = () => {
+      const p = b.dataset.platform;
+      if (S.platforms.has(p)) S.platforms.delete(p); else S.platforms.add(p);
+      b.setAttribute("aria-pressed", String(S.platforms.has(p)));
+      render({ keepMapView: true });
+    };
+  }
+}
+
+function fitBar() {
+  const h = document.getElementById("top").offsetHeight;
+  document.documentElement.style.setProperty("--bar-h", matchMedia("(max-width: 899px)").matches ? "0px" : `${h}px`);
+  map?.invalidateSize();
+}
+addEventListener("resize", fitBar);
+
+// ---------------------------------------------------------------- load
+// Same origin on workers.dev; from the public site, read the Worker's API.
 const API_BASE = location.hostname.endsWith("workers.dev") ? "" : "https://rezscore.alvinyu20.workers.dev";
-fetch(`${API_BASE}/api/scores`).then((r) => r.json()).then((d) => { DATA = d; render(); calc(); })
-  .catch(() => { document.getElementById("meta").textContent = "Greater Seattle · couldn't load scores right now."; });
+fetch(`${API_BASE}/api/scores?city=${encodeURIComponent(CITY)}`).then((r) => {
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}).then((d) => {
+  DATA = d;
+  document.getElementById("city-name").textContent = d.city || "";
+  const short = (d.city || "").replace(/^Greater /, "");
+  if (short) document.title = `RezScore ${short} — How fast tables go, and when they drop`;
+  setupPlatforms();
+  fitBar();
+  initMap();
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (hash && d.venues.some((v) => v.slug === hash)) {
+    const v = d.venues.find((x) => x.slug === hash);
+    if (view(v).score == null) { S.measuring = true; document.getElementById("show-measuring").checked = true; }
+    select(hash);
+  } else render();
+}).catch(() => {
+  document.getElementById("summary").textContent = "Scores couldn't be loaded. Reload the page to try again.";
+});
 </script>
 </body>
 </html>
