@@ -701,9 +701,7 @@ function fitToResults(shown) {
 }
 
 // ---------------------------------------------------------------- recent checks (why this score)
-// RezScore moved to its own Cloudflare account on Dec 17; the old address is a fallback while data is copied.
-let API_BASE = location.hostname.endsWith("workers.dev") ? "" : "https://rezscore.rezscore.workers.dev";
-const OLD_API = "https://rezscore.alvinyu20.workers.dev";
+const API_BASE = location.hostname.endsWith("workers.dev") ? "" : "https://rezscore.rezscore.workers.dev";
 const CP_ORDER = ["15s", "1m", "5m", "30m", "2h", "1d", "3d", "7d"];
 const CP_LABEL = { "15s": "15 seconds", "1m": "1 minute", "5m": "5 minutes", "30m": "30 minutes", "2h": "2 hours", "1d": "1 day", "3d": "3 days", "7d": "7 days" };
 
@@ -1000,11 +998,7 @@ const getScores = (base) => fetch(`${base}/api/scores?city=${encodeURIComponent(
   if (!r.ok) throw new Error(String(r.status));
   return r.json();
 });
-getScores(API_BASE).catch(() => {
-  if (API_BASE === OLD_API || location.hostname.endsWith("workers.dev")) throw new Error("unavailable");
-  API_BASE = OLD_API;
-  return getScores(OLD_API);
-}).then((d) => {
+getScores(API_BASE).then((d) => {
   DATA = d;
   $("city-name").textContent = d.city || "";
   const short = (d.city || "").replace(/^Greater /, "");
