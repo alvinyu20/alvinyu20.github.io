@@ -548,6 +548,9 @@ function rowHtml({ v, vw }) {
 function renderNotice() {
   const parts = [];
   if (DATA.stale) parts.push(`Showing scores saved ${ptStamp(DATA.staleSince)}. Live updates are paused for now.`);
+  const short = (DATA.city || "").replace(/^Greater /, "");
+  if (!DATA.venues.length) parts.push(`No restaurants here yet. They appear after RezScore's first weekly Resy check for ${esc(short)}.`);
+  if (!(DATA.platforms || []).includes("OpenTable")) parts.push(`In ${esc(short)}, RezScore covers Resy and SevenRooms restaurants so far. OpenTable and Tock restaurants aren't included yet.`);
   if (S.date && isHoliday(S.date)) parts.push(`${prettyDate(S.date)} falls in a holiday period. Holidays aren't scored, so tables may go faster than these scores say.`);
   if (S.date) {
     parts.push(`Scores below are for ${dayGroup(S.date) === "fs" ? "Fri &amp; Sat" : "weeknights"}, matching your date.`);
@@ -586,7 +589,8 @@ function renderList(shown) {
   }
   if (!visible.length) {
     const parts = [];
-    if (S.savedOnly && !S.saved.size) parts.push("Open a restaurant and press Save to keep it here. Saved restaurants stay in this browser; no account needed.");
+    if (!DATA.venues.length) { /* the notice above explains an empty city */ }
+    else if (S.savedOnly && !S.saved.size) parts.push("Open a restaurant and press Save to keep it here. Saved restaurants stay in this browser; no account needed.");
     else if (S.inView && shown.length) parts.push(`None of the ${shown.length} matches are in this map area.<br><button class="btn ghost" type="button" id="empty-inview">Show all matches</button>`);
     else if (!S.savedOnly) {
       const scoredAll = DATA.venues.filter((v) => view(v).score != null);

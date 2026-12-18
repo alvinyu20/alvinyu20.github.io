@@ -8,6 +8,9 @@ This is the GitHub Pages user site for **alvinyu20**, served at https://alvinyu2
 |---|---|
 | https://alvinyu20.github.io/rezscore/ | this repo, `rezscore/index.html` (RezScore city picker) |
 | https://alvinyu20.github.io/rezscore/seattle/ | this repo, `rezscore/seattle/index.html` (RezScore Seattle) |
+| https://alvinyu20.github.io/rezscore/portland/ | this repo, `rezscore/portland/index.html` (RezScore Portland) |
+| https://alvinyu20.github.io/rezscore/san-diego/ | this repo, `rezscore/san-diego/index.html` (RezScore San Diego) |
+| https://alvinyu20.github.io/rezscore/los-angeles/ | this repo, `rezscore/los-angeles/index.html` (RezScore Los Angeles) |
 | https://alvinyu20.github.io/funtasytootball/ | its own repo, [alvinyu20/funtasytootball](https://github.com/alvinyu20/funtasytootball) |
 | https://alvinyu20.github.io/hsk-path/ | its own repo, [alvinyu20/hsk-path](https://github.com/alvinyu20/hsk-path) |
 | https://alvinyu20.github.io/layover-risk/ | its own repo, [alvinyu20/layover-risk](https://github.com/alvinyu20/layover-risk) |
@@ -17,7 +20,7 @@ The last four are GitHub Pages project sites. They are built and deployed from t
 
 ## RezScore
 
-RezScore rates how hard it is to get a restaurant reservation and when a date's tables are released. The pages here are static HTML. The Seattle page loads its data in the browser from the RezScore API at `https://rezscore.alvinyu20.workers.dev/api/scores`. The page source and the data collection live in a separate repository; changes to the Seattle page are made there first and copied here.
+RezScore rates how hard it is to get a restaurant reservation and when a date's tables are released. The pages here are static HTML. Each city page loads its data in the browser from the RezScore API at `https://rezscore.rezscore.workers.dev/api/scores`. The page source and the data collection live in a separate repository; changes to the city pages are made there first and copied here.
 
 ## Editing
 

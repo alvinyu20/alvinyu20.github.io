@@ -10,6 +10,7 @@ The GitHub Pages user site for alvinyu20 (https://alvinyu20.github.io/). As of 2
 | `README.md` | Repo overview and URL map. With no `index.html` at the root, GitHub Pages may render it as the site's homepage, so keep it presentable. |
 | `rezscore/index.html` | RezScore landing page / city picker (hand-written, self-contained HTML + CSS). |
 | `rezscore/seattle/index.html` | RezScore Seattle scores page + release calculator. |
+| `rezscore/portland/`, `rezscore/san-diego/`, `rezscore/los-angeles/` `index.html` | The same page for the other cities (since 2026-12-18; Resy + SevenRooms only so far). The page picks its city from the folder name. |
 
 `/funtasytootball/`, `/hsk-path/`, `/layover-risk/`, `/boba-map/` are project Pages sites deployed from their own repos (checked 2026-12-15: those folders don't exist here; each repo is public with Pages on). Don't create folders with those names here.
 
@@ -20,10 +21,9 @@ The GitHub Pages user site for alvinyu20 (https://alvinyu20.github.io/). As of 2
 
 ## Rules
 - Pages stay plain static HTML/CSS/JS with no external build. Relative links only between pages here (e.g. the Seattle header links to `../`).
-- RezScore pages get all their data at runtime from the RezScore Worker: `fetch("https://rezscore.alvinyu20.workers.dev/api/scores")` (see `API_BASE` in `rezscore/seattle/index.html`). Nothing here is generated or updated automatically; there is no data in this repo.
-- **Do not edit `rezscore/seattle/index.html` directly.** Its source is `public/index.html` in the private repo `alvinyu20/rezscore`. Make the change there, then copy the file here with exactly two differences: the `<title>` starts with "RezScore Seattle", and the `<h1>` is wrapped in `<a href="../">`. Check with `diff` that nothing else differs (in sync as of 2026-12-15).
-- New RezScore cities get their own folder (`rezscore/<city>/index.html`, copied the same way) and a link on `rezscore/index.html`, which currently shows "More cities — coming". City folder names are a plan from Alvin's chats, not yet built.
-- The landing page subtitle lists "Resy, OpenTable, Tock" though Seattle also covers SevenRooms; update it if you touch that page.
+- RezScore pages get all their data at runtime from the RezScore Worker: `fetch("https://rezscore.rezscore.workers.dev/api/scores?city=<folder>")` (see `API_BASE` in the city pages). Nothing here is generated or updated automatically; there is no data in this repo.
+- **Do not edit the city pages (`rezscore/<city>/index.html`) directly.** Their source is `public/index.html` in the private repo `alvinyu20/rezscore`. Make the change there, then copy the file into every city folder with exactly two differences: the `<title>` starts with "RezScore <City>", and the `<h1>` is wrapped in `<a href="../">`. Check with `diff` that nothing else differs (all four in sync as of 2026-12-18).
+- A new city: its id in the private repo's `src/cities.js` (`public: true`) is the folder name here; add the folder (copied as above) and a row on `rezscore/index.html` with the platforms it covers.
 - Commit messages: short and descriptive, prefixed with the page ("RezScore Seattle: …").
 
 ## Anything about RezScore itself

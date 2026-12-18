@@ -5,30 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RezScore — How fast tables go, and when they drop</title>
   <meta name="description" content="RezScore rates how hard it is to get a restaurant reservation, city by city, and tells you exactly when your date's tables are released.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --bg: #faf7f2; --ink: #1d1a16; --muted: #6b645b; --accent: #c2410c; --line: #e7e0d6; }
+    :root { --paper: #f3f5f2; --ink: #17232a; --muted: #5b6b72; --line: #dce2e0; --hot: #b0252e;
+      --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+      --body: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      background: var(--bg); color: var(--ink); padding: 40px 18px;
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      background: var(--paper); color: var(--ink); padding: 40px 18px; font-family: var(--body); }
     main { max-width: 560px; width: 100%; }
-    h1 { font-weight: 800; font-size: clamp(2.5rem, 8vw, 4rem); letter-spacing: -0.03em; margin: 0; }
-    h1 span { color: var(--accent); }
-    p { color: var(--muted); font-size: 1.15rem; margin: 6px 0 32px; }
-    .city { display: flex; justify-content: space-between; align-items: center; padding: 18px;
-      border: 1px solid var(--line); border-radius: 14px; background: #fff; color: inherit;
-      text-decoration: none; font-weight: 700; font-size: 1.2rem; margin-bottom: 10px; }
-    .city:hover { border-color: var(--accent); }
-    .city small { color: var(--muted); font-weight: 400; font-size: 0.9rem; }
-    .soon { opacity: 0.55; pointer-events: none; }
+    h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 9vw, 4.2rem); letter-spacing: -0.03em; margin: 0; line-height: 1; }
+    h1 span { color: var(--hot); }
+    .tag { color: var(--muted); font-size: 1.15rem; margin: 10px 0 30px; }
+    .city { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 18px;
+      border: 1px solid var(--line); border-radius: 12px; background: #fff; color: inherit;
+      text-decoration: none; margin-bottom: 10px; }
+    .city:hover, .city:focus-visible { border-color: var(--ink); outline: none; }
+    .city b { font-family: var(--display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.01em; }
+    .city small { color: var(--muted); font-size: 0.88rem; text-align: right; }
+    .note { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
   </style>
 </head>
 <body>
   <main>
     <h1>Rez<span>Score</span></h1>
-    <p>How fast tables go, and when they drop.</p>
-    <a class="city" href="seattle/">Seattle <small>Greater Seattle · Resy, OpenTable, Tock →</small></a>
-    <div class="city soon">More cities <small>coming</small></div>
+    <p class="tag">How fast tables go, and when they drop.</p>
+    <a class="city" href="seattle/"><b>Seattle</b> <small>Resy, OpenTable, Tock, SevenRooms</small></a>
+    <a class="city" href="portland/"><b>Portland</b> <small>Resy, SevenRooms</small></a>
+    <a class="city" href="san-diego/"><b>San Diego</b> <small>Resy, SevenRooms</small></a>
+    <a class="city" href="los-angeles/"><b>Los Angeles</b> <small>Resy, SevenRooms</small></a>
+    <p class="note">Portland, San Diego and Los Angeles are new: most restaurants there are still being measured.</p>
   </main>
 </body>
 </html>
