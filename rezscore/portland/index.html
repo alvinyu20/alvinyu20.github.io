@@ -734,6 +734,7 @@ function lookResult(l) {
     const areas = Object.entries(l.areas || {}).filter(([, n]) => n > 0).map(([a]) => a);
     return `${l.prime} time${l.prime === 1 ? "" : "s"} open for two at 6–7:30${areas.length ? ` (${areas.join(", ")})` : ""}`;
   }
+  if (l.state === "cal-available") return "tables at some time that day (calendar); not counted";
   if (l.state && l.state !== "sold-out") return `not bookable yet (${l.state.replace(/-/g, " ")}; not counted)`;
   return "no table for two at 6–7:30";
 }
