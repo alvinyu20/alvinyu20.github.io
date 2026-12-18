@@ -550,7 +550,11 @@ function renderNotice() {
   if (DATA.stale) parts.push(`Showing scores saved ${ptStamp(DATA.staleSince)}. Live updates are paused for now.`);
   const short = (DATA.city || "").replace(/^Greater /, "");
   if (!DATA.venues.length) parts.push(`No restaurants here yet. They appear after RezScore's first weekly Resy check for ${esc(short)}.`);
-  if (!(DATA.platforms || []).includes("OpenTable")) parts.push(`In ${esc(short)}, RezScore covers Resy and SevenRooms restaurants so far. OpenTable and Tock restaurants aren't included yet.`);
+  if (!(DATA.platforms || []).includes("OpenTable")) {
+    parts.push((DATA.partial || []).includes("OpenTable")
+      ? `In ${esc(short)}, RezScore covers Resy and SevenRooms restaurants, plus OpenTable restaurants that appear on public best-of lists. Other OpenTable restaurants and Tock aren't included yet.`
+      : `In ${esc(short)}, RezScore covers Resy and SevenRooms restaurants so far. OpenTable and Tock restaurants aren't included yet.`);
+  }
   if (S.date && isHoliday(S.date)) parts.push(`${prettyDate(S.date)} falls in a holiday period. Holidays aren't scored, so tables may go faster than these scores say.`);
   if (S.date) {
     parts.push(`Scores below are for ${dayGroup(S.date) === "fs" ? "Fri &amp; Sat" : "weeknights"}, matching your date.`);
@@ -802,6 +806,8 @@ function renderDetail() {
   }
   const where = [v.neighborhood, v.platform].filter(Boolean).join(", ");
   const meta = [v.cuisine, PRICE(v.price)].filter(Boolean).join(", ");
+  // Listed on two booking systems: measured on this one (the other's tables may differ).
+  const also = (v.alsoOn || []).length ? `<p class="why">Also bookable on ${esc(v.alsoOn.map((a) => a.platform).join(" and "))}. RezScore measures it on ${esc(v.platform)}; tables there can differ.</p>` : "";
   const drop = nextDrop(v);
   const saved = S.saved.has(v.slug);
   const date = S.date || "";
@@ -812,11 +818,12 @@ function renderDetail() {
     ${adv ? `<p class="advice">${esc(adv)}</p>` : ""}
     ${why ? `<p class="why">${esc(why)}</p>` : ""}
     ${drop ? `<p class="drop">${esc(drop.text)}.</p>` : ""}
-    ${areas}${prog}
+    ${also}${areas}${prog}
     <div class="when"><label for="when-date">When do tables for my date open?</label>
       <input type="date" id="when-date" min="${ptToday()}" value="${esc(date)}">
       <div class="ans" id="when-ans">${whenAnswer(v, date)}</div></div>
     <div class="actions"><a class="btn" href="${esc(v.bookUrl)}" target="_blank" rel="noopener">Open on ${esc(v.platform || "Resy")}</a>
+      ${(v.alsoOn || []).map((a) => `<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="noopener">Open on ${esc(a.platform)}</a>`).join("")}
       <button class="save" type="button" id="detail-save" aria-pressed="${saved}">${saved ? "★ Saved" : "☆ Save"}</button>
       ${v.lat == null ? "" : `<button class="btn ghost" type="button" id="detail-zoom">Show on map</button>`}</div>
     <div class="evidence" id="evidence">${evidenceHtml(v)}</div>`;
