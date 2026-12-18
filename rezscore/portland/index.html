@@ -93,6 +93,14 @@
     .badge.big { width: 72px; height: 72px; font-size: 2rem; }
     .badge.pending { background: #fff; border: 2px dashed #a3b0b4; color: var(--muted); font-family: var(--body); font-size: 0.62rem; font-weight: 700; }
     .badge.plus { box-shadow: inset 0 0 0 3px rgba(255,255,255,.55); }
+    /* Confidence: three notches under a score (how much evidence stands behind it). */
+    .row > span.bw { display: grid; justify-items: center; gap: 5px; }
+    .conf { display: inline-flex; gap: 2px; }
+    .conf i { width: 9px; height: 3px; border-radius: 2px; background: var(--line); }
+    .conf.c1 i:first-child, .conf.c2 i:nth-child(-n+2), .conf.c3 i { background: var(--ink); }
+    .conf-line { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 0; font-size: 0.84rem; color: var(--muted); }
+    .conf-line .conf { flex: none; transform: translateY(-2px); }
+    .conf-line b { color: var(--ink); }
     .empty { padding: 24px 18px; color: var(--muted); }
     .empty button { margin-top: 8px; }
 
@@ -265,6 +273,9 @@
           <input type="range" id="rmax" min="1" max="10" step="1" value="10" aria-label="Highest score">
         </div>
       </div>
+      <select id="conf-filter" aria-label="Confidence">
+        <option value="">Any confidence</option><option value="medium">Medium or high confidence</option><option value="high">High confidence only</option>
+      </select>
       <span id="cuisine-box" hidden><select id="cuisine" aria-label="Cuisine"></select></span>
       <span class="chips" id="prices" role="group" aria-label="Price" hidden></span>
       <span class="chips" id="platforms" role="group" aria-label="Booking platforms"></span>
@@ -310,6 +321,8 @@
       <p>Pick a date and each restaurant shows whether its tables for that night are out yet, and when they open if not. Once they're out, "likely open" or "likely gone" comes from the restaurant's score: for example, a 3 usually sells out 1 to 2 weeks ahead. Holiday weeks aren't scored, so they can be harder than the score says.</p>
       <h3>Being measured</h3>
       <p>A number only appears once every night and every seating area has enough evidence. Until then a restaurant is "being measured", with the pieces already decided and the looks still needed. Scores keep updating: looks count for 6 weeks and release timings for 60 days.</p>
+      <h3>Confidence</h3>
+      <p>The three marks under a score show how much evidence stands behind it. <b>High</b>: for 6–10, three or more timed releases that agree; for 1–5, at least two dates on each side of the cutoff. <b>Medium</b>: two timed releases that agree, or one date on each side. <b>Low</b>: one timed release, a release-day sell-out not timed yet, looks that disagree, or weeknights copied from Fri &amp; Sat. A score drops a level when its newest look is over 4 weeks old. Low scores are the most likely to change as more evidence comes in; when one does, the card says what it was before.</p>
       <footer>RezScore covers Resy, OpenTable, Tock and SevenRooms. It only reads public availability; it never books, holds or resells reservations, and isn't affiliated with any reservation platform. Map © OpenFreeMap, data © OpenStreetMap contributors.</footer>
       <div class="actions"><button class="btn" type="button" id="how-close">Close</button></div>
     </div>
@@ -387,7 +400,7 @@ function storeSaved() { try { localStorage.setItem(SAVE_KEY, JSON.stringify([...
 
 // ---------------------------------------------------------------- state
 const S = { day: "fs", mode: "best", lo: 6, hi: 10, measuring: false, platforms: new Set(), q: "", sel: null,
-  date: "", hideGone: false, savedOnly: false, inView: false, cuisine: "", prices: new Set(), saved: loadSaved(), pane: "list" };
+  date: "", hideGone: false, savedOnly: false, inView: false, cuisine: "", prices: new Set(), saved: loadSaved(), pane: "list", conf: "" };
 let DATA = null, map = null, mapReady = false, lastShown = [], hovered = null;
 const evidence = new Map(); // slug → {state, data}
 
@@ -396,12 +409,13 @@ const evidence = new Map(); // slug → {state, data}
 function view(v, day = S.day) {
   const g = v.groups?.[day];
   const label = g ? (S.mode === "any" ? g.any : g.best) : null;
-  if (!g || label == null || v.provisional) {
-    return { score: null, label: null, sortKey: -1, first: v.provisional && label != null ? label : null };
-  }
+  // Since Dec 18 a number shows from the first timed release on every platform; how much evidence stands
+  // behind it is its confidence (low / medium / high).
+  if (!g || label == null) return { score: null, label: null, sortKey: -1, first: null };
   return { score: num(label), label, sortKey: label === "6+" ? 6.5 : num(label) ?? -1,
     area: S.mode === "best" ? g.area : null, areas: g.areas, inferred: g.inferred,
-    how: S.mode === "any" ? g.anyHow : g.how, days: g.days };
+    how: S.mode === "any" ? g.anyHow : g.how, days: g.days, conf: g.conf?.[S.mode === "any" ? "any" : "best"] || null,
+    history: v.history?.[day] || [] };
 }
 
 const LEAD_TEXT = {
@@ -499,6 +513,19 @@ function badgeHtml(vw, big = false) {
   return `<span class="badge${big ? " big" : ""}${plus ? " plus" : ""}" style="background:${color(vw.score)};color:${textOn(vw.score)}" aria-label="Score ${esc(vw.label)} out of 10">${esc(vw.label)}</span>`;
 }
 const subLine = (v) => [v.neighborhood, v.cuisine, PRICE(v.price), v.platform].filter(Boolean).join(", ");
+const CONF_N = { low: 1, medium: 2, high: 3 };
+const CONF_WORD = { low: "Low", medium: "Medium", high: "High" };
+function confHtml(vw) {
+  const c = vw.conf;
+  if (vw.score == null || !c) return "";
+  return `<span class="conf c${CONF_N[c.level] || 1}" role="img" aria-label="${CONF_WORD[c.level]} confidence" title="${CONF_WORD[c.level]} confidence: ${esc(c.why)}"><i></i><i></i><i></i></span>`;
+}
+/** "Was 7 until Jan 3" (the latest change), or "". */
+function historyText(vw) {
+  const h = vw.history?.[0];
+  if (!h || h.new !== vw.label) return "";
+  return `Was ${h.old} until ${prettyDate(h.at)}.`;
+}
 
 // ---------------------------------------------------------------- filtering
 function matches(v) {
@@ -508,6 +535,7 @@ function matches(v) {
     const vw = view(v);
     if (vw.score == null) { if (!S.measuring) return false; }
     else if (vw.score < S.lo || vw.score > S.hi) return false; // "6+" counts as 6
+    else if (S.conf && (CONF_N[vw.conf?.level] || 0) < CONF_N[S.conf]) return false;
   }
   if (S.platforms.size && !S.platforms.has(v.platform)) return false;
   if (S.cuisine && v.cuisine !== S.cuisine) return false;
@@ -538,7 +566,7 @@ function statusLine(v, vw) {
 function rowHtml({ v, vw }) {
   const saved = S.saved.has(v.slug);
   return `<li><button type="button" class="row" data-slug="${esc(v.slug)}"${S.sel === v.slug ? ' aria-current="true"' : ""}>
-    ${badgeHtml(vw)}
+    <span class="bw">${badgeHtml(vw)}${confHtml(vw)}</span>
     <span><span class="nm">${esc(v.name)}${saved ? '<span class="star" aria-label="Saved">★</span>' : ""}</span>
       <span class="sub">${esc(subLine(v))}</span>
       ${statusLine(v, vw)}
@@ -817,6 +845,7 @@ function renderDetail() {
       <button class="close" type="button" id="detail-close" aria-label="Close details">×</button></div>
     ${adv ? `<p class="advice">${esc(adv)}</p>` : ""}
     ${why ? `<p class="why">${esc(why)}</p>` : ""}
+    ${vw.conf ? `<p class="conf-line">${confHtml(vw)}<span><b>${CONF_WORD[vw.conf.level]} confidence.</b> ${esc(vw.conf.why.replace(/^./, (c) => c.toUpperCase()))}.${historyText(vw) ? ` ${esc(historyText(vw))}` : ""}</span></p>` : ""}
     ${drop ? `<p class="drop">${esc(drop.text)}.</p>` : ""}
     ${also}${areas}${prog}
     <div class="when"><label for="when-date">When do tables for my date open?</label>
@@ -917,6 +946,7 @@ $("filter-toggle").onclick = (e) => {
   e.currentTarget.setAttribute("aria-expanded", String(open));
 };
 $("show-measuring").onchange = (e) => { S.measuring = e.target.checked; render({ keepMapView: true }); };
+$("conf-filter").onchange = (e) => { S.conf = e.target.value; render({ keepMapView: true }); };
 $("in-view").onchange = (e) => { S.inView = e.target.checked; render({ keepMapView: true }); };
 $("hide-gone").onchange = (e) => { S.hideGone = e.target.checked; render({ keepMapView: true }); };
 $("saved-only").onclick = (e) => {
