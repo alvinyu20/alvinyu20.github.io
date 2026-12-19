@@ -150,17 +150,47 @@
     .legend .m { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #8a979c; background: #fff; vertical-align: -2px; margin-right: 4px; }
 
     /* ---------- how-it-works dialog */
-    dialog { border: 0; border-radius: 14px; padding: 0; max-width: 640px; width: calc(100% - 32px); color: var(--ink); }
+    dialog { border: 0; border-radius: 16px; padding: 0; max-width: 680px; width: calc(100% - 24px); max-height: calc(100dvh - 32px); color: var(--ink); }
     dialog::backdrop { background: rgba(23,35,42,.45); }
-    .dlg { padding: 22px 24px; }
-    .dlg h2 { font-family: var(--display); font-size: 1.5rem; margin: 0 0 6px; letter-spacing: -0.02em; }
-    .dlg h3 { font-family: var(--display); font-size: 1.05rem; margin: 18px 0 4px; }
-    .dlg p, .dlg li { font-size: 0.93rem; }
-    .dlg ul { padding-left: 18px; margin: 4px 0; }
-    .dlg .scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 10px 0 4px; }
-    .dlg .scale span { height: 28px; border-radius: 6px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; }
-    .dlg .scale-legend { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
-    .dlg footer { margin-top: 18px; font-size: 0.82rem; color: var(--muted); }
+    .dlg { padding: 0 24px 20px; }
+    .dlg-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+      background: #fff; padding: 18px 0 10px; margin-bottom: 2px; }
+    .dlg h2 { font-family: var(--display); font-size: 1.5rem; margin: 0; letter-spacing: -0.02em; }
+    .dlg-x { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--soft); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+    .dlg-lead { font-size: 1rem; line-height: 1.45; margin: 0 0 16px; }
+    .dlg h3 { font-family: var(--display); font-size: 1.08rem; margin: 22px 0 6px; letter-spacing: -0.01em; }
+    .dlg p, .dlg li, .dlg dd { font-size: 0.93rem; line-height: 1.45; }
+    .dlg .sub { margin: 0 0 8px; color: var(--muted); }
+    .dlg .note { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
+    /* The scale: two halves, each a short list of score → meaning. */
+    .halves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .half { background: var(--soft); border-radius: 12px; padding: 12px 14px 10px; }
+    .half h3 { margin: 0 0 2px; font-size: 1.15rem; }
+    .half h3 span { display: block; font-family: var(--body, inherit); font-size: 0.86rem; font-weight: 700; color: var(--ink); letter-spacing: 0; }
+    .half-tip { margin: 2px 0 8px; color: var(--muted); font-size: 0.85rem !important; }
+    .tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .tiers li { display: flex; align-items: center; gap: 10px; }
+    .tiers i { display: block; color: var(--muted); font-style: normal; font-size: 0.8rem; line-height: 1.3; }
+    .sc { flex: none; display: inline-grid; place-items: center; width: 34px; height: 26px; border-radius: 7px;
+      font-family: var(--display); font-weight: 800; font-size: 0.92rem; }
+    .sc.plus { box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+    .confs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .confs li { display: grid; grid-template-columns: 34px 64px 1fr; align-items: baseline; gap: 8px; }
+    .confs .conf { transform: translateY(-2px); }
+    .confs li > span:last-child { color: var(--muted); }
+    .defs { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 0; }
+    .defs dt { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+    .defs dd { margin: 0; color: var(--ink); }
+    .how-list { padding-left: 18px; margin: 0; display: grid; gap: 4px; }
+    .dlg footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+    @media (max-width: 560px) {
+      .dlg { padding: 0 16px 16px; }
+      .halves { grid-template-columns: 1fr; }
+      .defs { grid-template-columns: 1fr; gap: 2px; }
+      .defs dd { margin-bottom: 8px; }
+      .confs li { grid-template-columns: 34px 1fr; }
+      .confs li > span:last-child { grid-column: 2; margin-top: -4px; }
+    }
 
     /* Score range: two handles on a track that is the score scale itself. */
     .range { display: inline-flex; align-items: center; gap: 10px; }
@@ -355,30 +385,67 @@
   </div>
   <button class="pane-toggle" id="pane-toggle" type="button">Map</button>
 
-  <dialog id="how">
+  <dialog id="how" aria-labelledby="how-title">
     <div class="dlg">
-      <h2>How scores work</h2>
-      <p>Every score is about one thing: a table for two between 6:00 and 7:30 PM. We watch when those tables are released and how fast they disappear.</p>
-      <div class="scale" id="scale"></div>
-      <div class="scale-legend"><span>1: open a few days out</span><span>5: book 4+ weeks ahead</span><span>10: gone in seconds</span></div>
-      <h3>6–10: gone the day they're released</h3>
-      <p>Be online when new dates open. 10 means gone within about 15 seconds, 9 within a minute, 8 within 5 minutes, 7 within 30 minutes, 6 within 2 hours. "6+" means gone the same day, with the exact minute still being timed.</p>
-      <h3>1–5: they last past release day</h3>
-      <p>The score is how far ahead you need to book: 5 sold out 4+ weeks ahead, 4 two to four weeks, 3 one to two weeks, 2 under a week, 1 usually open a few days out.</p>
-      <h3>Nights and seats</h3>
-      <ul>
-        <li><b>Fri &amp; Sat</b> and <b>Weeknights</b> (Tuesdays and Wednesdays, or other weeknights if a restaurant is closed both) are scored separately. A restaurant gets the harder of its two nights.</li>
-        <li><b>Best seat</b> scores each seating area separately (dining room, bar, counter, patio) and rates the restaurant on its hardest one. <b>Any seat</b> rates how fast every table is gone.</li>
-        <li>Each night is checked a few days, then 1, 2 and 4 weeks ahead, and on release day if it's still gone 4 weeks out. Holidays and the weeks around them are left out, since they're not a normal week.</li>
-      </ul>
-      <h3>Your date</h3>
-      <p>Pick a date and each restaurant shows whether its tables for that night are out yet, and when they open if not. Once they're out, "likely open" or "likely gone" comes from the restaurant's score: for example, a 3 usually sells out 1 to 2 weeks ahead. Holiday weeks aren't scored, so they can be harder than the score says.</p>
-      <h3>Being measured</h3>
-      <p>A number only appears once every night and every seating area has enough evidence. Until then a restaurant is "being measured", with the pieces already decided and the looks still needed. Scores keep updating: looks count for 6 weeks and release timings for 60 days.</p>
+      <header class="dlg-head">
+        <h2 id="how-title">How scores work</h2>
+        <button class="dlg-x" type="button" id="how-x" aria-label="Close">×</button>
+      </header>
+      <p class="dlg-lead">Every score answers one question: <b>how hard is it to get a table for two, 6:00–7:30 PM?</b></p>
+
+      <div class="halves">
+        <section class="half">
+          <h3>6–10 <span>Gone the day they're released</span></h3>
+          <p class="half-tip">Be online the minute new dates open. Tables are gone within…</p>
+          <ul class="tiers">
+            <li><span class="sc" data-s="10">10</span>15 seconds</li>
+            <li><span class="sc" data-s="9">9</span>a minute</li>
+            <li><span class="sc" data-s="8">8</span>5 minutes</li>
+            <li><span class="sc" data-s="7">7</span>30 minutes</li>
+            <li><span class="sc" data-s="6">6</span>2 hours</li>
+            <li><span class="sc plus" data-s="6">6+</span><span>the same day<i>exact minute not timed yet</i></span></li>
+          </ul>
+        </section>
+        <section class="half">
+          <h3>1–5 <span>Still there after release day</span></h3>
+          <p class="half-tip">No rush at release time. Book this far ahead:</p>
+          <ul class="tiers">
+            <li><span class="sc" data-s="5">5</span>4+ weeks</li>
+            <li><span class="sc" data-s="4">4</span>2–4 weeks</li>
+            <li><span class="sc" data-s="3">3</span>1–2 weeks</li>
+            <li><span class="sc" data-s="2">2</span>under a week</li>
+            <li><span class="sc" data-s="1">1</span>a few days is fine</li>
+          </ul>
+        </section>
+      </div>
+
       <h3>Confidence</h3>
-      <p>The three marks under a score show how much evidence stands behind it. <b>High</b>: for 6–10, three or more timed releases that agree; for 1–5, at least two dates on each side of the cutoff. <b>Medium</b>: two timed releases that agree, or one date on each side. <b>Low</b>: one timed release, a release-day sell-out not timed yet, looks that disagree, or weeknights copied from Fri &amp; Sat. A score drops a level when its newest look is over 4 weeks old. Low scores are the most likely to change as more evidence comes in; when one does, the card says what it was before.</p>
-      <footer>RezScore covers Resy, OpenTable, Tock and SevenRooms. It only reads public availability; it never books, holds or resells reservations, and isn't affiliated with any reservation platform. Map © OpenFreeMap, data © OpenStreetMap contributors.</footer>
-      <div class="actions"><button class="btn" type="button" id="how-close">Close</button></div>
+      <p class="sub">The marks under a score show how much evidence is behind it.</p>
+      <ul class="confs">
+        <li><span class="conf c3" aria-hidden="true"><i></i><i></i><i></i></span><b>High</b><span>3+ timed releases agree, or 2+ dates on each side of the cutoff</span></li>
+        <li><span class="conf c2" aria-hidden="true"><i></i><i></i><i></i></span><b>Medium</b><span>2 timed releases agree, or 1 date on each side</span></li>
+        <li><span class="conf c1" aria-hidden="true"><i></i><i></i><i></i></span><b>Low</b><span>1 timed release, not timed yet, looks disagree, or weeknights copied from Fri &amp; Sat</span></li>
+      </ul>
+      <p class="note">Evidence older than 4 weeks drops a level. When a score changes, the restaurant's card shows what it was before.</p>
+
+      <h3>The filters</h3>
+      <dl class="defs">
+        <dt>Fri &amp; Sat · Weeknights</dt><dd>Scored separately. Weeknights are Tue &amp; Wed (other weeknights if it's closed both). A restaurant gets its harder night.</dd>
+        <dt>Best seat · Any seat</dt><dd>Best seat rates the hardest area to get (dining room, bar, counter, patio). Any seat counts every table.</dd>
+        <dt>Your date</dt><dd>Shows when that night's tables open, or whether they're likely gone already, based on the score.</dd>
+        <dt>Being measured</dt><dd>Not enough evidence for a number yet. The card shows what's decided and which looks are still needed.</dd>
+      </dl>
+
+      <h3>How it's measured</h3>
+      <ul class="how-list">
+        <li>Each night is checked a few days, 1, 2 and 4 weeks ahead, and on release day when it's still gone 4 weeks out.</li>
+        <li>Fast restaurants are timed at the minute their tables are released.</li>
+        <li>Looks count for 6 weeks and release timings for 60 days, so scores keep up with changes.</li>
+        <li>Holiday weeks are left out, so they can be harder than the score says.</li>
+      </ul>
+
+      <footer>Covers Resy, OpenTable, Tock and SevenRooms. RezScore only reads public availability: it never books, holds or resells reservations, and isn't affiliated with any reservation platform. Map © OpenFreeMap, data © OpenStreetMap contributors.</footer>
+      <div class="actions"><button class="btn" type="button" id="how-close">Got it</button></div>
     </div>
   </dialog>
 
@@ -1080,8 +1147,10 @@ $("pane-toggle").onclick = () => setPane(S.pane === "list" ? "map" : "list");
 const how = $("how");
 $("how-open").onclick = () => how.showModal();
 $("how-close").onclick = () => how.close();
+$("how-x").onclick = () => how.close();
+how.addEventListener("click", (e) => { if (e.target === how) how.close(); }); // tap outside to close
 how.addEventListener("click", (e) => { if (e.target === how) how.close(); });
-$("scale").innerHTML = SCALE.map((c, i) => `<span style="background:${c};color:${textOn(i + 1)}">${i + 1}</span>`).join("");
+for (const el of document.querySelectorAll("#how .sc")) { const n = Number(el.dataset.s); el.style.background = color(n); el.style.color = textOn(n); }
 
 function setupFilters() {
   const present = ["Resy", "OpenTable", "Tock", "SevenRooms"].filter((p) => DATA.venues.some((v) => v.platform === p));
