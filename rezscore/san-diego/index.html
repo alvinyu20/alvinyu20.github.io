@@ -191,6 +191,8 @@
     .plan .clear { border: 0; background: var(--soft); border-radius: 50%; width: 26px; height: 26px; cursor: pointer; line-height: 1; }
     .seg[aria-disabled="true"] { opacity: .45; pointer-events: none; }
     .filters select { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 0.84rem; font-weight: 600; color: var(--ink); }
+    .fg { display: contents; }
+    .fl, .sheet-head, .sheet-foot, .sheet-backdrop, .plan-ico, .plan-text, .fcount { display: none; }
     .pane-toggle { display: none; }
     .peek { display: none; }
     .filter-toggle { display: none; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 12px; font-weight: 600; cursor: pointer; }
@@ -198,18 +200,57 @@
 
     /* ---------- small screens: list or map (one at a time, switch at the bottom), filters behind a button */
     @media (max-width: 899px) {
+      /* Header: brand + how-it-works, then search, date and filters on one row. */
       .top { padding: 10px 14px; }
-      .top-row { gap: 8px 10px; }
-      .brand { order: 1; }
-      .how-btn { order: 2; font-size: 0.85rem; }
-      .search { order: 3; flex: 1 1 auto; max-width: none; }
-      .filter-toggle { order: 4; display: inline-block; }
-      .top-row .plan { order: 5; width: 100%; }
-      .plan input { flex: 1; }
-      .filters { display: none; max-height: 45vh; overflow-y: auto; }
-      .filters.open { display: flex; }
-      .range { width: 100%; }
+      .top-row { display: grid; grid-template-columns: minmax(112px, 1fr) auto auto; gap: 8px; align-items: center; }
+      /* Row 1: brand on the left, "How scores work" on the right (same cell, so it doesn't widen a column). */
+      .brand { grid-column: 1 / -1; grid-row: 1; margin: 0; min-width: 0; }
+      .how-btn { grid-column: 1 / -1; grid-row: 1; justify-self: end; font-size: 0.85rem; padding: 4px 0; }
+      .search { grid-column: 1; grid-row: 2; max-width: none; }
+      .search input { height: 42px; font-size: 16px; } /* 16px: iPhone doesn't zoom in on focus */
+      .plan { grid-column: 2; grid-row: 2; position: relative; display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px;
+        border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+      .plan .plan-l { display: none; }
+      .plan .plan-ico { display: block; flex: none; color: var(--muted); }
+      .plan .plan-text { display: inline; }
+      /* The real date field covers the button, invisible, so a tap opens the phone's own date picker. */
+      .plan input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; font-size: 16px; cursor: pointer; }
+      .plan.has-date { border-color: var(--ink); background: var(--soft); }
+      .plan.has-date .plan-ico { display: none; }
+      .plan .clear { position: relative; z-index: 2; width: 22px; height: 22px; margin-right: -4px; }
+      .filter-toggle { grid-column: 3; grid-row: 2; display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px; font-size: 0.9rem; }
+      .filter-toggle[aria-expanded="true"] { background: #fff; color: var(--ink); border-color: var(--line); }
+      .fcount:not([hidden]) { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+        background: var(--ink); color: #fff; font-size: 0.74rem; font-weight: 700; }
+
+      /* Filters: a sheet over the list, not part of the header. */
+      .filters { display: none; }
+      .filters.open { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; align-items: start; position: fixed; left: 0; right: 0; bottom: 0;
+        z-index: 2; margin: 0; max-height: 86vh; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--panel);
+        border-radius: 16px 16px 0 0; padding: 0 16px; box-shadow: 0 -8px 30px rgba(23,35,42,.28); }
+      .sheet-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 1; background: rgba(23,35,42,.45); }
+      .sheet-head { display: flex; grid-column: 1 / -1; position: sticky; top: 0; z-index: 1; justify-content: space-between; align-items: center;
+        background: var(--panel); padding: 16px 0 12px; margin-bottom: -4px; border-bottom: 1px solid var(--line); }
+      .sheet-head b { font-family: var(--display); font-size: 1.2rem; letter-spacing: -0.01em; outline: none; }
+      .sheet-reset { border: 0; background: none; color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0; }
+      .fg { display: block; min-width: 0; }
+      .fg-full { grid-column: 1 / -1; }
+      .fg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+      .fl:not([hidden]) { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+      .fg .seg { display: flex; width: 100%; }
+      .fg .seg button { flex: 1; padding: 8px 6px; font-size: 0.88rem; }
+      .fg select { width: 100%; height: 40px; border-radius: 10px; padding: 0 10px; font-size: 16px; }
+      #cuisine-fg:has(#cuisine-box[hidden]), .fg:has(> #prices[hidden]) { display: none; }
+      .fg .chip { padding: 7px 13px; font-size: 0.88rem; }
+      .range { display: flex; width: 100%; }
       .dual { flex: 1; width: auto; }
+      .sheet-foot { display: block; grid-column: 1 / -1; position: sticky; bottom: 0; background: var(--panel);
+        padding: 10px 0 calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+      .sheet-done { width: 100%; height: 48px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
+      body.sheet-open { overflow: hidden; }
+      body.sheet-open .pane-toggle { display: none; }
+      /* The hidden map's controls (zoom, credit line) mustn't show through over the list. */
+      body[data-pane="list"] .map-wrap .maplibregl-control-container { display: none; }
       .stage { display: block; position: relative; }
       .side, .map-wrap { position: absolute; inset: 0; }
       .side { border-right: 0; padding-bottom: 80px; }
@@ -249,20 +290,27 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Restaurant or neighborhood" aria-label="Search restaurants or neighborhoods" autocomplete="off">
       </div>
-      <label class="plan" for="plan-date">Your date <input type="date" id="plan-date">
+      <label class="plan" id="plan" for="plan-date"><span class="plan-l">Your date</span>
+        <svg class="plan-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <span class="plan-text" id="plan-text">Date</span><input type="date" id="plan-date">
         <button class="clear" type="button" id="plan-clear" aria-label="Clear date" hidden>×</button></label>
-      <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
+      <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">Filters<span class="fcount" id="fcount" hidden></span></button>
       <button class="how-btn" id="how-open" type="button">How scores work</button>
     </div>
+    <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
     <div class="filters" id="filters" role="group" aria-label="Filters">
+      <div class="sheet-head"><b id="sheet-title" tabindex="-1">Filters</b><button type="button" class="sheet-reset" id="filters-reset">Reset</button></div>
+      <div class="fg fg-half"><span class="fl">Nights</span>
       <div class="seg" role="group" aria-label="Nights" id="nights">
         <button type="button" data-day="fs" aria-pressed="true">Fri &amp; Sat</button>
         <button type="button" data-day="wd" aria-pressed="false">Weeknights</button>
-      </div>
+      </div></div>
+      <div class="fg fg-half"><span class="fl">Seating</span>
       <div class="seg" role="group" aria-label="Seating">
         <button type="button" data-mode="best" aria-pressed="true">Best seat</button>
         <button type="button" data-mode="any" aria-pressed="false">Any seat</button>
-      </div>
+      </div></div>
+      <div class="fg fg-full">
       <div class="range" role="group" aria-labelledby="range-label">
         <span class="range-label" id="range-label">Score <b id="range-text">6–10</b></span>
         <div class="dual" id="dual">
@@ -272,15 +320,21 @@
           <input type="range" id="rmin" min="1" max="10" step="1" value="6" aria-label="Lowest score">
           <input type="range" id="rmax" min="1" max="10" step="1" value="10" aria-label="Highest score">
         </div>
-      </div>
+      </div></div>
+      <div class="fg fg-half"><span class="fl">Confidence</span>
       <select id="conf-filter" aria-label="Confidence">
         <option value="">Any confidence</option><option value="medium">Medium or high confidence</option><option value="high">High confidence only</option>
-      </select>
-      <span id="cuisine-box" hidden><select id="cuisine" aria-label="Cuisine"></select></span>
-      <span class="chips" id="prices" role="group" aria-label="Price" hidden></span>
-      <span class="chips" id="platforms" role="group" aria-label="Booking platforms"></span>
+      </select></div>
+      <div class="fg fg-half" id="cuisine-fg"><span class="fl">Cuisine</span>
+      <span id="cuisine-box" hidden><select id="cuisine" aria-label="Cuisine"></select></span></div>
+      <div class="fg fg-full"><span class="fl" id="prices-fl" hidden>Price</span>
+      <span class="chips" id="prices" role="group" aria-label="Price" hidden></span></div>
+      <div class="fg fg-full"><span class="fl">Booking on</span>
+      <span class="chips" id="platforms" role="group" aria-label="Booking platforms"></span></div>
+      <div class="fg fg-full fg-row">
       <button type="button" class="chip" id="saved-only" aria-pressed="false">★ Saved</button>
-      <label class="check"><input type="checkbox" id="show-measuring"> Show restaurants still being measured</label>
+      <label class="check"><input type="checkbox" id="show-measuring"> Show restaurants still being measured</label></div>
+      <div class="sheet-foot"><button type="button" class="sheet-done" id="filters-done">Show results</button></div>
     </div>
   </div>
 
@@ -909,6 +963,7 @@ function render({ keepMapView = false } = {}) {
   renderList(shown);
   renderMap(shown);
   renderPeek();
+  updateFilterButton(shown.length);
   if (!keepMapView) fitToResults(shown);
 }
 
@@ -941,9 +996,45 @@ for (const [id, which] of [["rmin", "min"], ["rmax", "max"]]) {
   });
 }
 setRange(S.lo, S.hi);
-$("filter-toggle").onclick = (e) => {
-  const open = $("filters").classList.toggle("open");
-  e.currentTarget.setAttribute("aria-expanded", String(open));
+// Phones: filters open as a sheet over the list (desktop shows them in the header; the button is hidden there).
+const phoneMq = matchMedia("(max-width: 899px)");
+function setSheet(open) {
+  $("filters").classList.toggle("open", open);
+  $("filter-toggle").setAttribute("aria-expanded", String(open));
+  $("sheet-backdrop").hidden = !open;
+  document.body.classList.toggle("sheet-open", open && phoneMq.matches);
+  if (open && phoneMq.matches) $("sheet-title").focus({ preventScroll: true });
+  else if (!open) $("filter-toggle").focus({ preventScroll: true });
+}
+$("filter-toggle").onclick = () => setSheet(!$("filters").classList.contains("open"));
+$("filters-done").onclick = () => setSheet(false);
+$("sheet-backdrop").onclick = () => setSheet(false);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("filters").classList.contains("open") && phoneMq.matches) setSheet(false); });
+phoneMq.addEventListener("change", () => { if (!phoneMq.matches) setSheet(false); });
+if (phoneMq.matches) $("q").placeholder = "Search";
+/** Filters changed from the defaults (the count on the Filters button). */
+function filterCount() {
+  return [S.day !== "fs" && !S.date, S.mode !== "best", S.lo !== 6 || S.hi !== 10, !!S.conf, !!S.cuisine, S.prices.size > 0,
+    S.platforms.size > 0, S.savedOnly, S.measuring].filter(Boolean).length;
+}
+function updateFilterButton(n) {
+  const c = filterCount();
+  $("fcount").hidden = !c;
+  $("fcount").textContent = c;
+  $("filter-toggle").setAttribute("aria-label", c ? `Filters, ${c} changed` : "Filters");
+  $("filters-done").textContent = n === 1 ? "Show 1 restaurant" : `Show ${n} restaurants`;
+}
+$("filters-reset").onclick = () => {
+  if (!S.date) { S.day = "fs"; pressGroup("day", "fs"); }
+  S.mode = "best"; pressGroup("mode", "best");
+  setRange(6, 10);
+  S.conf = ""; $("conf-filter").value = "";
+  S.cuisine = ""; $("cuisine").value = "";
+  S.prices.clear(); for (const b of document.querySelectorAll("#prices [aria-pressed]")) b.setAttribute("aria-pressed", "false");
+  S.platforms.clear(); for (const b of document.querySelectorAll("#platforms [aria-pressed]")) b.setAttribute("aria-pressed", "false");
+  S.savedOnly = false; $("saved-only").setAttribute("aria-pressed", "false");
+  S.measuring = false; $("show-measuring").checked = false;
+  render({ keepMapView: true });
 };
 $("show-measuring").onchange = (e) => { S.measuring = e.target.checked; render({ keepMapView: true }); };
 $("conf-filter").onchange = (e) => { S.conf = e.target.value; render({ keepMapView: true }); };
@@ -956,6 +1047,9 @@ function setDate(date) {
   S.date = date || "";
   $("plan-date").value = S.date;
   $("plan-clear").hidden = !S.date;
+  $("plan").classList.toggle("has-date", !!S.date);
+  $("plan-text").textContent = S.date
+    ? new Date(`${S.date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "Date";
   const nights = $("nights");
   if (S.date) { S.day = dayGroup(S.date); pressGroup("day", S.day); nights.setAttribute("aria-disabled", "true"); nights.title = "Set by your date"; }
   else { nights.removeAttribute("aria-disabled"); nights.title = ""; S.hideGone = false; $("hide-gone").checked = false; }
@@ -1006,7 +1100,8 @@ function setupFilters() {
   for (const v of DATA.venues) if (v.cuisine) counts.set(v.cuisine, (counts.get(v.cuisine) || 0) + 1);
   const known = DATA.venues.filter((v) => v.cuisine).length;
   if (counts.size) {
-    $("cuisine").innerHTML = `<option value="">Any cuisine (${known} of ${DATA.venues.length} known)</option>` +
+    // Phones: the short label (the sheet's half-width menu cuts the count off).
+    $("cuisine").innerHTML = `<option value="">${phone() ? "Any cuisine" : `Any cuisine (${known} of ${DATA.venues.length} known)`}</option>` +
       [...counts].sort((a, b) => a[0].localeCompare(b[0])).map(([c, n]) => `<option value="${esc(c)}">${esc(c)} (${n})</option>`).join("");
     $("cuisine-box").hidden = false;
     $("cuisine").onchange = (e) => { S.cuisine = e.target.value; render({ keepMapView: true }); };
@@ -1016,6 +1111,7 @@ function setupFilters() {
     const pb = $("prices");
     pb.innerHTML = prices.map((n) => `<button type="button" class="chip" data-price="${n}" aria-pressed="false" aria-label="Price ${n} of 4">${PRICE(n)}</button>`).join("");
     pb.hidden = false;
+    $("prices-fl").hidden = false;
     for (const b of pb.querySelectorAll("button")) {
       b.onclick = () => {
         const n = Number(b.dataset.price);
@@ -1046,7 +1142,8 @@ getScores(API_BASE).then((d) => {
   const short = (d.city || "").replace(/^Greater /, "");
   if (short) document.title = `RezScore ${short} — How fast tables go, and when they drop`;
   setupFilters();
-  initMap();
+  // If the map library didn't load (blocked or offline), the list still works.
+  try { initMap(); } catch (e) { map = null; console.warn("map unavailable", e); }
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash && d.venues.some((v) => v.slug === hash)) {
     const v = d.venues.find((x) => x.slug === hash);
