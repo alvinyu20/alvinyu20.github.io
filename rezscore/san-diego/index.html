@@ -36,7 +36,6 @@
       color-scheme: light;
       --paper: #f3f5f2; --panel: #ffffff; --raise: #ffffff; --ink: #17232a; --muted: #586870; --line: #e1e6e4; --soft: #eef2f0; --tick: #dbe2df;
       --land: #ffffff; --water: #c3d6d6; --road: #dde3e1; --none: #8b9a9f; /* the map, same as the home page's */
-     
       --on: #ffffff; --btn: #17232a; --btn-ink: #ffffff; --focus: #1d6fd1;
       --shadow: 0 12px 40px rgba(23,35,42,.18), 0 1px 3px rgba(23,35,42,.12);
       --float: 0 0 0 1px rgba(23,35,42,.05), 0 2px 5px rgba(23,35,42,.05), 0 10px 30px rgba(23,35,42,.13);
@@ -50,7 +49,6 @@
       color-scheme: dark;
       --paper: #0f171b; --panel: #151f24; --raise: #1c282e; --ink: #e9efed; --muted: #97a8ad; --line: #26343a; --soft: #1f2c32; --tick: #2d3c43;
       --land: #1b272d; --water: #0a3b46; --road: #2f4048; --none: #6f8288;
-     
       --btn: #e9efed; --btn-ink: #17232a; --focus: #7db4f5;
       --shadow: 0 16px 48px rgba(0,0,0,.55), 0 0 0 1px #26343a; --on: #3a4d56;
       --float: 0 0 0 1px #2a383f, 0 10px 30px rgba(0,0,0,.4);
@@ -88,17 +86,13 @@
     .ctl.quiet:hover { color: var(--ink); }
     .ctl svg { color: var(--muted); }
     .count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--btn); color: var(--btn-ink); font-size: 0.74rem; font-weight: 700; }
-    /* Date, search and filters: one pill. */
-    .pill { flex: 0 1 680px; min-width: 0; display: flex; align-items: center; height: 46px; padding: 4px; border-radius: 23px; background: var(--panel); box-shadow: var(--float); }
+    /* Search and filters: one pill. */
+    .pill { flex: 0 1 480px; min-width: 0; display: flex; align-items: center; height: 46px; padding: 4px; border-radius: 23px; background: var(--panel); box-shadow: var(--float); }
     .pill:focus-within { outline: 2px solid var(--muted); outline-offset: -1px; }
     .pill .part { flex: none; display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 16px; border: 0; border-radius: 19px; background: none; font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
     .pill .part:hover { background: var(--soft); }
     .pill .part svg { color: var(--muted); }
     .pill > * + *::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 1px; background: var(--line); }
-    .date-wrap { position: relative; display: inline-flex; margin-right: 5px; }
-    .has-date .part { padding-right: 38px; background: var(--soft); }
-    .date-clear { position: absolute; right: 6px; top: 5px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 1.15rem; line-height: 1; }
-    .date-clear:hover { color: var(--ink); }
     .search { flex: 1 1 120px; min-width: 0; position: relative; }
     .search input { width: 100%; height: 38px; padding: 0 12px 0 40px; border: 0; border-radius: 19px; background: none; outline: none; }
     .search input::placeholder { color: var(--muted); }
@@ -131,11 +125,24 @@
     .map-off { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; padding: 24px 24px 24px calc(var(--side) + 40px); color: var(--muted); background: var(--paper); }
     .map-off b { font-family: var(--display); font-size: 1.2rem; color: var(--ink); }
 
-    .tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 22px; padding: 0 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
-    .tabs button { position: relative; border: 0; background: none; padding: 15px 0 13px; font-weight: 600; font-size: 0.95rem; color: var(--muted); }
+    .side-h { position: sticky; top: 0; z-index: 2; background: var(--panel); border-bottom: 1px solid var(--line); }
+    .s-grab { display: none; }
+    .tabs { display: flex; gap: 22px; padding: 0 20px; }
+    /* When are you going? The next Fridays and Saturdays in a row; the calendar has every other day. */
+    .strip { display: flex; gap: 4px; padding: 4px 16px 12px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+    .strip::-webkit-scrollbar { display: none; }
+    .strip button { position: relative; flex: none; display: grid; align-content: center; justify-items: center; gap: 1px; height: 48px; min-width: 56px; padding: 0 9px; border: 0; border-radius: 13px; background: none; font-weight: 600; font-size: 0.9rem; line-height: 1.2; white-space: nowrap; transition: background .15s, color .15s; }
+    .strip button:hover { background: var(--soft); }
+    .strip small { font-weight: 500; font-size: 0.76rem; color: var(--muted); }
+    .strip button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
+    .strip button[aria-pressed="true"] small { color: inherit; opacity: .72; }
+    .strip .d-cal { min-width: 46px; padding: 0; background: var(--soft); } .strip .d-cal:hover { background: var(--line); }
+    .strip .sat { margin-right: 8px; }
+    .strip .hol::after { content: ""; position: absolute; right: 7px; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .5; }
+    .tabs button { position: relative; border: 0; background: none; padding: 15px 0 11px; font-weight: 600; font-size: 0.95rem; color: var(--muted); }
     .tabs button:hover { color: var(--ink); }
     .tabs button[aria-pressed="true"] { color: var(--ink); }
-    .tabs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px; border-radius: 2px; background: var(--ink); }
+    .tabs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2.5px; border-radius: 2px; background: var(--ink); }
     .tabs small { font-weight: 600; font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
     .tools { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 12px 20px 0; font-size: 0.86rem; color: var(--muted); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -148,6 +155,7 @@
 
     .sec-h { font-family: var(--display); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; padding: 20px 20px 6px; }
     .sec-h small { font-family: var(--body); font-weight: 500; font-size: 0.86rem; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+    .lead-p { margin: 0; padding: 0 20px 6px; color: var(--muted); font-size: 0.92rem; }
     .sec-h + .none { margin: 0; padding: 0 20px 8px; color: var(--muted); font-size: 0.9rem; }
     /* The quiet groups: one line each, until opened. */
     .sec-b { display: flex; align-items: center; width: calc(100% - 20px); margin: 0 10px; border: 0; border-radius: 12px; background: none; text-align: left; padding: 13px 10px; font-weight: 600; color: var(--muted); }
@@ -176,6 +184,7 @@
     .when { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 20px 20px 4px; font-family: var(--display); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.1; }
     .when small { font-family: var(--body); font-weight: 500; font-size: 0.9rem; letter-spacing: 0; color: var(--muted); }
     .when .cd { margin-left: auto; }
+    .mini .when { padding-top: 10px; font-size: 1.18rem; letter-spacing: -0.02em; } .mini .when .cd { font-size: 1rem; } .mini .list + .when { border: 0; margin: 0; }
     .list + .when { margin-top: 8px; border-top: 1px solid var(--line); }
     /* The hardest one opens the list, with its timeline. */
     .lead-list { padding: 10px 10px 0; }
@@ -216,11 +225,12 @@
     .empty p { margin: 0 0 12px; }
 
     /* Loading placeholders. */
-    .sk { padding: 8px 20px; }
-    .sk div { display: grid; grid-template-columns: 1fr 40px; gap: 14px; align-items: center; padding: 12px 0; }
-    .sk span { display: block; height: 11px; border-radius: 6px; background: var(--soft); animation: sk 1.2s ease-in-out infinite alternate; }
-    .sk span:nth-child(1) { width: 58%; } .sk span:nth-child(3) { width: 80%; height: 9px; }
-    .sk span:nth-child(2) { grid-row: span 2; height: 40px; border-radius: 12px; }
+    .sk { padding: 24px 20px; }
+    .sk div { display: grid; grid-template-columns: 1fr auto; gap: 8px 40px; margin-bottom: 28px; }
+    .sk i { display: block; height: 9px; width: 78%; border-radius: 5px; background: var(--soft); animation: sk 1.2s ease-in-out infinite alternate; }
+    .sk .a { height: 14px; width: 56%; } .sk .n { justify-self: end; width: 18px; height: 16px; } .sk .m { justify-self: end; align-self: end; width: 56px; height: 5px; }
+    .sk .big { margin-bottom: 34px; } .sk .big .a { height: 26px; width: 66%; } .sk .big .n { width: 34px; height: 38px; grid-row: span 2; } .sk .big .m { width: 104px; height: 7px; }
+    .sk .big .t { grid-column: 1 / 3; width: 100%; height: 6px; margin-top: 12px; }
     @keyframes sk { to { opacity: .45; } }
 
     /* ---------- restaurant card: over the list on wide screens, a sheet on phones */
@@ -233,18 +243,35 @@
     .d-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
     .d-body h2 { font-family: var(--display); font-size: 1.4rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin: 0; }
     .where { color: var(--muted); font-size: 0.9rem; }
-    .verdict { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1.05; letter-spacing: -0.035em; margin: 24px 0 0; text-wrap: balance; }
+    .verdict { font-family: var(--display); font-weight: 700; font-size: 1.7rem; line-height: 1.08; letter-spacing: -0.035em; margin: 20px 0 0; text-wrap: balance; }
+    /* What happens next: when tables open, counting down, and a reminder for it. */
+    .nx { margin-top: 18px; border-radius: 16px; background: var(--soft); padding: 14px 8px 8px 16px; }
+    .nx-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-right: 8px; }
+    .nx small { display: block; font-size: 0.84rem; color: var(--muted); }
+    .nx strong { display: block; font-family: var(--display); font-weight: 700; font-size: 1.22rem; letter-spacing: -0.02em; line-height: 1.25; }
+    .nx .cd { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.045em; line-height: 1; padding-bottom: 3px; }
+    .nx-b { display: flex; align-items: center; gap: 8px; width: calc(100% - 8px); min-height: 44px; margin-top: 10px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; font-weight: 600; font-size: 0.92rem; }
+    .nx-b svg:last-child { margin-left: auto; color: var(--muted); transition: transform .18s; } .nx-b[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+    .nx .cal-links { margin: 2px 8px 8px 0; }
+    .nx .btn.ghost { background: var(--panel); }
+    /* Its score by night and by seating area. */
+    .cmp { list-style: none; margin: 20px 0 0; padding: 0; }
+    .cmp li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 36px; font-weight: 600; font-size: 0.94rem; }
+    .cmp li > small { font-weight: 500; font-size: 0.86rem; color: var(--muted); }
+    .cmp .mark.sm { --n: 84px; }
+    .cmp li.gap { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .meas { display: flex; justify-content: space-between; margin-top: 20px; font-size: 0.88rem; color: var(--muted); } .meas b { font-weight: 600; color: var(--ink); }
     .v2 { margin: 8px 0 0; color: var(--muted); font-size: 0.98rem; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--btn); background: var(--btn); color: var(--btn-ink); text-decoration: none; font-weight: 700; padding: 0 18px; border-radius: 12px; font-size: 0.94rem; }
     .btn:hover { opacity: .92; }
     .btn.ghost { background: none; color: var(--ink); border-color: var(--line); font-weight: 600; }
     .btn.ghost:hover { border-color: var(--muted); opacity: 1; }
-    .btn.main { width: 100%; min-height: 50px; margin-top: 24px; font-size: 1rem; border-radius: 14px; }
+    .btn.main { width: 100%; min-height: 50px; margin-top: 18px; font-size: 1rem; border-radius: 14px; }
     .acts { display: flex; gap: 6px; margin-top: 8px; }
     .acts > * { flex: 1; display: grid; justify-items: center; gap: 5px; border: 0; border-radius: 12px; background: none; padding: 11px 4px 9px; font-size: 0.82rem; font-weight: 600; color: var(--muted); text-decoration: none; }
     .acts > *:hover, .acts > [aria-expanded="true"] { background: var(--soft); color: var(--ink); }
     .actions { margin-top: 18px; }
-    .cal-links { display: grid; gap: 8px; margin-top: 8px; grid-template-columns: 1fr 1fr; }
+    .cal-links { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
     .cal-links .btn { font-size: 0.86rem; padding: 0 10px; }
 
     /* The booking timeline: one line from release day (left) to dinner (right), in the score's color while tables last. */
@@ -266,7 +293,7 @@
     .facts li > span:first-child { color: var(--muted); }
     .facts li > span:last-child { font-weight: 600; text-align: right; }
     .facts .conf { margin-right: 7px; vertical-align: 2px; }
-    .bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; margin: 22px 0 6px; }
+    .bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; margin: 7px 0 6px; }
     .bar i { display: block; height: 100%; background: var(--muted); border-radius: 3px; }
     .why { margin-top: 14px; border-top: 1px solid var(--line); }
     .why > summary { list-style: none; display: flex; align-items: center; cursor: pointer; font-weight: 600; padding: 14px 0; }
@@ -404,68 +431,76 @@
     .dlg details[open] { padding-bottom: 14px; }
     .dlg footer { padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
 
-    .dock { display: none; }
     .theme-l, .theme-d { display: none; }
     [data-theme="light"] .theme-l, [data-theme="dark"] .theme-d { display: block; }
 
-    @media (max-width: 1100px) { :root { --side: 360px; } }
+    @media (max-width: 1100px) { :root { --side: 360px; } .legend { bottom: 46px; } } /* above the credit line */
     @media (min-width: 900px) { .stage:has(.detail:not([hidden])) .side { visibility: hidden; } }
 
-    /* ---------- phones: list or map (switch in the bar at the bottom), card and pop-ups as sheets */
+    /* ---------- phones: the map fills the screen, and the list is a sheet over it with three stops (peek, half, full).
+       An open restaurant takes the sheet's place. --y = how far the sheet is pulled down; --cover = what covers the map's lower part. */
     @media (max-width: 899px) {
-      :root { --side: 100%; }
-      /* Over the list: a plain header. Over the map: only the pill, floating. */
-      .top { flex-direction: column; gap: 8px; height: 118px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
-      .mast { width: auto; height: 42px; padding: 0 0 0 2px; box-shadow: none; background: none; }
-      .brand h1 { font-size: 1.45rem; }
-      .brand .city { font-size: 0.98rem; }
-      .pill { flex: none; width: 100%; box-shadow: 0 0 0 1px var(--line); }
-      body[data-pane="map"] .top { height: auto; background: none; border: 0; }
-      body[data-pane="map"] .mast { display: none; }
-      body[data-pane="map"] .pill { box-shadow: var(--float); }
-      .pill .part { padding: 0 13px; }
-      .has-date .part { padding-right: 36px; }
-      .search input { font-size: 16px; padding-left: 36px; } /* 16px: iPhone doesn't zoom in on focus */
-      .search svg { left: 12px; }
-      .f-wrap .part { padding: 0 11px; } .f-l { display: none; }
-      .side { left: 0; right: 0; top: 118px; bottom: 0; width: auto; max-height: none; border-radius: 0; box-shadow: none; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-      .map-off { padding: 24px; }
-      body[data-pane="list"]:not(.arriving) .map-wrap { visibility: hidden; }
-      /* The hidden map's controls (zoom, credit line) mustn't show through over the list. */
-      body[data-pane="list"] .map-wrap .maplibregl-control-container { display: none; }
-      body[data-pane="map"] .side { display: none; }
-      .legend { left: 14px; top: 68px; bottom: auto; padding: 8px 11px; border-radius: 13px; }
-      .legend .u { display: none; }
-      .area-btn { left: 50%; top: auto; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
-      .stage:has(.detail:not([hidden])) .area-btn { display: none; }
-      .tabs { justify-content: space-between; gap: 10px; }
+      :root { --side: 100%; --th: 120px; --sh: calc(100vh - var(--th)); --y: 0px; }
+      @supports (height: 100dvh) { :root { --sh: calc(100dvh - var(--th)); } }
+      body[data-sheet="half"] { --y: calc(var(--sh) * .46); }
+      body[data-sheet="peek"] { --y: calc(var(--sh) - 136px - env(safe-area-inset-bottom)); }
+      .top { flex-direction: column; gap: 6px; height: var(--th); padding: 8px 14px; background: linear-gradient(var(--land) 42%, transparent); transition: background-color .2s; }
+      body[data-sheet="full"]:not(.card) .top { background-color: var(--land); }
+      .mast { width: auto; height: 44px; padding: 0 0 0 4px; margin-right: -6px; box-shadow: none; background: none; }
+      .ctl.round { width: 44px; height: 44px; }
+      .brand h1 { font-size: 1.5rem; }
+      .pill { flex: none; width: 100%; height: 52px; border-radius: 26px; }
+      .pill .part { height: 44px; min-width: 46px; justify-content: center; padding: 0 12px; border-radius: 22px; }
+      .pill > * + *::before { top: 12px; bottom: 12px; }
+      .search input { height: 44px; font-size: 16px; padding-left: 42px; } /* 16px: iPhone doesn't zoom in on focus */
+      .search svg { left: 16px; top: 14px; }
+      .f-l { display: none; }
+
+      .side { left: 0; right: 0; top: var(--th); width: auto; height: var(--sh); max-height: none; border-radius: 22px 22px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 0 0 1px rgba(23,35,42,.05), 0 -6px 28px rgba(10,16,20,.16);
+        transform: translateY(var(--y)); transition: transform .34s cubic-bezier(.2,.85,.25,1); overscroll-behavior: contain; will-change: transform; }
+      [data-theme="dark"] .side { box-shadow: 0 0 0 1px #2a383f, 0 -8px 30px rgba(0,0,0,.45); }
+      /* Below the top stop a drag moves the sheet; at the top stop the list scrolls. */
+      body:not([data-sheet="full"]) .side { overflow: hidden; touch-action: pan-x; }
+      body.dragging .side { transition: none; }
+      body.card .side { transform: translateY(calc(100% + 40px)); }
+      .s-grab { display: block; position: absolute; left: 50%; top: 0; width: 120px; height: 24px; margin-left: -60px; border: 0; background: none; padding: 0; z-index: 1; touch-action: none; }
+      .s-grab::before { content: ""; position: absolute; left: 41px; top: 8px; width: 38px; height: 4px; border-radius: 2px; background: var(--tick); }
+      .tabs { justify-content: space-between; gap: 10px; padding-top: 12px; }
       .tabs button { font-size: 1rem; }
+
+      .map-off { padding: 24px 24px calc(var(--sh) * .5); }
+      .legend { left: 14px; top: calc(var(--th) + 6px); bottom: auto; padding: 8px 11px; border-radius: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+      body[data-sheet="peek"]:not(.card) .legend { opacity: 1; }
+      .legend .u { display: none; }
       .legend .ends { font-size: 0.72rem; margin-bottom: 4px; }
       .legend .ramp { min-width: 150px; }
+      /* Offered once the map has been moved, just above the sheet. */
+      .area-btn { left: 50%; top: auto; bottom: calc(var(--cover, 0px) + 12px); min-height: 44px; padding: 0 18px; border-radius: 22px; font-size: 0.9rem; transform: translateX(-50%); transition: opacity .2s; }
+      body:not(.moved) .area-btn, body[data-sheet="full"] .area-btn, body.card .area-btn, body.dragging .area-btn { opacity: 0; pointer-events: none; }
 
-      .dock { position: absolute; z-index: 4; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); display: block; width: 214px; margin-left: -107px; border-radius: 24px; background: var(--panel); box-shadow: var(--float); }
-      .dock .seg { display: flex; padding: 4px; border-radius: 24px; background: none; } .dock .seg button { flex: 1; padding: 10px 12px; border-radius: 20px; font-size: 0.92rem; }
-      .dock .seg button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); box-shadow: none; }
-
-      .detail { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 20; width: auto; border-radius: 20px 20px 0 0; max-height: 88dvh; box-shadow: 0 -10px 40px rgba(10,16,20,.3); padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; }
-      .detail.in { animation: s-in .26s cubic-bezier(.2,.8,.2,1); }
+      .detail { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 20; width: auto; border-radius: 22px 22px 0 0; max-height: 62vh; max-height: 62dvh; box-shadow: 0 -8px 34px rgba(10,16,20,.22); padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; transition: max-height .3s cubic-bezier(.2,.85,.25,1); }
+      .detail.tall { max-height: calc(100vh - var(--th)); max-height: calc(100dvh - var(--th)); }
+      .detail.in { animation: s-in .3s cubic-bezier(.2,.85,.25,1); }
       @keyframes s-in { from { transform: translateY(100%); } }
-      body[data-pane="map"] .detail { max-height: 58dvh; }
-      .veil { position: fixed; inset: 0; z-index: 19; background: rgba(10,16,20,.45); animation: v-in .2s; }
-      @keyframes v-in { from { opacity: 0; } }
-      body[data-pane="map"] .veil { display: none; }
-      .grab { display: block; position: absolute; left: 50%; top: 7px; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--line); }
-      .d-bar { padding-top: 16px; }
-      .back-l { display: none; }
+      .grab { display: block; position: absolute; left: 50%; top: 8px; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--tick); }
+      .d-bar { padding: 14px 8px 0; }
+      #detail-close { height: 44px; }
 
+      /* Everything that's tapped is at least 44 px. */
+      .x { width: 44px; height: 44px; margin-right: -6px; }
+      .chip { min-height: 44px; padding: 0 15px; } .f-body .seg button { min-height: 44px; }
+      .switch { min-height: 44px; } .tools { padding-top: 4px; }
+      .evidence details summary { padding: 11px 0; }
       dialog.pop { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100% !important; max-width: none; border-radius: 20px 20px 0 0; max-height: 88dvh; }
       dialog.pop::backdrop { background: rgba(10,16,20,.45); }
       dialog.pop[open] { animation: s-in .24s cubic-bezier(.2,.8,.2,1); }
       #cal { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
       .cal-g button { aspect-ratio: auto; height: 44px; }
       .f-foot { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
-      .maplibregl-ctrl-top-right .maplibregl-ctrl { margin-right: 14px; } .maplibregl-ctrl-top-right .maplibregl-ctrl:first-child { margin-top: 68px; }
-      .maplibregl-ctrl-bottom-right { bottom: env(safe-area-inset-bottom); } .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib { margin: 0 4px 3px 0; font-size: 10.5px; }
+      .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) { display: none; } /* fingers zoom */
+      .maplibregl-ctrl-top-right .maplibregl-ctrl { margin: calc(var(--th) + 6px) 14px 0 0; }
+      .maplibregl-ctrl-group { border-radius: 22px !important; } .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+      .maplibregl-ctrl-bottom-right { bottom: var(--cover, 0px); } .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib { margin: 0 6px 5px 0; font-size: 10.5px; }
     }
     @media (max-width: 560px) {
       .dlg { padding: 0 16px 16px; }
@@ -475,19 +510,18 @@
       .confs li { grid-template-columns: 34px 1fr; }
       .confs li > span:last-child { grid-column: 2; margin-top: -4px; }
     }
-    @media (min-width: 900px) { .veil { display: none; } }
     /* ---------- from the home page: the city's little map grows into this one (browsers without page transitions just load it) */
     @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
-    .map-wrap { view-transition-name: city-map; } .top { view-transition-name: city-top; } .side { view-transition-name: city-side; } .dock { view-transition-name: city-dock; }
+    .map-wrap { view-transition-name: city-map; } .top { view-transition-name: city-top; } .side { view-transition-name: city-side; }
     ::view-transition-group(city-map) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3,.7,.1,1); }
     ::view-transition-image-pair(city-map) { overflow: clip; }
     ::view-transition-old(city-map), ::view-transition-new(city-map) { width: 100%; height: 100%; object-fit: cover; animation-duration: .4s; }
-    ::view-transition-new(city-side), ::view-transition-new(city-top), ::view-transition-new(city-dock) { animation: arrive .4s .16s cubic-bezier(.2,.8,.2,1) backwards; }
+    ::view-transition-new(city-side), ::view-transition-new(city-top) { animation: arrive .4s .16s cubic-bezier(.2,.8,.2,1) backwards; }
     @keyframes arrive { from { opacity: 0; transform: translateY(26px); } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after, dialog::backdrop { transition: none !important; animation: none !important; } }
   </style>
 </head>
-<body data-pane="list">
+<body data-sheet="half">
   <header class="top" id="top">
     <div class="mast">
       <div class="brand">
@@ -501,12 +535,6 @@
         <svg class="theme-d" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button>
     </div>
     <div class="pill">
-      <div class="date-wrap" id="date-wrap">
-        <button class="part" type="button" id="date-btn" aria-haspopup="dialog">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-          <span id="date-text">When are you going?</span></button>
-        <button class="date-clear" type="button" id="date-clear" aria-label="Clear date" hidden>×</button>
-      </div>
       <div class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
         <input id="q" type="search" placeholder="Restaurant, cuisine or neighborhood" aria-label="Search restaurants, cuisines or neighborhoods" autocomplete="off">
@@ -519,15 +547,19 @@
 
   <main class="stage">
     <section class="side" id="side" aria-label="Restaurants">
-      <div class="notice" id="notice" hidden></div>
-      <div class="tabs" role="group" aria-label="Show">
-        <button type="button" data-tab="hard" aria-pressed="true">Hardest</button>
-        <button type="button" data-tab="drops" aria-pressed="false">Dropping soon</button>
-        <button type="button" data-tab="saved" aria-pressed="false">Saved</button>
+      <div class="side-h">
+        <button class="s-grab" type="button" id="s-grab" aria-label="Show more of the list"></button>
+        <div class="tabs" role="group" aria-label="Show">
+          <button type="button" data-tab="hard" aria-pressed="true">Hardest</button>
+          <button type="button" data-tab="drops" aria-pressed="false">Dropping soon</button>
+          <button type="button" data-tab="saved" aria-pressed="false">Saved</button>
+        </div>
+        <div class="strip" id="strip" role="group" aria-label="When are you going?"></div>
       </div>
+      <div class="notice" id="notice" hidden></div>
       <div class="tools" id="tools"><div id="summary" role="status"><span class="sr">Loading scores</span></div>
         <label class="switch" id="hide-gone-box" hidden><input type="checkbox" id="hide-gone"> Hide gone</label></div>
-      <div id="results"><div class="sk" aria-hidden="true"><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div></div></div>
+      <div id="results"><div class="sk" aria-hidden="true"><div class="big"><i class="a"></i><i class="n"></i><i></i><i class="m"></i><i class="t"></i></div><div><i class="a"></i><i class="n"></i><i></i><i class="m"></i></div><div><i class="a"></i><i class="n"></i><i></i><i class="m"></i></div><div><i class="a"></i><i class="n"></i><i></i><i class="m"></i></div><div><i class="a"></i><i class="n"></i><i></i><i class="m"></i></div><div><i class="a"></i><i class="n"></i><i></i><i class="m"></i></div></div></div>
     </section>
     <div class="map-wrap">
       <div id="map" role="region" aria-label="Map of restaurants"></div>
@@ -540,9 +572,12 @@
       // to move the center on a phone's narrow screen, in units (see frame), so most restaurants are in it.
       var CITY = (location.pathname.match(/\/rezscore\/([a-z-]+)\/?/) || [])[1] || new URLSearchParams(location.search).get("city") || "seattle";
       var VIEW = { "los-angeles": [34.035, -118.36, 36], portland: [45.53, -122.665, 17], "san-diego": [32.81, -117.185, 24], seattle: [47.625, -122.275, 20, -90] }[CITY];
-      /** The part of the map nothing floats over. */
-      function mapPad() {
-        if (innerWidth < 900) return { left: 0, right: 0, top: 66, bottom: 84 };
+      /** What floats over the map's edges. On phones: the half-open sheet (what views are framed for), or with `now` whatever covers it this moment. */
+      function mapPad(now) {
+        if (innerWidth < 900) {
+          var sheet = (innerHeight - 120) * 0.54, cover = now ? parseFloat(document.body.style.getPropertyValue("--cover")) : NaN;
+          return { left: 0, right: 0, top: 120, bottom: Math.round(isNaN(cover) ? sheet : cover) };
+        }
         var side = document.getElementById("side");
         return { left: side.offsetLeft + side.offsetWidth, right: 0, top: 66, bottom: 0 };
       }
@@ -550,7 +585,7 @@
       function frame() {
         var p = mapPad(), W = innerWidth, H = innerHeight, cx = (p.left + W - p.right) / 2, cy = (p.top + H - p.bottom) / 2;
         var small = W < 900;
-        return { W: W, H: H, cx: cx, cy: cy, u: 500 + ((small && VIEW && VIEW[3]) || 0), k: Math.max(H / (small ? 930 : 670), (W - cx) / 500, (H - cy) / 500, cy / 500) };
+        return { W: W, H: H, cx: cx, cy: cy, u: 500 + ((small && VIEW && VIEW[3]) || 0), k: Math.max(H / (small ? 930 : 670), (W - cx) / 500, (H - p.bottom - cy) / 500, cy / 500) };
       }
       // Came from the home page: show its little map right away, in exactly this page's opening view.
       (function () {
@@ -571,23 +606,9 @@
           document.getElementById("map").after(svg);
         } catch (e) { /* no storage, or an older drawing: the map simply appears when it's ready */ }
       })();
-      // Phones open on the list, so the growing map is only seen while arriving.
-      addEventListener("pagereveal", function (e) {
-        if (!e.viewTransition || !document.getElementById("still")) return;
-        document.body.classList.add("arriving");
-        e.viewTransition.finished.finally(function () { document.body.classList.remove("arriving"); });
-      });
     </script>
-    <div class="veil" id="veil" hidden></div>
     <section class="detail" id="detail" aria-labelledby="detail-title" hidden></section>
   </main>
-
-  <nav class="dock" aria-label="View">
-    <div class="seg" role="group" aria-label="List or map">
-      <button type="button" data-pane-to="list" aria-pressed="true">List</button>
-      <button type="button" data-pane-to="map" aria-pressed="false">Map</button>
-    </div>
-  </nav>
 
   <dialog class="pop" id="cal" aria-labelledby="cal-title">
     <div class="pop-h"><b id="cal-title" tabindex="-1">When are you going?</b><button class="x" type="button" data-close aria-label="Close">✕</button></div>
@@ -789,7 +810,9 @@ function tidyPlace(n, city) {
 const S = { day: "fs", mode: "best", lo: 1, hi: 10, platforms: new Set(), cuisines: new Set(), prices: new Set(), conf: "", q: "", sel: null,
   // The panel shows one thing at a time: "hard" (hardest first), "drops" (next releases) or "saved".
   tab: "hard", get savedOnly() { return this.tab === "saved"; },
-  date: "", hideGone: false, inView: false, saved: loadSaved(), pane: "list",
+  date: "", hideGone: false, inView: false, saved: loadSaved(),
+  // Phones: how far the list sheet is pulled up: "peek", "half" or "full".
+  sheet: "half",
   // Sections the visitor opened or closed (null = decide from what else there is to show).
   open: { easy: null, pending: null, tough: false, why: false } };
 let DATA = null, map = null, mapReady = false, mapFailed = false, lastShown = [], hovered = null;
@@ -1046,7 +1069,7 @@ const matching = () => sorted(DATA.venues.filter(matches));
 function inMapView(v) {
   if (!S.inView || !mapReady || S.tab !== "hard") return true;
   if (v.lat == null) return false;
-  const p = map.project([v.lon, v.lat]), pad = mapPad(), c = map.getContainer(); // only what no panel covers
+  const p = map.project([v.lon, v.lat]), pad = mapPad(true), c = map.getContainer(); // only what no panel covers
   return p.x >= pad.left && p.x <= c.clientWidth - pad.right && p.y >= pad.top && p.y <= c.clientHeight - pad.bottom;
 }
 
@@ -1135,7 +1158,9 @@ function coverage() {
 
 /** The next releases of saved and hard restaurants (for the chosen date, if there is one), soonest first. */
 function dropRows(shown) {
-  return shown.filter((x) => S.saved.has(x.v.slug) || x.vw.score >= 3 || x.hard)
+  // Where nothing is known to be hard yet (a new city), every known release counts.
+  const any = !DATA.venues.some((v) => { const vw = view(v); return vw.score >= 3 || (vw.score == null && looksHard(v)); });
+  return shown.filter((x) => any || S.saved.has(x.v.slug) || x.vw.score >= 3 || x.hard)
     .map((x) => ({ ...x, d: dropFor(x.v) })).filter((x) => x.d && sure(x.v.release)) // no countdown to a guessed time
     .sort((a, b) => a.d.mins - b.d.mins || b.vw.sortKey - a.vw.sortKey || (b.hard?.k || 0) - (a.hard?.k || 0));
 }
@@ -1147,8 +1172,8 @@ function sections(shown) {
   const top = visible.filter((x) => x.vw.score >= 2), easy = visible.filter((x) => x.vw.score === 1);
   const tough = visible.filter((x) => x.hard), pending = visible.filter((x) => x.vw.score == null && !x.hard);
   const auto = !!S.q; // a search shows everything it finds
-  return { visible, top, easy, tough, pending, easyOpen: S.open.easy ?? (auto || !(top.length + tough.length)),
-    pendingOpen: S.open.pending ?? (auto || !(top.length + tough.length + easy.length)) };
+  return { visible, top, easy, tough, pending, easyOpen: S.open.easy ?? (auto || (!(top.length + tough.length) && easy.length <= 12)),
+    pendingOpen: S.open.pending ?? auto };
 }
 
 function renderList(shown) {
@@ -1184,9 +1209,16 @@ function renderList(shown) {
       html += `<h2 class="sec-h">Likely hard<small>score coming</small></h2>${listHtml(cut, { known: true })}` +
         (cut.length < tough.length ? `<button type="button" class="sec-b" data-fold="tough" aria-expanded="false">${tough.length - cut.length} more${CHEV}</button>` : "");
     }
-    if (!html && !easy.length && pending.length && !narrowed) html += `<h2 class="sec-h">Scores are on the way</h2>`;
+    // Nothing hard here yet: lead with what there is, the next known releases and the restaurants closest to a score.
+    if (!html && pending.length && !narrowed) {
+      const drops = dropRows(shown).slice(0, 6), close = pending.filter((x) => x.f > 0).slice(0, 6);
+      html += `<h2 class="sec-h">Scores are on the way</h2><p class="lead-p">${pending.length} restaurants are being measured.</p>`;
+      if (drops.length) html += `<h3 class="sec-h">${S.date ? `Tables for ${esc(prettyDate(S.date))}` : "New tables open"}</h3><div class="mini">${dropsHtml(drops)}</div>`;
+      if (close.length) html += `<h3 class="sec-h">Closest to a score</h3>${listHtml(close)}`;
+      if (!drops.length && !close.length && !easy.length && S.open.pending == null) sec.pendingOpen = true; // nothing else to show
+    }
     const quiet = (easy.length ? fold("easy", sec.easyOpen, "Easy to book", easy) : "") + (pending.length ? fold("pending", sec.pendingOpen, "Not scored yet", pending) : "");
-    if (quiet) html += `<div class="${top.length + tough.length ? "more" : ""}">${quiet}</div>`;
+    if (quiet) html += `<div class="${html ? "more" : ""}">${quiet}</div>`;
     if (!visible.length) {
       html = !total ? none("No restaurants here yet. Check back soon.")
         : S.inView && shown.length ? none("None in this part of the map.", `<button class="btn ghost" type="button" data-empty="inview">Show all ${shown.length}</button>`)
@@ -1229,10 +1261,13 @@ function mapStyle() {
 }
 
 function geojson(shown) {
+  const alone = !shown.some((x) => x.vw.score != null || x.hard); // a city with no scores yet: its dots are the whole picture
   return { type: "FeatureCollection", features: shown.filter((x) => x.v.lat != null).map(({ v, vw, hard }) => ({
     type: "Feature", geometry: { type: "Point", coordinates: [v.lon, v.lat] },
     properties: { slug: v.slug, name: v.name, s: vw.score ?? 0, label: vw.score >= 2 ? vw.label : "",
-      hard: hard ? 1 : 0, k: vw.score != null ? vw.sortKey : hard ? 1.5 : 0, sel: v.slug === S.sel },
+      hard: hard ? 1 : 0, k: vw.score != null ? vw.sortKey : hard ? 1.5 : 0, sel: v.slug === S.sel,
+      dot: alone ? 1 : 0,
+      off: S.date && ["gone", "past"].includes(dateStatus(v, S.date).kind) ? 1 : 0 }, // likely gone on the chosen date: faded
   })) };
 }
 
@@ -1284,6 +1319,7 @@ function mapOff() {
   mapFailed = true; mapReady = false;
   $("still")?.remove();
   $("map-off").hidden = false;
+  setSheet("full"); // phones: nothing to see behind the list
   $("legend").hidden = true;
 }
 
@@ -1300,15 +1336,18 @@ function addPins() {
   map.addSource("rest", { type: "geojson", data: geojson(lastShown), promoteId: "slug" });
   map.addSource("rest-text", { type: "geojson", data: geojson(lastShown) });
   const hov = ["boolean", ["feature-state", "hover"], false], s = ["get", "s"], none = ["==", s, 0], hard = ["==", ["get", "hard"], 1], big = [">=", s, 2];
+  const off = ["==", ["get", "off"], 1], dot = (a, b) => ["case", ["==", ["get", "dot"], 1], a, b];
+  const edge = (w) => ["case", big, 0, ["any", ["get", "sel"], hov], 2.5, hard, 2, none, 0, w];
   // Scores of 2 and up get the drawn pin below; its circle is only a backstop under it.
   const size = (hi, mid, one, tough, rest) => ["case", [">=", s, 6], hi, big, mid, ["*", ["case", ["any", hov, ["get", "sel"]], 1.5, 1], ["case", ["==", s, 1], one, hard, tough, rest]]];
   map.addLayer({ id: "rest", type: "circle", source: "rest", paint: {
-    // 1s small, 2–5 medium, 6–10 large; grows a little as you zoom in, small ones also when their row is pointed at.
-    "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, size(11, 9.5, 3.5, 4.5, 2), 14, size(17, 15, 7, 7.5, 4.5)],
+    // Seen from afar the easy ones are specks; they grow into dots as you zoom in, or when their row is pointed at.
+    "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, size(11, 9.5, 1.8, 4.2, dot(3.4, 1.4)), 12, size(14, 12, 3.2, 5.5, dot(4.2, 2.6)), 14, size(17, 15, 7, 7.5, 4.5)],
     "circle-color": ["match", s, ...SCALE.flatMap((c, i) => [i + 1, c]), ["case", hard, panel, muted]],
     "circle-stroke-color": ["case", ["any", ["get", "sel"], hov], ink, hard, muted, panel],
-    "circle-stroke-width": ["case", big, 0, ["any", ["get", "sel"], hov], 2.5, hard, 2, none, 0, 1.5],
-    "circle-opacity": ["case", ["all", none, ["!", hard]], 0.55, 1],
+    "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 11, edge(0.6), 13, edge(1.5)],
+    "circle-opacity": ["case", big, ["case", off, 0, 1], off, 0.25, ["all", none, ["!", hard]], 0.55, 1],
+    "circle-stroke-opacity": ["case", off, 0.35, 1],
   }, layout: { "circle-sort-key": ["get", "k"] } }); // harder pins drawn on top
   for (const p of PINS) {
     const c = pinCanvas(p);
@@ -1317,7 +1356,7 @@ function addPins() {
   map.addLayer({ id: "rest-score", type: "symbol", source: "rest", filter: big, layout: {
     "icon-image": ["concat", "pin-", ["get", "label"]], "icon-size": ["interpolate", ["linear"], ["zoom"], 9, ["case", [">=", s, 6], 0.72, 0.62], 14, ["case", [">=", s, 6], 1.05, 0.95]],
     "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["get", "k"],
-  } });
+  }, paint: { "icon-opacity": ["case", off, 0.35, 1] } });
   {
     map.addLayer({ id: "rest-names", type: "symbol", source: "rest-text", minzoom: 13, layout: {
       "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.4], "text-anchor": "top", "text-font": ["Noto Sans Regular"],
@@ -1338,7 +1377,7 @@ function pinsIn() {
   if (placed) return;
   placed = true;
   const v = DATA.venues.find((x) => x.slug === S.sel);
-  if (v) { if (!(phone() && S.pane === "list")) focusPin(v); } else fitToResults(lastShown);
+  if (v) focusPin(v); else fitToResults(lastShown);
 }
 function initMap() {
   const [lat, lon0, half] = VIEW || [47.6062, -122.3321, 20], f = frame();
@@ -1372,11 +1411,19 @@ function initMap() {
   });
   map.on("mouseleave", "rest", () => { map.getCanvas().style.cursor = ""; tip.remove(); setHover(null); highlightRow(null); });
   map.on("moveend", () => { if (S.inView) renderList(matching()); });
+  // Moved by hand: the view is the visitor's now (an open card won't put it back), and phones get the list out of the way.
+  for (const ev of ["dragstart", "zoomstart"]) map.on(ev, (e) => {
+    if (!e.originalEvent) return;
+    camera = null; document.body.classList.add("moved");
+    if (phone() && !S.sel && S.sheet !== "peek") setSheet("peek");
+  });
+  // Phones: the credit line folds into its "i" after a few seconds, as MapLibre does on the first move.
+  if (phone()) setTimeout(() => { const a = document.querySelector(".maplibregl-ctrl-attrib"); a?.classList.remove("maplibregl-compact-show"); a?.removeAttribute("open"); }, 6000);
 }
 
 function renderMap(shown) {
   // Restaurants with nothing to say yet stay off the map until their section is open.
-  const open = S.savedOnly || sections(shown).pendingOpen;
+  const sec = sections(shown), open = S.savedOnly || sec.pendingOpen || !(sec.top.length + sec.tough.length);
   lastShown = (S.tab === "drops" ? dropRows(shown) : shown).filter((x) => open || x.vw.score != null || x.hard || x.v.slug === S.sel);
   if (!mapReady || !map.getSource("rest")) return;
   const data = geojson(lastShown);
@@ -1390,10 +1437,10 @@ function fitToResults(shown) {
   if (!mapReady || !(S.q || S.savedOnly)) return;
   const pts = shown.filter((x) => x.v.lat != null);
   if (!pts.length || pts.length >= 60) return;
-  if (pts.length === 1) { map.jumpTo({ center: [pts[0].v.lon, pts[0].v.lat], zoom: 14 }); return; }
+  if (pts.length === 1) { map.easeTo({ center: [pts[0].v.lon, pts[0].v.lat], zoom: Math.max(map.getZoom(), 12.5), duration: reduceMotion ? 0 : 600 }); return; }
   const b = new maplibregl.LngLatBounds([pts[0].v.lon, pts[0].v.lat], [pts[0].v.lon, pts[0].v.lat]);
   for (const x of pts) b.extend([x.v.lon, x.v.lat]);
-  map.fitBounds(b, { padding: 50, maxZoom: 15, duration: reduceMotion ? 0 : 600 });
+  map.fitBounds(b, { padding: phone() ? 36 : 50, maxZoom: 13.5, duration: reduceMotion ? 0 : 600 });
 }
 
 // ---------------------------------------------------------------- recent checks (why this score)
@@ -1493,11 +1540,7 @@ function verdict(v, vw, hard) {
   if (S.date) {
     const st = dateStatus(v, S.date), on = prettyDate(S.date);
     if (st.kind === "past") return [st.text, ""];
-    if (st.kind === "notyet" && r.block) {
-      const nx = nextDrop(v);
-      return ["Not open yet", nx ? `Next dates open ${dayWord(nx.day)}, ${sure(r) ? "" : "around "}${clock(r.time)}` : "It opens many dates at once"];
-    }
-    if (st.kind === "notyet") return [`Opens ${dayWord(addDays(S.date, -r.daysOut))} at ${clock(r.time)}`, `For ${on}${sure(r) ? "" : ". The time is approximate"}`];
+    if (st.kind === "notyet") return ["Not open yet", r.block ? `For ${on}. It opens many dates at once` : `For ${on}`]; // when it opens is right below
     if (st.kind === "gone") return ["Likely gone", `For ${on}. Try for a cancellation`];
     if (st.kind === "open") return ["Likely open", `For ${on}${r ? "" : ", if it books that far ahead"}`];
     if (st.kind === "maybe") return [vw.score === 5 ? "Might be gone" : "Going fast", `For ${on}`];
@@ -1514,8 +1557,10 @@ let shownSlug = null;
 function renderDetail() {
   const box = $("detail");
   const v = DATA.venues.find((x) => x.slug === S.sel);
+  document.body.classList.toggle("card", !!v);
   if (!v) { if (shownSlug || !box.hidden) closeCard(box); shownSlug = null; return; }
-  $("veil").hidden = false; $("veil").style.opacity = ""; box.style.transform = box.style.transition = "";
+  box.style.transform = box.style.transition = "";
+  if (shownSlug !== v.slug) box.classList.remove("tall");
   const vw = view(v), hard = vw.score == null ? looksHard(v) : null;
   const [head, line] = verdict(v, vw, hard);
   // Behind "Why this score?": one fact a line.
@@ -1524,32 +1569,40 @@ function renderDetail() {
   const pi = vw.score == null ? progressInfo(v) : null, r = v.release;
   const areas = vw.areas && Object.keys(vw.areas).length > 1 ? Object.entries(vw.areas).sort((a, b) => num(b[1]) - num(a[1])) : [];
   const facts = [fact("Measured for", `Two, 6:00–7:30 PM, ${esc(nights)}`),
-    ...areas.map(([a, s]) => fact(a, markHtml({ score: num(s), label: s }, "sm"))),
     vw.conf ? fact("Confidence", `<span title="${esc(vw.conf.why)}">${confHtml(vw)}${CONF_WORD[vw.conf.level]}</span>`) : "",
     vw.inferred ? fact("Weeknights", "Assumed from Fri & Sat") : "",
     historyText(vw) ? fact("Before", esc(`${vw.history[0].old}, until ${shortDate(vw.history[0].at)}`)) : "",
     fact("New tables", r?.block ? esc(blockWhen(r)) : r ? esc(`${r.daysOut} days ahead, ${clock(r.time)}${approx(r)}`) : "Time not known yet"),
     PRICE(v.price) ? fact("Price", PRICE(v.price)) : "",
     (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : "",
-    pi ? fact("Measured so far", esc(pi.text.replace(/ pieces decided$/, ""))) : "",
     pi && nextText(pi.next) ? fact("Next check", esc(nextText(pi.next).replace(/^Next look: |\.$/g, "").replace(/^./, (c) => c.toUpperCase()))) : ""].join("");
   const saved = S.saved.has(v.slug), d = dropFor(v), cal = d ? reminder(v, d) : null;
   const scroll = shownSlug === v.slug ? box.scrollTop : 0;
+  // What the list doesn't show: when tables open next, and how nights and seating areas differ.
+  const other = S.day === "fs" ? "wd" : "fs", vo = view(v, other), sm = (l) => markHtml({ score: num(l), label: l }, "sm");
+  const name = { fs: "Fri & Sat", wd: "Weeknights" };
+  const cmp = [vw.score != null || vo.score != null ? ["fs", "wd"].map((k) => { const x = k === S.day ? vw : vo; return `<li><span>${esc(name[k])}</span>${x.score != null ? sm(x.label) : "<small>Not scored yet</small>"}</li>`; }) : [],
+    areas.map(([a, l], i) => `<li${i ? "" : ' class="gap"'}><span>${esc(a)}</span>${sm(l)}</li>`)].flat().join("");
+  const next = d ? `<div class="nx"><div class="nx-h"><div><small>${d.date ? `Tables for ${esc(glue(prettyDate(d.date)))} open` : "New dates open"}</small>
+      <strong>${esc(glue(`${d.rm === 0 && d.day === addDays(ptToday(), 1) ? "Tonight" : dayWord(d.day).replace(/^./, (c) => c.toUpperCase())}, ${sure(r) ? "" : "around "}${d.rm === 0 ? "midnight" : d.rm === 720 ? "noon" : clock(r.time)}`))}</strong></div>${sure(r) ? cdHtml(v, d) : ""}</div>
+      <button class="nx-b" type="button" id="detail-cal" aria-expanded="false" aria-controls="cal-links">@@BELL@@Remind me${CHEV}</button>
+      <div class="cal-links" id="cal-links" hidden><a class="btn ghost" href="${esc(cal.google)}" target="_blank" rel="noopener">Google Calendar</a><a class="btn ghost" id="cal-ics" download="${esc(cal.file)}" href="data:text/calendar;charset=utf-8,${encodeURIComponent(cal.ics)}">Apple or Outlook</a></div></div>` : "";
   const icon = (p) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   box.innerHTML = `
     <div class="d-bar" id="d-bar"><span class="grab" aria-hidden="true"></span>
       <button class="ctl quiet" type="button" id="detail-close" aria-label="Close and go back to the list" style="width:auto;border-color:transparent;padding:0 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg><span>Back</span></button></div>
     <div class="d-body">
       <div class="d-head"><div><h2 id="detail-title" tabindex="-1">${esc(v.name)}</h2>${subLine(v) ? `<div class="where">${esc(subLine(v))}</div>` : ""}</div>${vw.score != null ? markHtml(vw, "big") : ""}</div>
-      <p class="verdict">${esc(glue(head))}</p>${line ? `<p class="v2">${esc(glue(line))}</p>` : ""}
-      ${vw.score != null ? timelineHtml(v, vw) : `<div class="bar" role="progressbar" aria-label="Measured so far" aria-valuenow="${Math.round(pi.frac * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round(pi.frac * 100)}%"></i></div>`}
+      <p class="verdict">${esc(glue(head))}</p>${line && !(d && vw.score >= 6 && !S.date) ? `<p class="v2">${esc(glue(line))}</p>` : ""}
+      ${next.replace("@@BELL@@", icon('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>'))}
+      ${pi?.frac ? `<div class="meas"><span>Measured so far</span><b>${esc(pi.text.replace(/ pieces decided$/, ""))}</b></div><div class="bar" role="progressbar" aria-label="Measured so far" aria-valuenow="${Math.round(pi.frac * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round(pi.frac * 100)}%"></i></div>` : ""}
       <a class="btn main" href="${esc(v.bookUrl)}" target="_blank" rel="noopener">Book on ${esc(v.platform || "Resy")}</a>
       <div class="acts">
         <button type="button" id="detail-date" aria-haspopup="dialog">${icon('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')}${S.date ? "Change date" : "Pick a date"}</button>
         <button type="button" id="detail-save" aria-pressed="${saved}">${saved ? icon('<path fill="currentColor" d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.800l-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z"/>') : icon('<path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.800l-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z"/>')}${saved ? "Saved" : "Save"}</button>
-        ${cal ? `<button type="button" id="detail-cal" aria-expanded="false" aria-controls="cal-links">${icon('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>')}Remind me</button>` : ""}
-        ${v.lat == null || !map || mapFailed ? "" : `<button type="button" id="detail-zoom">${icon('<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>')}Map</button>`}</div>
-      ${cal ? `<div class="cal-links" id="cal-links" hidden><a class="btn ghost" href="${esc(cal.google)}" target="_blank" rel="noopener">Google Calendar</a><a class="btn ghost" id="cal-ics" download="${esc(cal.file)}" href="data:text/calendar;charset=utf-8,${encodeURIComponent(cal.ics)}">Apple or Outlook</a></div>` : ""}
+        ${v.lat == null || !map || mapFailed || phone() ? "" : `<button type="button" id="detail-zoom">${icon('<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>')}Map</button>`}</div>
+      ${cmp ? `<ul class="cmp">${cmp}</ul>` : ""}
+      ${timelineHtml(v, vw)}
       <details class="why" id="why"${S.open.why ? " open" : ""}><summary>${vw.score != null ? "Why this score?" : "What's been checked"}${CHEV}</summary>
         <ul class="facts">${facts}</ul><div class="evidence" id="evidence">${evidenceHtml(v)}</div></details>
     </div>`;
@@ -1562,9 +1615,10 @@ function renderDetail() {
   $("detail-save").onclick = () => { toggleSave(v.slug); $("detail-save").focus(); };
   $("detail-date").onclick = (e) => openCal(e.currentTarget);
   $("detail-cal")?.addEventListener("click", (e) => { const l = $("cal-links"); l.hidden = !l.hidden; e.currentTarget.setAttribute("aria-expanded", String(!l.hidden)); });
-  $("detail-zoom")?.addEventListener("click", () => { if (phone()) setPane("map"); focusPin(v); });
-  $("why").ontoggle = (e) => { S.open.why = e.target.open; if (S.open.why) loadEvidence(v); };
+  $("detail-zoom")?.addEventListener("click", () => focusPin(v, 14));
+  $("why").ontoggle = (e) => { S.open.why = e.target.open; if (S.open.why) { loadEvidence(v); box.classList.add("tall"); } };
   dragToClose($("d-bar"), box);
+  setCover();
 }
 /** Phones: pull the card down to close it, from its top bar or from anywhere once it's scrolled to the top. */
 function dragToClose(bar, box) {
@@ -1574,12 +1628,11 @@ function dragToClose(bar, box) {
     if (y0 == null) return false;
     if (!on) {
       if (Math.abs(x - x0) > 10 || y < y0 - 4) { y0 = null; return false; } // sideways, or scrolling the card itself
-      if (y - y0 < 6) return false;
+      if (y - y0 < 6) return y > y0; // claimed from the first move: iPhone decides then whether the page scrolls
       on = true; y0 = y; box.style.transition = "none";
     }
     dy = Math.max(0, y - y0);
     box.style.transform = `translateY(${dy}px)`;
-    $("veil").style.opacity = String(Math.max(0, 1 - dy / box.offsetHeight));
     return true;
   };
   const end = () => {
@@ -1587,7 +1640,7 @@ function dragToClose(bar, box) {
     y0 = null;
     const close = dy > 110 || (dy > 30 && dy / (performance.now() - t0) > 0.55); // far enough, or a quick flick
     if (close) return select(null);
-    box.style.transition = "transform .26s cubic-bezier(.2,.8,.2,1)"; box.style.transform = ""; $("veil").style.opacity = "";
+    box.style.transition = "transform .26s cubic-bezier(.2,.8,.2,1)"; box.style.transform = "";
   };
   bar.onpointerdown = (e) => { if (phone() && e.pointerType === "mouse" && !e.target.closest("button")) { start(e.clientX, e.clientY); bar.setPointerCapture(e.pointerId); } };
   bar.onpointermove = (e) => { if (e.pointerType === "mouse") move(e.clientX, e.clientY); };
@@ -1597,41 +1650,104 @@ function dragToClose(bar, box) {
   box.addEventListener("touchstart", (e) => { if (phone() && e.touches.length === 1 && box.scrollTop <= 0) start(e.touches[0].clientX, e.touches[0].clientY); else y0 = null; }, { passive: true });
   box.addEventListener("touchmove", (e) => { if (move(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
   box.addEventListener("touchend", end); box.addEventListener("touchcancel", end);
+  box.addEventListener("scroll", () => { if (box.scrollTop > 8) box.classList.add("tall"); }, { passive: true }); // reading on: more room
 }
 /** Phones: the card slides away from wherever it was let go. */
 function closeCard(box) {
-  const done = () => { if (S.sel) return; box.hidden = true; box.innerHTML = ""; box.style.transform = box.style.transition = ""; $("veil").hidden = true; $("veil").style.opacity = ""; };
+  const done = () => { if (S.sel) return; box.hidden = true; box.innerHTML = ""; box.style.transform = box.style.transition = ""; };
   if (box.hidden || !phone() || reduceMotion || !box.animate) return done();
-  $("veil").animate([{ opacity: 0 }], { duration: 200, fill: "none" });
   box.animate([{ transform: "translateY(100%)" }], { duration: 210, easing: "cubic-bezier(.4,0,1,1)" }).onfinish = done;
 }
 
-function focusPin(v) {
+// Opening a restaurant moves the map only as far as needed, and closing it puts the view back (unless it was moved by hand since).
+let camera = null;
+function focusPin(v, zoom = 12) {
   if (v?.lat == null || !mapReady) return;
-  // Phones: the card covers the lower part of the map, so the pin goes in the upper part.
-  const opts = { center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), 13.5), offset: phone() && S.sel ? [0, -map.getContainer().clientHeight * 0.25] : [0, 0] };
-  if (reduceMotion) map.easeTo({ ...opts, duration: 0 }); else map.easeTo({ ...opts, duration: 700 });
+  // Phones: the pin goes in the middle of what the card leaves free. The map's own center is framed for the half-open sheet.
+  const p = mapPad(), H = map.getContainer().clientHeight, card = $("detail").offsetHeight;
+  const dy = phone() && S.sel ? (p.top + H - Math.max(card, 200)) / 2 - (p.top + H - p.bottom) / 2 : 0;
+  map.easeTo({ center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), zoom), offset: [0, dy], duration: reduceMotion ? 0 : 700 });
 }
+
+// ---------------------------------------------------------------- phones: the list sheet
+/** Tells the page how much of the map's lower part is covered (the credit line and "List this area" sit just above). */
+function setCover() {
+  if (!phone()) return document.body.style.removeProperty("--cover");
+  const sh = $("side").offsetHeight, y = { full: 0, half: sh * 0.46, peek: sh - 136 }[S.sheet];
+  document.body.style.setProperty("--cover", `${Math.round(S.sel ? $("detail").offsetHeight : sh - y)}px`);
+}
+function setSheet(stop) {
+  S.sheet = stop;
+  document.body.dataset.sheet = stop;
+  if (stop !== "full") $("side").scrollTop = 0;
+  $("s-grab").setAttribute("aria-label", stop === "full" ? "Show the map" : "Show more of the list");
+  setCover();
+  if (S.inView && DATA) setTimeout(() => renderList(matching()), 0);
+}
+(function dragSheet() {
+  const box = $("side"), STOPS = ["full", "half", "peek"];
+  let y0 = null, x0 = 0, base = 0, y = 0, on = false, trail = [];
+  const top = (stop) => { const h = box.offsetHeight; return { full: 0, half: h * 0.46, peek: h - 136 }[stop]; };
+  const start = (cx, cy) => { y0 = cy; x0 = cx; on = false; base = top(S.sheet); trail = [[performance.now(), cy]]; };
+  const move = (cx, cy) => {
+    if (y0 == null) return false;
+    const dy = cy - y0, dx = cx - x0;
+    if (!on) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { y0 = null; return false; } // sideways: the date strip
+      if (S.sheet === "full" && dy < 0) { y0 = null; return false; } // at the top stop, up is scrolling
+      if (Math.abs(dy) < 6) return Math.abs(dy) > Math.abs(dx);
+      on = true; document.body.classList.add("dragging");
+    }
+    y = Math.max(-12, Math.min(top("peek") + 24, base + dy));
+    box.style.transform = `translateY(${y}px)`;
+    trail.push([performance.now(), cy]); if (trail.length > 6) trail.shift();
+    return true;
+  };
+  const end = () => {
+    if (y0 == null || !on) { y0 = null; return; }
+    y0 = null; on = false;
+    // Where it would coast to: the nearest stop, and a flick always goes at least one stop its way.
+    const [t1, c1] = trail[0], [t2, c2] = trail.at(-1), v = (c2 - c1) / Math.max(1, t2 - t1), at = y + v * 220;
+    let to = STOPS.reduce((a, b) => (Math.abs(top(b) - at) < Math.abs(top(a) - at) ? b : a));
+    if (Math.abs(v) > 0.5 && to === S.sheet) to = STOPS[Math.max(0, Math.min(2, STOPS.indexOf(to) + Math.sign(v)))];
+    document.body.classList.remove("dragging");
+    void box.offsetWidth; // the glide starts from where it was let go
+    box.style.transform = "";
+    setSheet(to);
+  };
+  box.addEventListener("touchstart", (e) => { if (phone() && e.touches.length === 1 && (S.sheet !== "full" || box.scrollTop <= 0)) start(e.touches[0].clientX, e.touches[0].clientY); else y0 = null; }, { passive: true });
+  box.addEventListener("touchmove", (e) => { if (move(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
+  box.addEventListener("touchend", end); box.addEventListener("touchcancel", end);
+  // A mouse in a narrow window: drag the handle, or just scroll.
+  const g = $("s-grab");
+  let dragged = false;
+  g.onpointerdown = (e) => { if (e.pointerType === "mouse") { dragged = false; start(e.clientX, e.clientY); g.setPointerCapture(e.pointerId); } };
+  g.onpointermove = (e) => { if (e.pointerType === "mouse" && move(e.clientX, e.clientY) && on) dragged = true; };
+  g.onpointerup = g.onpointercancel = (e) => { if (e.pointerType === "mouse") end(); };
+  g.onclick = () => { if (dragged) { dragged = false; return; } setSheet({ peek: "half", half: "full", full: "half" }[S.sheet]); };
+  box.addEventListener("wheel", (e) => { if (phone() && S.sheet !== "full" && e.deltaY > 0 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) setSheet("full"); }, { passive: true });
+  // Moving through the list by keyboard: all of it has to be reachable.
+  box.addEventListener("focusin", (e) => { if (phone() && S.sheet !== "full" && e.target.matches(".row:focus-visible, .sec-b:focus-visible")) setSheet("full"); });
+})();
 
 function select(slug, { from = "list" } = {}) {
   const back = S.sel;
+  if (slug && !back && mapReady) camera = { center: map.getCenter(), zoom: map.getZoom() };
   S.sel = slug;
   if (slug !== back) S.open.why = false;
   history.replaceState(null, "", slug ? `#${encodeURIComponent(slug)}` : location.pathname + location.search);
   render({ keepMapView: true });
   const v = DATA.venues.find((x) => x.slug === slug);
   if (v) {
-    if (!(phone() && S.pane === "list")) focusPin(v);
+    setCover();
+    focusPin(v);
     $("detail-title").focus({ preventScroll: true });
-  } else if (back) document.querySelector(`.row[data-slug="${CSS.escape(back)}"]`)?.focus({ preventScroll: true });
-}
-
-function setPane(p) {
-  S.pane = p;
-  document.body.dataset.pane = p;
-  for (const b of document.querySelectorAll("[data-pane-to]")) b.setAttribute("aria-pressed", String(b.dataset.paneTo === p));
-  render({ keepMapView: true });
-  if (p === "map" && map && !mapFailed) requestAnimationFrame(() => map.resize());
+  } else if (back) {
+    setCover(); setHover(null);
+    if (camera && mapReady) map.easeTo({ ...camera, duration: reduceMotion ? 0 : 600 });
+    camera = null;
+    document.querySelector(`.row[data-slug="${CSS.escape(back)}"]`)?.focus({ preventScroll: true });
+  }
 }
 
 // ---------------------------------------------------------------- render
@@ -1697,20 +1813,39 @@ $("cal-grid").addEventListener("keydown", (e) => {
   calMonth = d.slice(0, 7);
   renderCal(d);
 });
-$("date-btn").onclick = (e) => openCal(e.currentTarget);
-$("date-clear").onclick = () => { setDate(""); $("date-btn").focus(); };
-const noDate = () => (phone() ? "Pick a date" : "When are you going?");
+/** The next ten weekends, plus the chosen date if it's another day. */
+function renderStrip() {
+  const today = ptToday(), days = [];
+  for (let d = today, end = addDays(today, 70); d < end; d = addDays(d, 1)) if ([5, 6].includes(dowOf(d))) days.push(d);
+  if (S.date && !days.includes(S.date)) { days.push(S.date); days.sort(); }
+  const box = $("strip"), x = box.scrollLeft;
+  box.innerHTML = `<button type="button" class="d-cal" id="date-btn" aria-haspopup="dialog" aria-label="Pick another date"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
+    <button type="button" data-d="" aria-pressed="${!S.date}">Any day</button>${days.map((d) => `<button type="button" data-d="${d}" class="${dowOf(d) === 6 ? "sat" : ""}${isHoliday(d) ? " hol" : ""}" aria-pressed="${d === S.date}" aria-label="${esc(prettyDate(d))}${isHoliday(d) ? ", holiday period" : ""}"><small>${d === today ? "Tonight" : DOW[dowOf(d)]}</small>${esc(shortDate(d))}</button>`).join("")}`;
+  box.scrollLeft = x;
+  // The chosen day stays in sight, with its neighbors.
+  const on = box.querySelector('[aria-pressed="true"]'), left = on.offsetLeft - box.offsetLeft;
+  if (left < x + 60 || left + on.offsetWidth > x + box.clientWidth - 60) box.scrollTo({ left: S.date ? left - (box.clientWidth - on.offsetWidth) / 2 : 0, behavior: reduceMotion ? "auto" : "smooth" });
+}
+$("strip").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "date-btn") return openCal(b);
+  setDate(b.dataset.d);
+  $("strip").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+});
+$("strip").addEventListener("keydown", (e) => {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...$("strip").children], to = step && all[all.indexOf(e.target) + step];
+  if (to) { e.preventDefault(); to.focus({ preventScroll: true }); to.scrollIntoView({ block: "nearest", inline: "center" }); }
+});
 function setDate(date) {
   S.date = date || "";
-  $("date-clear").hidden = !S.date;
-  $("date-wrap").classList.toggle("has-date", !!S.date);
-  $("date-text").textContent = S.date ? prettyDate(S.date) : noDate();
+  renderStrip();
   const nights = $("nights");
   if (S.date) { S.day = dayGroup(S.date); pressGroup("day", S.day); nights.setAttribute("aria-disabled", "true"); }
   else { nights.removeAttribute("aria-disabled"); S.hideGone = false; $("hide-gone").checked = false; }
   for (const b of nights.querySelectorAll("button")) b.disabled = !!S.date;
   $("nights-note").hidden = !S.date;
-  if (DATA) render({ keepMapView: true });
+  if (DATA) { render({ keepMapView: true }); if (!reduceMotion) $("results").animate?.([{ opacity: 0.35 }, { opacity: 1 }], 220); }
 }
 
 // ---------------------------------------------------------------- controls
@@ -1771,9 +1906,8 @@ $("filters-reset").onclick = resetFilters;
 for (const b of document.querySelectorAll("[data-act=filters]")) b.onclick = () => openPop($("filters"), b);
 for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => {
   if (!DATA) return;
-  S.tab = b.dataset.tab; if (S.sel) select(null); render({ keepMapView: S.tab !== "saved" }); $("side").scrollTop = 0;
+  S.tab = b.dataset.tab; if (S.sel) select(null); render({ keepMapView: S.tab !== "saved" }); $("side").scrollTop = 0; if (phone() && S.sheet === "peek") setSheet("half");
 };
-for (const b of document.querySelectorAll("[data-pane-to]")) b.onclick = () => DATA && setPane(b.dataset.paneTo);
 function setInView(on) { S.inView = on; $("in-view").setAttribute("aria-pressed", String(on)); $("in-view").textContent = on ? "Listing this area" : "List this area only"; render({ keepMapView: true }); }
 $("in-view").onclick = () => setInView(!S.inView);
 $("hide-gone").onchange = (e) => { S.hideGone = e.target.checked; render({ keepMapView: true }); };
@@ -1790,6 +1924,7 @@ $("q").addEventListener("input", (e) => {
     $("q").focus();
   }, 150);
 });
+$("q").addEventListener("focus", () => { if (phone() && !S.sel) setSheet("full"); }); // the results stay above the keyboard
 $("q").addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || !DATA) return;
   clearTimeout(qTimer); S.q = e.target.value.trim().toLowerCase();
@@ -1813,11 +1948,12 @@ $("side").addEventListener("click", (e) => {
 // Pointing at a row highlights its pin.
 $("results").addEventListener("mouseover", (e) => { const r = e.target.closest(".row"); setHover(r ? r.dataset.slug : null); });
 $("results").addEventListener("mouseleave", () => setHover(null));
-$("results").addEventListener("focusin", (e) => { const r = e.target.closest(".row"); if (r) setHover(r.dataset.slug); });
-$("veil").onclick = () => select(null);
+$("results").addEventListener("focusin", (e) => { const r = e.target.closest(".row:focus-visible"); if (r) setHover(r.dataset.slug); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.sel && !document.querySelector("dialog[open]")) select(null); });
-matchMedia("(max-width: 899px)").addEventListener("change", () => { if (!S.date) $("date-text").textContent = noDate(); if (DATA) render({ keepMapView: true }); });
-$("date-text").textContent = noDate();
+matchMedia("(max-width: 899px)").addEventListener("change", () => { $("side").style.transform = ""; setCover(); if (DATA) render({ keepMapView: true }); });
+renderStrip();
+setCover();
+addEventListener("resize", () => setCover());
 // The longest hint that fits the box.
 new ResizeObserver(([e]) => { const w = e.contentRect.width; $("q").placeholder = w > 270 ? "Restaurant, cuisine or neighborhood" : w > 145 ? "Search restaurants" : "Search"; }).observe($("q"));
 
