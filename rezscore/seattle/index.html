@@ -22,7 +22,7 @@
     :root {
       color-scheme: light;
       --paper: #f3f5f2; --panel: #ffffff; --raise: #ffffff; --ink: #17232a; --muted: #586870; --line: #e1e6e4; --soft: #eef2f0;
-      --on: #ffffff; --btn: #17232a; --btn-ink: #ffffff; --focus: #1d6fd1; --star: #a87600; --warn: #fff6e8;
+      --on: #ffffff; --q: #fdeee4; --q-ink: #a8481b; --btn: #17232a; --btn-ink: #ffffff; --focus: #1d6fd1; --star: #a87600; --warn: #fff6e8;
       --shadow: 0 12px 40px rgba(23,35,42,.18), 0 1px 3px rgba(23,35,42,.12);
       /* Book ahead (1–5): cool. Gone on release day (6–10): hot. */
       --s1: #c4dcd8; --s2: #93c2bb; --s3: #5fa39b; --s4: #2f857e; --s5: #156861;
@@ -37,7 +37,7 @@
       color-scheme: dark;
       --paper: #0f171b; --panel: #151f24; --raise: #1c282e; --ink: #e9efed; --muted: #97a8ad; --line: #26343a; --soft: #1f2c32;
       --btn: #e9efed; --btn-ink: #17232a; --focus: #7db4f5; --star: #e3b64a; --warn: #2c2618;
-      --shadow: 0 16px 48px rgba(0,0,0,.55), 0 0 0 1px #26343a; --on: #3a4d56;
+      --shadow: 0 16px 48px rgba(0,0,0,.55), 0 0 0 1px #26343a; --on: #3a4d56; --q: #3a2a22; --q-ink: #f5a777;
       --s1: #34504d; --s2: #3d6c66; --s3: #43877f; --s4: #4aa79c; --s5: #5cccbf;
       --s6: #f2a65a; --s7: #f08146; --s8: #e8523a; --s9: #d42f44; --s10: #b3154f;
       --brand: #f0606a;
@@ -103,58 +103,53 @@
     .map-off { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; padding: 24px; color: var(--muted); }
     .map-off b { font-family: var(--display); font-size: 1.2rem; color: var(--ink); }
 
-    .lead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px 12px; }
-    .lead p { margin: 0; font-size: 0.84rem; color: var(--muted); }
-    .tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 0 18px 12px; font-size: 0.84rem; color: var(--muted); border-bottom: 1px solid var(--line); }
-    .tools > div { margin-right: auto; }
-    .tools strong { color: var(--ink); }
+    .tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 22px; padding: 0 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+    .tabs button { position: relative; border: 0; background: none; padding: 15px 0 13px; font-weight: 600; font-size: 0.95rem; color: var(--muted); }
+    .tabs button:hover { color: var(--ink); }
+    .tabs button[aria-pressed="true"] { color: var(--ink); }
+    .tabs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px; border-radius: 2px; background: var(--ink); }
+    .tabs small { font-weight: 600; font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+    .tools { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 12px 20px 0; font-size: 0.86rem; color: var(--muted); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .switch { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; cursor: pointer; }
     .switch input { appearance: none; -webkit-appearance: none; width: 28px; height: 16px; margin: 0; border-radius: 8px; background: var(--line); position: relative; cursor: pointer; transition: background .15s; }
     .switch input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s; }
     .switch input:checked { background: var(--s4); }
     .switch input:checked::after { transform: translateX(12px); }
-    .notice { padding: 10px 18px; font-size: 0.84rem; background: var(--warn); border-bottom: 1px solid var(--line); }
+    .notice { padding: 9px 20px; font-size: 0.86rem; background: var(--warn); }
 
-    /* Next drops: a strip of countdowns. */
-    .drops { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
-    .drops h2 { font-family: var(--display); font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; margin: 0 18px 8px; }
-    .drops ul { list-style: none; display: flex; gap: 8px; margin: 0; padding: 2px 18px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 18px; scrollbar-width: none; }
-    .drops ul::-webkit-scrollbar { display: none; }
-    .drops li { flex: none; scroll-snap-align: start; }
-    .drop-card { display: block; width: 168px; height: 100%; text-align: left; border: 0; border-radius: 12px; background: var(--soft); padding: 11px 13px; }
-    .drop-card:hover { background: var(--line); }
-    .drop-card b { display: block; font-family: var(--display); font-size: 1.12rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-    .drop-card .dn { display: block; font-weight: 600; font-size: 0.88rem; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .drop-card .dt { display: block; font-size: 0.78rem; color: var(--muted); }
-
-    .sec-h { font-family: var(--display); font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; padding: 16px 18px 4px; }
-    .sec-h small, .sec-b small { font-family: var(--body); font-weight: 500; font-size: 0.84rem; color: var(--muted); letter-spacing: 0; margin-left: 5px; }
-    .sec-p { margin: 0; padding: 0 18px 6px; font-size: 0.82rem; color: var(--muted); }
-    .sec-b { display: flex; align-items: center; width: 100%; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; padding: 15px 18px;
-      font-family: var(--display); font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
-    .sec-b:hover { background: var(--soft); }
-    .sec-b svg { margin-left: auto; color: var(--muted); transition: transform .18s; }
+    .sec-h { font-family: var(--display); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; padding: 20px 20px 6px; }
+    .sec-h small { font-family: var(--body); font-weight: 500; font-size: 0.86rem; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+    .sec-h + .none { margin: 0; padding: 0 20px 8px; color: var(--muted); font-size: 0.9rem; }
+    /* The quiet groups: one line each, until opened. */
+    .sec-b { display: flex; align-items: center; width: calc(100% - 20px); margin: 0 10px; border: 0; border-radius: 12px; background: none; text-align: left; padding: 13px 10px; font-weight: 600; color: var(--muted); }
+    .sec-b:hover { background: var(--soft); color: var(--ink); }
+    .sec-b small { font-weight: 500; font-size: 0.86rem; margin-left: 7px; }
+    .sec-b svg { margin-left: auto; transition: transform .18s; }
+    .sec-b[aria-expanded="true"] { color: var(--ink); }
     .sec-b[aria-expanded="true"] svg { transform: rotate(180deg); }
-    .list { list-style: none; margin: 0; padding: 0 8px 8px; }
-    .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-radius: 12px; padding: 10px; }
+    .more { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .foot { margin: 0; padding: 14px 20px 24px; font-size: 0.8rem; color: var(--muted); }
+    .list { list-style: none; margin: 0; padding: 0 10px 6px; }
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 60px; text-align: left; background: none; border: 0; border-radius: 14px; padding: 8px 10px; }
     .row:hover, .row.hl { background: var(--soft); }
-    .row .nm { display: block; font-weight: 700; line-height: 1.3; }
-    .row .ans { display: block; font-size: 0.9rem; font-weight: 500; }
-    .row .sub { display: block; font-size: 0.82rem; color: var(--muted); }
+    .row .nm { display: block; font-weight: 600; font-size: 1.02rem; line-height: 1.3; letter-spacing: -0.005em; }
+    .row .sub { display: block; font-size: 0.88rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .row .sub b { font-weight: 600; color: var(--ink); margin-right: 8px; }
+    .row .cd { font-family: var(--display); font-weight: 700; font-size: 1.12rem; letter-spacing: -0.02em; text-align: right; }
     .star { color: var(--star); margin-left: 5px; }
-    /* Status for the chosen date: a dot + short line. */
+    /* Where the chosen date stands: a dot + two words. */
     .st::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 7px; vertical-align: 1px; }
     .st.notyet::before { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
     .st.open::before { background: var(--t-open); }
     .st.maybe::before { background: var(--s6); }
     .st.gone::before { background: var(--s9); }
 
-    .badge { width: 40px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.12rem; line-height: 1; letter-spacing: -0.02em; }
+    .badge { width: 44px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.25rem; line-height: 1; letter-spacing: -0.02em; }
+    .badge.q { background: var(--q); color: var(--q-ink); }
     .badge.plus { box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); }
-    .ring { width: 30px; height: 30px; margin: 0 5px; border-radius: 50%; background: conic-gradient(var(--s4) calc(var(--f) * 1%), var(--line) 0);
-      -webkit-mask: radial-gradient(circle, transparent 10.5px, #000 11px); mask: radial-gradient(circle, transparent 10.5px, #000 11px); }
-    .ring.hot { background: conic-gradient(var(--s7) calc(var(--f) * 1%), var(--line) 0); }
-    .bw { display: grid; justify-items: center; gap: 5px; }
+    .ring { width: 24px; height: 24px; margin: 0 10px; border-radius: 50%; background: conic-gradient(var(--s4) calc(var(--f) * 1%), var(--line) 0);
+      -webkit-mask: radial-gradient(circle, transparent 8.5px, #000 9px); mask: radial-gradient(circle, transparent 8.5px, #000 9px); }
     /* Confidence: three notches (how much evidence stands behind a score). */
     .conf { display: inline-flex; gap: 2px; }
     .conf i { width: 9px; height: 3px; border-radius: 2px; background: var(--line); }
@@ -163,11 +158,11 @@
     .empty p { margin: 0 0 12px; }
 
     /* Loading placeholders. */
-    .sk { padding: 6px 18px; }
+    .sk { padding: 8px 20px; }
     .sk div { display: grid; grid-template-columns: 1fr 40px; gap: 14px; align-items: center; padding: 12px 0; }
     .sk span { display: block; height: 11px; border-radius: 6px; background: var(--soft); animation: sk 1.2s ease-in-out infinite alternate; }
     .sk span:nth-child(1) { width: 58%; } .sk span:nth-child(3) { width: 80%; height: 9px; }
-    .sk span:nth-child(2) { grid-row: span 2; height: 34px; border-radius: 10px; }
+    .sk span:nth-child(2) { grid-row: span 2; height: 40px; border-radius: 12px; }
     @keyframes sk { to { opacity: .45; } }
 
     /* ---------- restaurant card: over the list on wide screens, a sheet on phones */
@@ -177,17 +172,20 @@
     .d-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; background: var(--panel); padding: 10px 10px 6px; touch-action: none; }
     .grab { display: none; }
     .d-body { padding: 4px 20px 28px; }
-    .d-body h2 { font-family: var(--display); font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; margin: 0; }
-    .where { color: var(--muted); font-size: 0.88rem; }
-    .verdict { font-family: var(--display); font-weight: 700; font-size: 1.85rem; line-height: 1.08; letter-spacing: -0.03em; margin: 16px 0 0; text-wrap: balance; }
-    .v2 { margin: 7px 0 0; color: var(--muted); font-size: 0.94rem; }
+    .d-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .d-body h2 { font-family: var(--display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; margin: 0; }
+    .where { color: var(--muted); font-size: 0.9rem; }
+    .verdict { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1.05; letter-spacing: -0.035em; margin: 24px 0 0; text-wrap: balance; }
+    .v2 { margin: 8px 0 0; color: var(--muted); font-size: 0.98rem; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--btn); background: var(--btn); color: var(--btn-ink); text-decoration: none; font-weight: 700; padding: 0 18px; border-radius: 12px; font-size: 0.94rem; }
     .btn:hover { opacity: .92; }
     .btn.ghost { background: none; color: var(--ink); border-color: var(--line); font-weight: 600; }
     .btn.ghost:hover { border-color: var(--muted); opacity: 1; }
-    .actions { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; }
-    .actions .btn.main { flex: 1 1 100%; }
-    .actions .btn.ghost { flex: 1 1 auto; padding: 0 14px; font-size: 0.9rem; }
+    .btn.main { width: 100%; min-height: 50px; margin-top: 24px; font-size: 1rem; border-radius: 14px; }
+    .acts { display: flex; gap: 6px; margin-top: 8px; }
+    .acts > * { flex: 1; display: grid; justify-items: center; gap: 5px; border: 0; border-radius: 12px; background: none; padding: 11px 4px 9px; font-size: 0.82rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+    .acts > *:hover, .acts > [aria-expanded="true"] { background: var(--soft); color: var(--ink); }
+    .actions { margin-top: 18px; }
     .cal-links { display: grid; gap: 8px; margin-top: 8px; grid-template-columns: 1fr 1fr; }
     .cal-links .btn { font-size: 0.86rem; padding: 0 10px; }
 
@@ -207,30 +205,30 @@
     .tl-ax span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
     .tl-ax span:first-child { transform: none; left: 0; } .tl-ax span:last-child { transform: none; right: 0; }
 
-    .score-line { display: flex; align-items: center; gap: 12px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
-    .score-line b { display: block; font-size: 0.94rem; }
-    .score-line .cl { display: flex; align-items: center; gap: 7px; margin-top: 3px; }
-    .score-line span.t { font-size: 0.84rem; color: var(--muted); }
-    .areas { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 0; font-size: 0.88rem; }
-    .areas li { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
-    .areas .badge { width: 30px; height: 24px; border-radius: 7px; font-size: 0.86rem; }
-    .prog { margin-top: 18px; font-size: 0.88rem; }
-    .bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; margin: 8px 0; }
+    .facts { list-style: none; margin: 0 0 6px; padding: 0; font-size: 0.92rem; }
+    .facts li { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 36px; }
+    .facts li > span:first-child { color: var(--muted); }
+    .facts li > span:last-child { font-weight: 600; text-align: right; }
+    .facts .badge { width: 32px; height: 26px; border-radius: 8px; font-size: 0.92rem; }
+    .facts .conf { margin-right: 7px; vertical-align: 2px; }
+    .bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; margin: 22px 0 6px; }
     .bar i { display: block; height: 100%; background: var(--s4); border-radius: 3px; }
-    .prog ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
     .why { margin-top: 14px; border-top: 1px solid var(--line); }
     .why > summary { list-style: none; display: flex; align-items: center; cursor: pointer; font-weight: 600; padding: 14px 0; }
     .why > summary::-webkit-details-marker { display: none; }
     .why > summary svg { margin-left: auto; color: var(--muted); transition: transform .18s; }
     .why[open] > summary svg { transform: rotate(180deg); }
     .why p { margin: 0 0 8px; font-size: 0.88rem; }
-    .evidence h4 { font-size: 0.86rem; font-weight: 700; margin: 14px 0 2px; }
-    .evidence .lc { color: var(--muted); font-size: 0.82rem; }
+    .evidence h4 { font-size: 0.86rem; font-weight: 600; color: var(--muted); margin: 14px 0 2px; }
+    .evidence .lc { color: var(--muted); font-size: 0.82rem; margin: 12px 0 0; }
     .evidence ul { list-style: none; margin: 0; padding: 0; }
-    .evidence li { font-size: 0.84rem; padding: 6px 0; border-top: 1px solid var(--line); }
-    .evidence li:first-child { border-top: 0; }
-    .evidence li .k { font-weight: 600; }
-    .evidence details summary { cursor: pointer; font-size: 0.84rem; font-weight: 600; padding: 6px 0; color: var(--muted); }
+    /* One check a line: the night, how far ahead, what was there. */
+    .evidence li { display: grid; grid-template-columns: 10px 92px 1fr auto; gap: 8px; align-items: center; font-size: 0.88rem; min-height: 32px; }
+    .evidence li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+    .evidence li.was-open::before { background: var(--t-open); } .evidence li.was-gone::before { background: var(--s9); }
+    .evidence li span:nth-child(2) { color: var(--muted); }
+    .evidence li b { font-weight: 600; }
+    .evidence details summary { cursor: pointer; font-size: 0.86rem; font-weight: 600; padding: 6px 0; color: var(--muted); }
 
     /* ---------- map furniture */
     .maplibregl-popup.tip .maplibregl-popup-content { font-family: var(--body); font-weight: 600; font-size: 0.82rem; border-radius: 8px; padding: 5px 10px; background: var(--raise); color: var(--ink); box-shadow: var(--shadow); }
@@ -246,6 +244,8 @@
     .legend .ramp { display: flex; gap: 2px; }
     .legend .ramp span { width: 22px; height: 18px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 0.72rem; }
     .legend .ramp span:first-child { border-radius: 6px 0 0 6px; } .legend .ramp span:last-child { border-radius: 0 6px 6px 0; }
+    .area-btn { position: absolute; left: 14px; top: 14px; z-index: 2; border: 0; border-radius: 999px; background: var(--raise); padding: 9px 15px; font-size: 0.86rem; font-weight: 600; box-shadow: 0 1px 6px rgba(23,35,42,.16); }
+    .area-btn[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
     .legend .u { margin-top: 7px; font-weight: 500; color: var(--muted); }
     .legend .u i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid var(--s7); vertical-align: -1px; margin-right: 6px; }
 
@@ -339,7 +339,11 @@
     .defs dt { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
     .defs dd { margin: 0; }
     .how-list { padding-left: 18px; margin: 0; display: grid; gap: 4px; }
-    .dlg footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+    .dlg details { border-top: 1px solid var(--line); margin-top: 18px; }
+    .dlg details + details { margin-top: 0; }
+    .dlg details summary { cursor: pointer; font-weight: 600; padding: 13px 0; }
+    .dlg details[open] { padding-bottom: 14px; }
+    .dlg footer { padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
 
     .dock { display: none; }
     .theme-l, .theme-d { display: none; }
@@ -373,6 +377,10 @@
       body[data-pane="map"] .side { display: none; }
       .legend { left: 10px; top: 10px; bottom: auto; padding: 6px 8px; }
       .legend .u { display: none; }
+      .area-btn { left: 50%; top: auto; bottom: 16px; transform: translateX(-50%); }
+      .stage:has(.detail:not([hidden])) .area-btn { display: none; }
+      .tabs { justify-content: space-between; gap: 10px; }
+      .tabs button { font-size: 1rem; }
       .legend .ramp span { width: 17px; height: 16px; font-size: 0.64rem; }
       .legend .ends { font-size: 0.72rem; margin-bottom: 3px; }
 
@@ -430,7 +438,6 @@
     <button class="ctl" type="button" data-act="filters" aria-haspopup="dialog">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
       Filters<span class="count" data-fcount hidden></span></button>
-    <button class="ctl" type="button" data-act="saved" aria-pressed="false">☆ Saved</button>
     <button class="ctl quiet" id="how-open" type="button" aria-label="How scores work"><span class="how-l">How scores work</span>
       <svg class="how-s" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.6c-.7.3-1.1.8-1.1 1.6M12 16.8v.1"/></svg></button>
     <button class="ctl icon" id="theme" type="button" aria-label="Switch to dark mode">
@@ -441,23 +448,20 @@
   <main class="stage">
     <section class="side" id="side" aria-label="Restaurants">
       <div class="notice" id="notice" hidden></div>
-      <div class="lead">
-        <div class="seg" role="group" aria-label="Nights" id="nights">
-          <button type="button" data-day="fs" aria-pressed="true">Fri &amp; Sat</button>
-          <button type="button" data-day="wd" aria-pressed="false">Weeknights</button>
-        </div>
-        <p>For two, 6:00–7:30 PM</p>
+      <div class="tabs" role="group" aria-label="Show">
+        <button type="button" data-tab="hard" aria-pressed="true">Hardest</button>
+        <button type="button" data-tab="drops" aria-pressed="false">Dropping soon</button>
+        <button type="button" data-tab="saved" aria-pressed="false">Saved</button>
       </div>
-      <div class="tools"><div id="summary" role="status">Loading scores…</div>
-        <label class="switch" id="hide-gone-box" hidden><input type="checkbox" id="hide-gone"> Hide gone</label>
-        <label class="switch" id="in-view-box" hidden><input type="checkbox" id="in-view"> In map area</label></div>
-      <div class="drops" id="drops" hidden></div>
+      <div class="tools" id="tools"><div id="summary" role="status"><span class="sr">Loading scores</span></div>
+        <label class="switch" id="hide-gone-box" hidden><input type="checkbox" id="hide-gone"> Hide gone</label></div>
       <div id="results"><div class="sk" aria-hidden="true"><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div></div></div>
     </section>
     <div class="map-wrap">
       <div id="map" role="region" aria-label="Map of restaurants"></div>
       <div class="map-off" id="map-off" hidden><b>The map can't be drawn here</b>This browser can't show it right now. The list has every restaurant.</div>
       <div class="legend" id="legend" hidden></div>
+      <button class="area-btn" type="button" id="in-view" aria-pressed="false" hidden>List this area only</button>
     </div>
     <div class="veil" id="veil" hidden></div>
     <section class="detail" id="detail" aria-labelledby="detail-title" hidden></section>
@@ -469,7 +473,6 @@
       <button type="button" data-pane-to="map" aria-pressed="false">Map</button>
     </div>
     <button class="ctl" type="button" data-act="filters" aria-haspopup="dialog">Filters<span class="count" data-fcount hidden></span></button>
-    <button class="ctl" type="button" data-act="saved" aria-pressed="false">☆ Saved</button>
   </nav>
 
   <dialog class="pop" id="cal" aria-labelledby="cal-title">
@@ -483,6 +486,8 @@
   <dialog class="pop" id="filters" aria-labelledby="f-title">
     <div class="pop-h"><b id="f-title" tabindex="-1">Filters</b><button class="x" type="button" data-close aria-label="Close">✕</button></div>
     <div class="f-body">
+      <fieldset><legend>Nights <span id="nights-note" hidden>set by your date</span></legend>
+        <div class="seg" id="nights"><button type="button" data-day="fs" aria-pressed="true">Fri &amp; Sat</button><button type="button" data-day="wd" aria-pressed="false">Weeknights</button></div></fieldset>
       <fieldset><legend>Seating</legend>
         <div class="seg"><button type="button" data-mode="best" aria-pressed="true">Best seat</button><button type="button" data-mode="any" aria-pressed="false">Any seat</button></div></fieldset>
       <fieldset><legend>Score <span id="range-text">1–10</span></legend>
@@ -536,32 +541,33 @@
         </section>
       </div>
 
-      <h3>Confidence</h3>
-      <p class="sub">The marks under a score show how much evidence is behind it.</p>
+      <details><summary>How sure a score is</summary>
+      <p class="sub">How much evidence is behind a score. It's on each restaurant's card, under "Why this score?".</p>
       <ul class="confs">
         <li><span class="conf c3" aria-hidden="true"><i></i><i></i><i></i></span><b>High</b><span>3+ timed releases agree, or 2+ dates on each side of the cutoff</span></li>
         <li><span class="conf c2" aria-hidden="true"><i></i><i></i><i></i></span><b>Medium</b><span>2 timed releases agree, or 1 date on each side</span></li>
         <li><span class="conf c1" aria-hidden="true"><i></i><i></i><i></i></span><b>Low</b><span>1 timed release, not timed yet, looks disagree, or weeknights copied from Fri &amp; Sat</span></li>
       </ul>
       <p class="note">Evidence older than 4 weeks drops a level. When a score changes, the restaurant's card shows what it was before.</p>
-
-      <h3>What you'll see</h3>
+      </details>
+      <details><summary>What you'll see on the page</summary>
       <dl class="defs">
         <dt>Your date</dt><dd>Pick one and every restaurant says when that night's tables open, or whether they're likely gone already.</dd>
         <dt>The timeline</dt><dd>Runs from the day tables open to dinner. It shows when they're usually open, going and gone, and where today falls.</dd>
         <dt>Fri &amp; Sat, Weeknights</dt><dd>Scored separately. Weeknights are Tue &amp; Wed (other weeknights if it's closed both). A restaurant gets its harder night.</dd>
         <dt>Best seat, Any seat</dt><dd>Best seat rates the hardest area to get (dining room, bar, counter, patio). Any seat counts every table.</dd>
-        <dt>Looks hard</dt><dd>No score yet, but every table was gone a week or more ahead, or none has been seen at 6:00–7:30. The score comes once it's fully measured.</dd>
-        <dt>Being measured</dt><dd>Not enough evidence for a number yet. The card shows what's decided and which looks are still needed.</dd>
+        <dt>Likely hard (?)</dt><dd>No score yet, but every table was gone a week or more ahead, or none has been seen at 6:00–7:30 (a few may simply not seat then). The score comes once it's fully measured.</dd>
+        <dt>Not scored yet</dt><dd>Not enough evidence for a number yet. The card shows what's decided and which looks are still needed.</dd>
       </dl>
-
-      <h3>How it's measured</h3>
+      </details>
+      <details><summary>How it's measured</summary>
       <ul class="how-list">
         <li>Each night is checked a few days, 1, 2 and 4 weeks ahead, and on release day when it's still gone 4 weeks out.</li>
         <li>Fast restaurants are timed at the minute their tables are released.</li>
         <li>Looks count for 6 weeks and release timings for 60 days, so scores keep up with changes.</li>
         <li>Holiday weeks are left out, so they can be harder than the score says.</li>
       </ul>
+      </details>
 
       <footer>Covers Resy, OpenTable, Tock and SevenRooms. RezScore only reads public availability: it never books, holds or resells reservations, and isn't affiliated with any reservation platform. Map © OpenFreeMap, data © OpenStreetMap contributors.</footer>
       <div class="actions"><button class="btn" type="button" id="how-close">Got it</button></div>
@@ -673,7 +679,9 @@ function tidyPlace(n, city) {
 
 // ---------------------------------------------------------------- state
 const S = { day: "fs", mode: "best", lo: 1, hi: 10, platforms: new Set(), cuisines: new Set(), prices: new Set(), conf: "", q: "", sel: null,
-  date: "", hideGone: false, savedOnly: false, inView: false, saved: loadSaved(), pane: "list",
+  // The panel shows one thing at a time: "hard" (hardest first), "drops" (next releases) or "saved".
+  tab: "hard", get savedOnly() { return this.tab === "saved"; },
+  date: "", hideGone: false, inView: false, saved: loadSaved(), pane: "list",
   // Sections the visitor opened or closed (null = decide from what else there is to show).
   open: { easy: null, pending: null, tough: false, why: false } };
 let DATA = null, map = null, mapReady = false, mapFailed = false, lastShown = [], hovered = null;
@@ -706,7 +714,7 @@ function looksHard(v, day = S.day) {
     // What's still needed says what was seen: a look 4 weeks out is only asked for once 2 weeks out was gone.
     const [k, far] = n.need === "release-day look" ? [4, "4+ weeks"] : n.need === "look ~4 weeks out" ? [3, "2+ weeks"]
       : n.need === "look ~2 weeks out" ? [2, "a week"] : [0];
-    if (k && (!best || k > best.k)) best = { k, text: `Gone ${far} ahead so far` };
+    if (k && (!best || k > best.k)) best = { k, text: `Gone ${far} ahead, so far` };
   }
   if (g.suspect && (!best || best.k < 3.5)) best = { k: 3.5, text: "No 6:00–7:30 table seen yet" };
   return best;
@@ -729,7 +737,6 @@ function advice(v, vw) {
   }
   return LEAD_TEXT[s] || "";
 }
-function releaseText(r) { return r ? `New dates open ${r.daysOut} days ahead at ${r.time}${approx(r)}.` : ""; }
 
 // ---------------------------------------------------------------- your date
 // Lead scores: tables are usually gone by `goneBy` days ahead and usually still there from `openFrom` days.
@@ -817,12 +824,13 @@ function badgeHtml(vw) {
   const plus = vw.label === "6+";
   return `<span class="badge${plus ? " plus" : ""}" style="background:${color(vw.score)};color:${textOn(vw.score)}" aria-label="Score ${esc(vw.label)} out of 10">${esc(vw.label)}</span>`;
 }
-/** No score yet: a ring filled by how much of the measuring is done. */
+/** No score yet: "?" when it already looks hard, else a small ring filled by how much of the measuring is done. */
 function ringHtml(v, hot) {
+  if (hot) return `<span class="badge q" role="img" aria-label="Likely hard, no score yet">?</span>`;
   const p = progressInfo(v);
-  return `<span class="ring${hot ? " hot" : ""}" style="--f:${Math.round(p.frac * 100)}" role="img" aria-label="No score yet: ${esc(p.text)}"></span>`;
+  return `<span class="ring" style="--f:${Math.round(p.frac * 100)}" role="img" aria-label="No score yet: ${esc(p.text)}"></span>`;
 }
-const subLine = (v) => [v.place, v.kind, PRICE(v.price)].filter(Boolean).join(", ") || v.platform;
+const subLine = (v) => [v.place, v.kind].filter(Boolean).join(", ");
 const CONF_N = { low: 1, medium: 2, high: 3 };
 const CONF_WORD = { low: "Low", medium: "Medium", high: "High" };
 function confHtml(vw) {
@@ -881,8 +889,7 @@ function timelineHtml(v, vw) {
   }).join("");
   return `<div class="tl" role="img" aria-label="${esc(`${W ? `Tables open ${W} days ahead. ` : ""}${say}`)}">${now}
     <div class="tl-bar">${bar}${mark}</div>
-    <div class="tl-ax"><span>${W ? `${W} days out` : "Opens"}</span>${ticks.join("")}<span>Dinner</span></div></div>
-    <p class="v2">${esc(say)}</p>`;
+    <div class="tl-ax"><span>${W ? `${W} days out` : "Opens"}</span>${ticks.join("")}<span>Dinner</span></div></div>`;
 }
 
 // ---------------------------------------------------------------- filtering
@@ -912,57 +919,57 @@ function sorted(list) {
 }
 const matching = () => sorted(DATA.venues.filter(matches));
 function inMapView(v) {
-  if (!S.inView || !mapReady) return true;
+  if (!S.inView || !mapReady || S.tab !== "hard") return true;
   return v.lat != null && map.getBounds().contains([v.lon, v.lat]);
 }
 
 // ---------------------------------------------------------------- list
-/** The answer first: what to do, or where the chosen date stands. */
-function answer({ v, vw, hard }) {
-  if (S.date) { const st = dateStatus(v, S.date); if (st.kind !== "unknown" || !hard) return { cls: `st ${st.kind}`, text: st.text }; }
-  if (S.savedOnly) { const d = nextDrop(v); if (d) return { cls: "", text: `Next drop ${dayWord(d.day)} at ${v.release.time}${approx(v.release)}` }; }
-  if (vw.score != null) return { cls: "", text: advice(v, vw) };
-  return { cls: "", text: hard ? hard.text : progressInfo(v).text };
+const clock = (t) => t.replace(":00", ""); // "10:00 AM" → "10 AM"
+/** When to book, in as few words as will do. A 1 says nothing: it's under "Easy to book". */
+const WHEN = { "10": "Gone in 15 sec", "9": "Gone in 1 min", "8": "Gone in 5 min", "7": "Gone in 30 min", "6": "Gone in 2 hours", "6+": "Gone same day",
+  "5": "Book 4+ weeks ahead", "4": "Book 2–4 weeks ahead", "3": "Book 1–2 weeks ahead", "2": "Book a few days ahead" };
+/** Where the chosen date stands, in two words (the card has the rest). */
+function dateWord(v) {
+  const st = dateStatus(v, S.date), r = v.release;
+  if (st.kind === "notyet") { const d = addDays(S.date, -r.daysOut); return { kind: st.kind, text: `Opens ${d === ptToday() ? `today, ${clock(r.time)}` : shortDate(d)}` }; }
+  return { kind: st.kind, text: { open: "Likely open", gone: "Likely gone", past: "Past date", maybe: view(v, dayGroup(S.date)).score === 5 ? "Might be gone" : "Going fast" }[st.kind] || "" };
 }
-function rowHtml(x) {
-  const { v, vw, hard } = x, a = answer(x);
+const countdown = (m) => (m < 60 ? `${Math.max(1, m)} min` : m < 1440 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${Math.round(m / 1440)} day${Math.round(m / 1440) === 1 ? "" : "s"}`);
+
+/** A row: the name, one short line, and one thing on the right (the score, or a countdown). */
+function rowHtml(x, drop = null) {
+  const { v, vw, hard } = x;
+  let lead = "";
+  if (drop) lead = S.date ? "" : `<b>for ${esc(prettyDate(drop.date))}</b>`;
+  else if (S.date) { const w = dateWord(v); if (w.text) lead = `<b class="st ${w.kind}">${esc(w.text)}</b>`; }
+  else if (WHEN[vw.label]) lead = `<b>${esc(WHEN[vw.label])}</b>`;
+  const sub = subLine(v);
   return `<li><button type="button" class="row" data-slug="${esc(v.slug)}">
-    <span><span class="nm">${esc(v.name)}${S.saved.has(v.slug) ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span>
-      <span class="ans ${a.cls}">${esc(a.text)}</span><span class="sub">${esc(subLine(v))}</span></span>
-    <span class="bw">${vw.score != null ? badgeHtml(vw) + confHtml(vw) : ringHtml(v, !!hard)}</span></button></li>`;
+    <span><span class="nm">${esc(v.name)}${S.saved.has(v.slug) && !S.savedOnly ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span>
+      ${lead || sub ? `<span class="sub">${lead}${esc(sub)}</span>` : ""}</span>
+    ${drop ? `<span class="cd" title="${esc(`${dayWord(drop.day)} at ${v.release.time}`)}">${esc(countdown(drop.mins))}</span>` : vw.score != null ? badgeHtml(vw) : ringHtml(v, !!hard)}</button></li>`;
 }
-const listHtml = (xs) => `<ul class="list">${xs.map(rowHtml).join("")}</ul>`;
+const listHtml = (xs) => `<ul class="list">${xs.map((x) => rowHtml(x, x.d)).join("")}</ul>`;
 
 function renderNotice() {
   const parts = [];
-  if (DATA.stale) parts.push(`Showing scores saved ${ptStamp(DATA.staleSince)}. Live updates are paused for now.`);
-  const short = esc((DATA.city || "").replace(/^Greater /, ""));
-  if (!DATA.venues.length) parts.push(`No restaurants here yet. They appear after RezScore's first weekly Resy check for ${short}.`);
-  if (!(DATA.platforms || []).includes("OpenTable")) {
-    parts.push((DATA.partial || []).includes("OpenTable")
-      ? `In ${short}, RezScore covers Resy and SevenRooms, plus OpenTable restaurants on public best-of lists. Tock isn't included yet.`
-      : `In ${short}, RezScore covers Resy and SevenRooms so far. OpenTable and Tock aren't included yet.`);
-  }
-  if (S.date && isHoliday(S.date)) parts.push(`${prettyDate(S.date)} falls in a holiday period. Holidays aren't scored, so tables may go faster than these scores say.`);
+  if (DATA.stale) parts.push(`Live updates are paused. Scores are from ${ptStamp(DATA.staleSince)}.`);
+  if (S.date && isHoliday(S.date)) parts.push("Holiday week: tables may go faster than usual.");
   const n = $("notice");
   n.hidden = !parts.length;
-  n.innerHTML = parts.map((x) => `<div>${x}</div>`).join("");
+  n.innerHTML = parts.map((x) => `<div>${esc(x)}</div>`).join("");
+}
+/** What this city covers, at the end of the list. */
+function coverage() {
+  if ((DATA.platforms || []).includes("OpenTable")) return "";
+  return `<p class="foot">Covers Resy and SevenRooms${(DATA.partial || []).includes("OpenTable") ? ", plus some OpenTable favorites" : ""}. More to come.</p>`;
 }
 
-/** Next drops: the soonest releases among saved and hard restaurants (for the chosen date, if there is one). */
-function renderDrops(shown) {
-  const items = S.savedOnly ? [] : shown.filter((x) => S.saved.has(x.v.slug) || x.vw.score >= 3 || x.hard)
+/** The next releases of saved and hard restaurants (for the chosen date, if there is one), soonest first. */
+function dropRows(shown) {
+  return shown.filter((x) => S.saved.has(x.v.slug) || x.vw.score >= 3 || x.hard)
     .map((x) => ({ ...x, d: dropFor(x.v) })).filter((x) => x.d && sure(x.v.release)) // no countdown to a guessed time
-    .sort((a, b) => a.d.mins - b.d.mins || b.vw.sortKey - a.vw.sortKey || (b.hard?.k || 0) - (a.hard?.k || 0)).slice(0, 10);
-  const box = $("drops");
-  box.hidden = !items.length;
-  if (!items.length) { box.innerHTML = ""; return; }
-  const at = box.querySelector("ul")?.scrollLeft || 0;
-  box.innerHTML = `<h2>${S.date ? `Drops for ${esc(prettyDate(S.date))}` : "Next drops"}</h2><ul>${items.map(({ v, d }) => `<li><button type="button" class="drop-card" data-slug="${esc(v.slug)}">
-    <b>${esc(untilText(d.mins))}</b><span class="dn">${esc(v.name)}</span>
-    <span class="dt">${esc(dayWord(d.day).replace(/^t/, "T"))} at ${esc(v.release.time)}</span>
-    ${S.date ? "" : `<span class="dt">for ${esc(prettyDate(d.date))}</span>`}</button></li>`).join("")}</ul>`;
-  box.querySelector("ul").scrollLeft = at;
+    .sort((a, b) => a.d.mins - b.d.mins || b.vw.sortKey - a.vw.sortKey || (b.hard?.k || 0) - (a.hard?.k || 0));
 }
 
 const TOUGH_FIRST = 8;
@@ -978,40 +985,46 @@ function sections(shown) {
 
 function renderList(shown) {
   const sec = sections(shown), { visible, top, easy, tough, pending } = sec;
-  const total = DATA.venues.length;
+  const total = DATA.venues.length, narrowed = S.q || filterCount() || S.inView || S.hideGone;
+  // A count only when something narrows the list; what the cuisine or price filter can't judge is said there.
   const unknown = [];
-  if (S.cuisines.size) unknown.push(`${DATA.venues.filter((v) => !v.kind).length} with no cuisine on record`);
-  if (S.prices.size) unknown.push(`${DATA.venues.filter((v) => !v.price).length} with no price on record`);
-  $("summary").innerHTML = (S.inView ? `<strong>${visible.length}</strong> in this map area` : shown.length === total ? `<strong>${total}</strong> restaurants` : `<strong>${shown.length}</strong> of ${total} restaurants`)
-    + (unknown.length ? `. Hidden: ${unknown.join(", ")}` : "");
-  $("hide-gone-box").hidden = !S.date;
-  $("in-view-box").hidden = !mapReady;
-  const nights = S.day === "fs" ? "Fri &amp; Sat" : "weeknights";
+  if (S.cuisines.size) unknown.push(`${DATA.venues.filter((v) => !v.kind).length} have no cuisine listed`);
+  if (S.prices.size) unknown.push(`${DATA.venues.filter((v) => !v.price).length} have no price listed`);
+  $("summary").innerHTML = S.tab === "hard" && narrowed && visible.length ? `${visible.length} of ${total}${unknown.length ? `. ${unknown.join(", ")}` : ""}` : "";
+  $("hide-gone-box").hidden = !S.date || S.tab !== "hard";
+  $("tools").hidden = !$("summary").textContent && $("hide-gone-box").hidden;
+  $("in-view").hidden = !mapReady || S.tab !== "hard";
 
+  const fold = (key, open, title, xs) => `<button type="button" class="sec-b" data-fold="${key}" aria-expanded="${open}">${title}<small>${xs.length}</small>${CHEV}</button>${open ? listHtml(xs) : ""}`;
+  const none = (text, btn = "") => `<div class="empty"><p>${text}</p>${btn}</div>`;
+  const clear = `<button class="btn ghost" type="button" data-empty="clear">${S.q && !filterCount() ? "Clear search" : "Clear filters"}</button>`;
   let html = "";
-  const fold = (key, open, title, xs, note) => `<button type="button" class="sec-b" data-fold="${key}" aria-expanded="${open}">${title} <small>${xs.length}</small>${CHEV}</button>` +
-    (open ? `${note ? `<p class="sec-p">${note}</p>` : ""}${listHtml(xs)}` : "");
-  if (S.savedOnly) {
-    // Saved: soonest release first (that's what the countdown is for), then the rest.
-    const order = (x) => dropFor(x.v)?.mins ?? Infinity;
-    const all = [...visible].sort((a, b) => order(a) - order(b) || b.vw.sortKey - a.vw.sortKey);
-    if (all.length) html = `<h2 class="sec-h">Saved</h2>${listHtml(all)}`;
+  if (S.tab === "drops") {
+    const xs = dropRows(shown);
+    html = xs.length ? `<h2 class="sec-h">${S.date ? `Tables for ${esc(prettyDate(S.date))}` : "New tables open in"}</h2>${listHtml(xs)}`
+      : none(S.date ? `No known drops left for ${esc(prettyDate(S.date))}.` : "No known drop times yet for the hard ones here.", S.q || filterCount() ? clear : "");
+  } else if (S.tab === "saved") {
+    // Soonest release first (that's what the countdown is for), then the rest.
+    const all = visible.map((x) => ({ ...x, d: sure(x.v.release || {}) ? dropFor(x.v) : null }))
+      .sort((a, b) => (a.d?.mins ?? Infinity) - (b.d?.mins ?? Infinity) || b.vw.sortKey - a.vw.sortKey);
+    html = all.length ? `<div style="height:10px"></div>${listHtml(all)}` : S.saved.size ? none("No saved restaurant matches.", S.q || filterCount() ? clear : "")
+      : none("Save a restaurant and its next drop counts down here.");
   } else {
-    if (top.length) html += `<h2 class="sec-h">Hardest to book <small>${nights}</small></h2>${listHtml(top)}`;
+    if (top.length) html += `<h2 class="sr">Hardest to book</h2><div style="height:10px"></div>${listHtml(top)}`;
     if (tough.length) {
       const cut = S.open.tough || S.q || tough.length <= TOUGH_FIRST + 2 ? tough : tough.slice(0, TOUGH_FIRST);
-      html += `<h2 class="sec-h">Looks hard, no score yet <small>${tough.length}</small></h2>
-        <p class="sec-p">Tables were gone when RezScore looked. Scores come once these are fully measured; a few may simply not seat at 6:00–7:30.</p>${listHtml(cut)}` +
-        (cut.length < tough.length ? `<button type="button" class="sec-b" data-fold="tough" aria-expanded="false">Show all ${tough.length}${CHEV}</button>` : "");
+      html += `<h2 class="sec-h">Likely hard<small>score coming</small></h2>${listHtml(cut)}` +
+        (cut.length < tough.length ? `<button type="button" class="sec-b" data-fold="tough" aria-expanded="false">${tough.length - cut.length} more${CHEV}</button>` : "");
     }
-    if (easy.length) html += fold("easy", sec.easyOpen, "Easy to book", easy, "Usually open a few days out.");
-    if (pending.length) html += fold("pending", sec.pendingOpen, "Still being measured", pending, "Not enough looks for a score yet.");
-  }
-  if (!visible.length) {
-    if (!total) html = ""; // the notice above explains an empty city
-    else if (S.savedOnly && !S.saved.size) html = `<div class="empty"><p>Open a restaurant and press Save to keep it here, with a countdown to its next drop. Your list stays in this browser; no account needed.</p></div>`;
-    else if (S.inView && shown.length) html = `<div class="empty"><p>None of the ${shown.length} matches are in this map area.</p><button class="btn ghost" type="button" data-empty="inview">Show all matches</button></div>`;
-    else html = `<div class="empty"><p>Nothing matches ${S.q ? `“${esc(S.q)}”${filterCount() ? " with these filters" : ""}` : "these filters"}.</p><button class="btn ghost" type="button" data-empty="clear">${S.q && !filterCount() ? "Clear search" : "Clear filters"}</button></div>`;
+    if (!html && !easy.length && pending.length && !narrowed) html += `<h2 class="sec-h">Scores are on the way</h2>`;
+    const quiet = (easy.length ? fold("easy", sec.easyOpen, "Easy to book", easy) : "") + (pending.length ? fold("pending", sec.pendingOpen, "Not scored yet", pending) : "");
+    if (quiet) html += `<div class="${top.length + tough.length ? "more" : ""}">${quiet}</div>`;
+    if (!visible.length) {
+      html = !total ? none("No restaurants here yet. Check back soon.")
+        : S.inView && shown.length ? none("None in this part of the map.", `<button class="btn ghost" type="button" data-empty="inview">Show all ${shown.length}</button>`)
+        : none(S.q ? `Nothing matches “${esc(S.q)}”.` : "Nothing matches.", clear);
+    }
+    html += coverage();
   }
   $("results").innerHTML = html;
 }
@@ -1056,7 +1069,7 @@ function mapOff() {
 
 function renderLegend() {
   $("legend").innerHTML = `<div class="ends"><span>Easy</span><span>Gone in seconds</span></div><div class="ramp" aria-hidden="true">${SCALE.map((c, i) => `<span style="background:${c};color:${textOn(i + 1)}">${i + 1}</span>`).join("")}</div>
-    <div class="u"><i></i>Looks hard, no score yet</div>`;
+    <div class="u"><i></i>Likely hard, score coming</div>`;
   $("legend").hidden = false;
 }
 
@@ -1140,7 +1153,7 @@ function initMap() {
 function renderMap(shown) {
   // Restaurants with nothing to say yet stay off the map until their section is open.
   const open = S.savedOnly || sections(shown).pendingOpen;
-  lastShown = shown.filter((x) => open || x.vw.score != null || x.hard || x.v.slug === S.sel);
+  lastShown = (S.tab === "drops" ? dropRows(shown) : shown).filter((x) => open || x.vw.score != null || x.hard || x.v.slug === S.sel);
   if (!mapReady || !map.getSource("rest")) return;
   const data = geojson(lastShown);
   map.getSource("rest").setData(data);
@@ -1200,15 +1213,22 @@ function evidenceHtml(v) {
   const d = e.data;
   // Holiday dates aren't part of the score: counted in one line instead of listed.
   const holidays = [...d.releases, ...d.looks].filter((x) => x.holiday).length;
-  const rel = d.releases.filter((r) => !r.holiday && releaseResult(r)).sort((a, b) => (b.releasedAt || b.date).localeCompare(a.releasedAt || a.date))
-    .map((r) => `<li><span class="k">Released ${r.releasedAt ? esc(ptStamp(r.releasedAt)) : "on release day"}</span>, for ${esc(prettyDate(r.date))}: ${esc(releaseResult(r))}</li>`);
-  const looks = d.looks.filter((l) => !l.holiday && l.date && l.seenOn).sort((a, b) => b.seenOn.localeCompare(a.seenOn) || a.date.localeCompare(b.date))
-    .map((l) => `<li><span class="k">${esc(prettyDate(l.date))}</span>, checked ${esc(shortDate(l.seenOn))}${l.ahead != null ? ` (${l.ahead} day${l.ahead === 1 ? "" : "s"} ahead)` : ""}: ${esc(lookResult(l))}</li>`);
+  const line = (cls, night, when, what, full) => `<li class="${cls}" title="${esc(full)}"><b>${esc(prettyDate(night).replace(/^\w+, /, (w) => w.replace(",", "")))}</b><span>${esc(when)}</span><span>${esc(what)}</span></li>`;
+  const rel = d.releases.filter((r) => !r.holiday && releaseResult(r)).sort((a, b) => (b.releasedAt || b.date).localeCompare(a.releasedAt || a.date)).map((r) => {
+    const seen = CP_ORDER.filter((c) => r.cps?.[c] != null), gone = seen.find((c) => r.cps[c] === 0);
+    return line(r.unreleased ? "" : gone ? "was-gone" : "was-open", r.date, r.releasedAt ? `out ${shortDate(new Date(r.releasedAt).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }))}` : "",
+      r.unreleased ? "Not out on time" : gone ? `Gone by ${CP_LABEL[gone]}` : `Open after ${CP_LABEL[seen.at(-1)]}`, releaseResult(r));
+  });
+  const looks = d.looks.filter((l) => !l.holiday && l.date && l.seenOn).sort((a, b) => b.seenOn.localeCompare(a.seenOn) || a.date.localeCompare(b.date)).map((l) => {
+    const known = l.prime > 0 || !l.state || l.state === "sold-out";
+    return line(l.closed || !known ? "" : l.prime > 0 ? "was-open" : "was-gone", l.date, l.ahead != null ? `${l.ahead} day${l.ahead === 1 ? "" : "s"} ahead` : "", l.closed ? "Closed" : l.prime > 0 ? "Open" : known ? "Gone" : "Not clear",
+      `Checked ${shortDate(l.seenOn)}: ${lookResult(l)}`);
+  });
   const last = d.lastChecked ? (d.lastChecked.length > 10 ? ptStamp(d.lastChecked) : prettyDate(d.lastChecked)) : null;
   const list = (items, n) => items.length <= n ? `<ul>${items.join("")}</ul>`
-    : `<ul>${items.slice(0, n).join("")}</ul><details><summary>Show all ${items.length}</summary><ul>${items.slice(n).join("")}</ul></details>`;
-  return `${rel.length ? `<h4>On release day</h4>${list(rel, 3)}` : ""}${looks.length ? `<h4>Ahead of time</h4>${list(looks, 5)}` : ""}
-    <p class="lc">${!rel.length && !looks.length ? "No checks that count in the last 6 weeks yet. " : ""}${last ? `Last checked ${esc(last)}. ` : ""}${holidays ? `${holidays} holiday check${holidays === 1 ? "" : "s"} not counted. ` : ""}Checks count for ${v.p === "resy" ? "3" : "6"} weeks and release timings for ${v.p === "resy" ? "45" : "60"} days.</p>`;
+    : `<ul>${items.slice(0, n).join("")}</ul><details><summary>${items.length - n} more</summary><ul>${items.slice(n).join("")}</ul></details>`;
+  return `${rel.length ? `<h4>On release day</h4>${list(rel, 4)}` : ""}${looks.length ? `<h4>Ahead of time</h4>${list(looks, 5)}` : ""}
+    <p class="lc">${[!rel.length && !looks.length ? "No checks that count yet." : "", last ? `Last checked ${esc(last)}.` : "", holidays ? `${holidays} holiday check${holidays === 1 ? "" : "s"} not counted.` : ""].filter(Boolean).join(" ")}</p>`;
 }
 
 // ---------------------------------------------------------------- calendar reminder for a release
@@ -1241,24 +1261,22 @@ function toggleSave(slug) {
   render({ keepMapView: true });
 }
 
-/** The headline and the line under it. */
+/** The headline and the line under it (often none: the timeline shows the rest). */
 function verdict(v, vw, hard) {
-  const r = v.release, usual = vw.score != null ? advice(v, vw) : hard ? hard.text : "";
+  const r = v.release, rule = r ? `Tables open ${r.daysOut} days ahead at ${r.time}${approx(r)}` : "";
+  const why = hard ? (hard.k === 3.5 ? "No 6:00–7:30 table seen yet. It may be that hard, or not seat then." : `${hard.text}.`) : "Not enough checks yet.";
   if (S.date) {
-    const st = dateStatus(v, S.date);
-    if (st.kind === "past") return [st.text, "Pick a later date."];
-    if (st.kind === "notyet") return [`Opens ${dayWord(addDays(S.date, -r.daysOut))} at ${r.time}`, `For ${prettyDate(S.date)}${sure(r) ? "" : ", time approximate"}. ${vw.score >= 7 ? "Be ready right at that minute." : `That's ${untilText(st.mins)}.`}`];
-    if (st.kind === "gone") return [`Likely gone for ${prettyDate(S.date)}`, `${usual}. Check for cancellations.`];
-    if (st.kind === "open") return [`Likely still open for ${prettyDate(S.date)}`, r ? "" : "If it takes bookings that far ahead yet."];
-    if (st.kind === "maybe") return [vw.score === 5 ? `May be gone for ${prettyDate(S.date)}` : `Going now for ${prettyDate(S.date)}`, `${usual}.`];
-    return [hard ? "Looks hard to get" : "No score yet", `${hard ? `${hard.text}. ` : ""}${r ? `Tables for ${prettyDate(S.date)} are out.` : "Its release time is still being measured."}`];
+    const st = dateStatus(v, S.date), on = prettyDate(S.date);
+    if (st.kind === "past") return [st.text, ""];
+    if (st.kind === "notyet") return [`Opens ${dayWord(addDays(S.date, -r.daysOut))} at ${clock(r.time)}`, `For ${on}${sure(r) ? "" : ". The time is approximate"}`];
+    if (st.kind === "gone") return ["Likely gone", `For ${on}. Try for a cancellation`];
+    if (st.kind === "open") return ["Likely open", `For ${on}${r ? "" : ", if it books that far ahead"}`];
+    if (st.kind === "maybe") return [vw.score === 5 ? "Might be gone" : "Going fast", `For ${on}`];
+    return [hard ? "Likely hard" : "No score yet", why];
   }
-  if (vw.score != null) {
-    const d = r && nextDrop(v);
-    return [vw.score >= 6 && r ? `Be online at ${r.time}, ${r.daysOut} days before` : usual, d ? `Next drop ${dayWord(d.day)} at ${r.time}${approx(r)}, for ${prettyDate(d.date)}.` : ""];
-  }
-  const d = r && nextDrop(v);
-  return [hard ? "Looks hard to get" : "No score yet", `${hard ? `${hard.text}. ` : ""}${d ? `Next drop ${dayWord(d.day)} at ${r.time}${approx(r)}, for ${prettyDate(d.date)}.` : ""}`];
+  if (vw.score >= 6) return [WHEN[vw.label], rule];
+  if (vw.score != null) return [advice(v, vw).replace("Usually open a few days out", "Easy to book"), vw.score === 1 ? "Usually open a few days before" : ""];
+  return [hard ? "Likely hard" : "No score yet", why];
 }
 
 /** Keeps "10:00 AM" and "Jan 21" on one line. */
@@ -1271,45 +1289,40 @@ function renderDetail() {
   if (!v) { box.hidden = true; box.innerHTML = ""; shownSlug = null; return; }
   const vw = view(v), hard = vw.score == null ? looksHard(v) : null;
   const [head, line] = verdict(v, vw, hard);
-  const nights = S.day === "fs" ? "Friday and Saturday" : vw.days ? `${vw.days.map((d) => DOW[d]).join(" and ")} (closed Tue and Wed)` : "Tuesday and Wednesday";
-  const seat = S.mode === "best" ? (vw.area ? `hardest seating: ${vw.area}` : "the hardest seating") : "any table";
-  const areas = vw.areas && Object.keys(vw.areas).length > 1
-    ? `<ul class="areas">${Object.entries(vw.areas).sort((a, b) => num(b[1]) - num(a[1])).map(([a, s]) => `<li>${esc(a)}${badgeHtml({ score: num(s), label: s })}</li>`).join("")}</ul>` : "";
-  let score;
-  if (vw.score != null) {
-    score = `<div class="score-line">${badgeHtml(vw)}<div><b>${esc(vw.label)} out of 10 for difficulty</b><span class="t">${esc(nights)}, ${esc(seat)}</span>${vw.conf ? `<span class="t cl">${confHtml(vw)} ${CONF_WORD[vw.conf.level]} confidence</span>` : ""}</div></div>${areas}`;
-  } else {
-    const pi = progressInfo(v);
-    score = `<div class="prog"><b>Being measured:</b> ${esc(pi.text)}.
-      <div class="bar" role="progressbar" aria-label="Measured so far" aria-valuenow="${Math.round(pi.frac * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round(pi.frac * 100)}%"></i></div>
-      ${pi.needs.length ? `Still needed:<ul>${pi.needs.slice(0, 5).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
-      ${nextText(pi.next) ? `<p class="lc">${esc(nextText(pi.next))}</p>` : ""}</div>`;
-  }
-  const also = (v.alsoOn || []).length ? `<p>Also bookable on ${esc(v.alsoOn.map((a) => a.platform).join(" and "))}. RezScore measures it on ${esc(v.platform)}; tables there can differ.</p>` : "";
-  const why = [
-    vw.conf ? `<p>${confHtml(vw)} <b>${CONF_WORD[vw.conf.level]} confidence.</b> ${esc(vw.conf.why.replace(/^./, (c) => c.toUpperCase()))}.${historyText(vw) ? ` ${esc(historyText(vw))}` : ""}</p>` : "",
-    vw.inferred ? "<p>Weeknights aren't measured yet: assumed from Fri and Sat being open.</p>" : "",
-    v.release ? `<p>${esc(releaseText(v.release))}</p>` : "<p>Its release time is still being measured.</p>", also].join("");
-  const saved = S.saved.has(v.slug), d = dropFor(v);
-  const cal = d ? reminder(v, d) : null;
+  // Behind "Why this score?": one fact a line.
+  const nights = S.day === "fs" ? "Fri & Sat" : vw.days ? vw.days.map((d) => DOW[d]).join(" & ") : "Tue & Wed";
+  const fact = (k, val) => `<li><span>${esc(k)}</span><span>${val}</span></li>`;
+  const pi = vw.score == null ? progressInfo(v) : null, r = v.release;
+  const areas = vw.areas && Object.keys(vw.areas).length > 1 ? Object.entries(vw.areas).sort((a, b) => num(b[1]) - num(a[1])) : [];
+  const facts = [fact("Measured for", `Two, 6:00–7:30 PM, ${esc(nights)}`),
+    ...areas.map(([a, s]) => fact(a, badgeHtml({ score: num(s), label: s }))),
+    vw.conf ? fact("Confidence", `<span title="${esc(vw.conf.why)}">${confHtml(vw)}${CONF_WORD[vw.conf.level]}</span>`) : "",
+    vw.inferred ? fact("Weeknights", "Assumed from Fri & Sat") : "",
+    historyText(vw) ? fact("Before", esc(`${vw.history[0].old}, until ${shortDate(vw.history[0].at)}`)) : "",
+    fact("New tables", r ? esc(`${r.daysOut} days ahead, ${clock(r.time)}${approx(r)}`) : "Time not known yet"),
+    PRICE(v.price) ? fact("Price", PRICE(v.price)) : "",
+    (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : "",
+    pi ? fact("Measured so far", esc(pi.text.replace(/ pieces decided$/, ""))) : "",
+    pi && nextText(pi.next) ? fact("Next check", esc(nextText(pi.next).replace(/^Next look: |\.$/g, "").replace(/^./, (c) => c.toUpperCase()))) : ""].join("");
+  const saved = S.saved.has(v.slug), d = dropFor(v), cal = d ? reminder(v, d) : null;
   const scroll = shownSlug === v.slug ? box.scrollTop : 0;
+  const icon = (p) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   box.innerHTML = `
     <div class="d-bar" id="d-bar"><span class="grab" aria-hidden="true"></span>
-      <button class="ctl quiet" type="button" id="detail-close" aria-label="Close and go back to the list" style="width:auto;border-color:transparent;padding:0 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg><span>Back</span></button>
-      <button class="ctl" type="button" id="detail-save" aria-pressed="${saved}" style="height:36px">${saved ? '<span class="star" style="margin:0">★</span> Saved' : "☆ Save"}</button></div>
+      <button class="ctl quiet" type="button" id="detail-close" aria-label="Close and go back to the list" style="width:auto;border-color:transparent;padding:0 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg><span>Back</span></button></div>
     <div class="d-body">
-      <h2 id="detail-title" tabindex="-1">${esc(v.name)}</h2><div class="where">${esc([v.place, v.kind, PRICE(v.price)].filter(Boolean).join(", "))}</div>
-      <p class="verdict">${esc(glue(head))}</p>${line.trim() ? `<p class="v2">${esc(glue(line))}</p>` : ""}
-      ${timelineHtml(v, vw)}
-      <div class="actions"><a class="btn main" href="${esc(v.bookUrl)}" target="_blank" rel="noopener">Book on ${esc(v.platform || "Resy")}</a>
-        ${(v.alsoOn || []).map((a) => `<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="noopener">See ${esc(a.platform)}</a>`).join("")}
-        <button class="btn ghost" type="button" id="detail-date" aria-haspopup="dialog">${S.date ? "Change date" : "Pick your date"}</button>
-        ${cal ? `<button class="btn ghost" type="button" id="detail-cal" aria-expanded="false" aria-controls="cal-links">Remind me</button>` : ""}
-        ${v.lat == null || !map || mapFailed ? "" : `<button class="btn ghost" type="button" id="detail-zoom">Map</button>`}</div>
+      <div class="d-head"><div><h2 id="detail-title" tabindex="-1">${esc(v.name)}</h2>${subLine(v) ? `<div class="where">${esc(subLine(v))}</div>` : ""}</div>${vw.score != null ? badgeHtml(vw) : hard ? ringHtml(v, true) : ""}</div>
+      <p class="verdict">${esc(glue(head))}</p>${line ? `<p class="v2">${esc(glue(line))}</p>` : ""}
+      ${vw.score != null ? timelineHtml(v, vw) : hard ? "" : `<div class="bar" role="progressbar" aria-label="Measured so far" aria-valuenow="${Math.round(pi.frac * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round(pi.frac * 100)}%"></i></div>`}
+      <a class="btn main" href="${esc(v.bookUrl)}" target="_blank" rel="noopener">Book on ${esc(v.platform || "Resy")}</a>
+      <div class="acts">
+        <button type="button" id="detail-date" aria-haspopup="dialog">${icon('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')}${S.date ? "Change date" : "Pick a date"}</button>
+        <button type="button" id="detail-save" aria-pressed="${saved}">${saved ? icon('<path fill="var(--star)" stroke="var(--star)" d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.800l-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z"/>') : icon('<path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.800l-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z"/>')}${saved ? "Saved" : "Save"}</button>
+        ${cal ? `<button type="button" id="detail-cal" aria-expanded="false" aria-controls="cal-links">${icon('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>')}Remind me</button>` : ""}
+        ${v.lat == null || !map || mapFailed ? "" : `<button type="button" id="detail-zoom">${icon('<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>')}Map</button>`}</div>
       ${cal ? `<div class="cal-links" id="cal-links" hidden><a class="btn ghost" href="${esc(cal.google)}" target="_blank" rel="noopener">Google Calendar</a><a class="btn ghost" id="cal-ics" download="${esc(cal.file)}" href="data:text/calendar;charset=utf-8,${encodeURIComponent(cal.ics)}">Apple or Outlook</a></div>` : ""}
-      ${score}
       <details class="why" id="why"${S.open.why ? " open" : ""}><summary>${vw.score != null ? "Why this score?" : "What's been checked"}${CHEV}</summary>
-        ${why}<div class="evidence" id="evidence">${evidenceHtml(v)}</div></details>
+        <ul class="facts">${facts}</ul><div class="evidence" id="evidence">${evidenceHtml(v)}</div></details>
     </div>`;
   box.hidden = false;
   if (shownSlug !== v.slug) { box.classList.remove("in"); void box.offsetWidth; box.classList.add("in"); }
@@ -1365,7 +1378,6 @@ function render({ keepMapView = false, card = true } = {}) {
   const shown = matching();
   renderNotice();
   if (card) renderDetail();
-  renderDrops(shown);
   renderList(shown);
   renderMap(shown);
   updateFilterButton(shown.length);
@@ -1433,9 +1445,10 @@ function setDate(date) {
   $("date-wrap").classList.toggle("has-date", !!S.date);
   $("date-text").textContent = S.date ? prettyDate(S.date) : noDate();
   const nights = $("nights");
-  if (S.date) { S.day = dayGroup(S.date); pressGroup("day", S.day); nights.setAttribute("aria-disabled", "true"); nights.title = "Set by your date"; }
-  else { nights.removeAttribute("aria-disabled"); nights.title = ""; S.hideGone = false; $("hide-gone").checked = false; }
+  if (S.date) { S.day = dayGroup(S.date); pressGroup("day", S.day); nights.setAttribute("aria-disabled", "true"); }
+  else { nights.removeAttribute("aria-disabled"); S.hideGone = false; $("hide-gone").checked = false; }
   for (const b of nights.querySelectorAll("button")) b.disabled = !!S.date;
+  $("nights-note").hidden = !S.date;
   if (DATA) render({ keepMapView: true });
 }
 
@@ -1471,19 +1484,20 @@ for (const [id, which] of [["rmin", "min"], ["rmax", "max"]]) {
 setRange(S.lo, S.hi);
 /** Filters changed from the defaults (the count on the Filters button). */
 function filterCount() {
-  return [S.mode !== "best", S.lo !== 1 || S.hi !== 10, !!S.conf, S.cuisines.size > 0, S.prices.size > 0, S.platforms.size > 0].filter(Boolean).length;
+  return [S.day !== "fs" && !S.date, S.mode !== "best", S.lo !== 1 || S.hi !== 10, !!S.conf, S.cuisines.size > 0, S.prices.size > 0, S.platforms.size > 0].filter(Boolean).length;
 }
 function updateFilterButton(n) {
   const c = filterCount();
   for (const el of document.querySelectorAll("[data-fcount]")) { el.hidden = !c; el.textContent = c; }
   for (const b of document.querySelectorAll("[data-act=filters]")) b.setAttribute("aria-label", c ? `Filters, ${c} on` : "Filters");
   $("filters-done").textContent = n === 1 ? "Show 1 restaurant" : `Show ${n} restaurants`;
-  for (const b of document.querySelectorAll("[data-act=saved]")) {
-    b.setAttribute("aria-pressed", String(S.savedOnly));
-    b.textContent = `${S.saved.size ? "★" : "☆"} Saved${S.saved.size ? ` ${S.saved.size}` : ""}`;
+  for (const b of document.querySelectorAll("[data-tab]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.tab === S.tab));
+    if (b.dataset.tab === "saved") b.innerHTML = `Saved${S.saved.size ? `<small>${S.saved.size}</small>` : ""}`;
   }
 }
 function resetFilters() {
+  if (!S.date) { S.day = "fs"; pressGroup("day", "fs"); }
   S.mode = "best"; pressGroup("mode", "best");
   S.conf = ""; pressGroup("conf", "");
   setRange(1, 10);
@@ -1494,12 +1508,13 @@ function resetFilters() {
 }
 $("filters-reset").onclick = resetFilters;
 for (const b of document.querySelectorAll("[data-act=filters]")) b.onclick = () => openPop($("filters"), b);
-for (const b of document.querySelectorAll("[data-act=saved]")) b.onclick = () => {
+for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => {
   if (!DATA) return;
-  S.savedOnly = !S.savedOnly; if (S.sel) select(null); render(); $("side").scrollTop = 0;
+  S.tab = b.dataset.tab; if (S.sel) select(null); render({ keepMapView: S.tab !== "saved" }); $("side").scrollTop = 0;
 };
 for (const b of document.querySelectorAll("[data-pane-to]")) b.onclick = () => DATA && setPane(b.dataset.paneTo);
-$("in-view").onchange = (e) => { S.inView = e.target.checked; render({ keepMapView: true }); };
+function setInView(on) { S.inView = on; $("in-view").setAttribute("aria-pressed", String(on)); $("in-view").textContent = on ? "Listing this area" : "List this area only"; render({ keepMapView: true }); }
+$("in-view").onclick = () => setInView(!S.inView);
 $("hide-gone").onchange = (e) => { S.hideGone = e.target.checked; render({ keepMapView: true }); };
 let qTimer = null;
 $("q").addEventListener("input", (e) => {
@@ -1507,6 +1522,7 @@ $("q").addEventListener("input", (e) => {
   qTimer = setTimeout(() => {
     S.q = e.target.value.trim().toLowerCase();
     if (!DATA) return;
+    if (S.q) S.tab = "hard"; // a search looks everywhere, not just in the open tab
     if (S.sel) select(null); // the results are under the card
     $("side").scrollTop = 0;
     render();
@@ -1528,7 +1544,7 @@ $("side").addEventListener("click", (e) => {
     render({ keepMapView: true, card: false });
     document.querySelector(`[data-fold="${k}"]`)?.focus({ preventScroll: true });
   } else if (empty) {
-    if (empty.dataset.empty === "inview") { $("in-view").checked = false; S.inView = false; render({ keepMapView: true }); }
+    if (empty.dataset.empty === "inview") setInView(false);
     else if (S.q && !filterCount()) { $("q").value = ""; S.q = ""; render({ keepMapView: true }); }
     else { S.hideGone = false; $("hide-gone").checked = false; resetFilters(); }
   }
