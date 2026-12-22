@@ -723,6 +723,13 @@ function looksHard(v, day = S.day) {
 // A release time is sure when the restaurant states it or a timed release confirmed it; otherwise it's marked.
 const sure = (r) => !!(r.known ?? r.exact);
 const approx = (r) => (sure(r) ? "" : " (approx.)");
+// Some restaurants open many dates at once ("block") instead of one new date a day: no fixed number of days ahead.
+const NTH = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"}`;
+function blockWhen(r) {
+  const at = r.time ? `, ${sure(r) ? "" : "around "}${r.time.replace(":00", "")}` : "";
+  if (r.dom) return `On the ${r.dom.map(NTH).join(" and ")} of the month${at}`;
+  return r.every === 7 ? `About a week at a time${at}` : "Many dates at once";
+}
 
 const LEAD_TEXT = {
   "5": "Book 4+ weeks ahead", "4": "Book 2–4 weeks ahead", "3": "Book 1–2 weeks ahead",
@@ -733,6 +740,7 @@ function advice(v, vw) {
   if (s == null) return "";
   if (num(s) >= 6) {
     const r = v.release;
+    if (r?.block) return r.time ? `Be online at ${r.time} when new dates open${approx(r)}` : "Gone the day it's released";
     return r ? `Be online at ${r.time}, ${r.daysOut} days before${approx(r)}` : "Gone the day it's released";
   }
   return LEAD_TEXT[s] || "";
@@ -749,7 +757,10 @@ function dateStatus(v, date) {
   if (date < today) return { kind: "past", text: "That date has passed" };
   const r = v.release;
   const ahead = daysBetween(today, date);
-  if (r) {
+  if (r?.block) {
+    // Past the last open date: which later opening brings it isn't known for sure, only when the next one is.
+    if (r.through && date > r.through) return { kind: "notyet", text: "Not open yet" };
+  } else if (r) {
     const rd = addDays(date, -r.daysOut), rm = r.minute ?? parseClock(r.time);
     if (rd > today || (rd === today && rm != null && now < rm)) {
       const mins = daysBetween(today, rd) * 1440 + (rm ?? 0) - now;
@@ -778,6 +789,10 @@ function nextDrop(v) {
   const rm = r.minute ?? parseClock(r.time);
   if (rm == null) return null;
   const today = ptToday(), now = ptMinute();
+  if (r.block) {
+    if (!r.next || r.next < today || (r.next === today && now >= rm)) return null;
+    return { mins: daysBetween(today, r.next) * 1440 + rm - now, rm, day: r.next, date: null };
+  }
   const day = now < rm ? today : addDays(today, 1);
   return { mins: (day === today ? 0 : 1440) + rm - now, rm, day, date: addDays(day, r.daysOut) };
 }
@@ -785,6 +800,7 @@ function nextDrop(v) {
 function dropFor(v) {
   if (!S.date) return nextDrop(v);
   const r = v.release, st = dateStatus(v, S.date);
+  if (r?.block) return st.kind === "notyet" ? nextDrop(v) : null;
   const rm = r ? r.minute ?? parseClock(r.time) : null;
   return st.kind === "notyet" && rm != null ? { mins: st.mins, rm, day: addDays(S.date, -r.daysOut), date: S.date } : null;
 }
@@ -931,6 +947,7 @@ const WHEN = { "10": "Gone in 15 sec", "9": "Gone in 1 min", "8": "Gone in 5 min
 /** Where the chosen date stands, in two words (the card has the rest). */
 function dateWord(v) {
   const st = dateStatus(v, S.date), r = v.release;
+  if (st.kind === "notyet" && r.block) return { kind: st.kind, text: "Not open yet" };
   if (st.kind === "notyet") { const d = addDays(S.date, -r.daysOut); return { kind: st.kind, text: `Opens ${d === ptToday() ? `today, ${clock(r.time)}` : shortDate(d)}` }; }
   return { kind: st.kind, text: { open: "Likely open", gone: "Likely gone", past: "Past date", maybe: view(v, dayGroup(S.date)).score === 5 ? "Might be gone" : "Going fast" }[st.kind] || "" };
 }
@@ -940,7 +957,7 @@ const countdown = (m) => (m < 60 ? `${Math.max(1, m)} min` : m < 1440 ? `${Math.
 function rowHtml(x, drop = null) {
   const { v, vw, hard } = x;
   let lead = "";
-  if (drop) lead = S.date ? "" : `<b>for ${esc(prettyDate(drop.date))}</b>`;
+  if (drop) lead = S.date ? "" : `<b>${drop.date ? `for ${esc(prettyDate(drop.date))}` : "new dates"}</b>`;
   else if (S.date) { const w = dateWord(v); if (w.text) lead = `<b class="st ${w.kind}">${esc(w.text)}</b>`; }
   else if (WHEN[vw.label]) lead = `<b>${esc(WHEN[vw.label])}</b>`;
   const sub = subLine(v);
@@ -1242,13 +1259,13 @@ function ptEpoch(date, minute) {
 }
 function reminder(v, d) {
   const at = ptEpoch(d.day, d.rm), z = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
-  const title = `${v.name}: tables open for ${prettyDate(d.date)}`;
+  const title = d.date ? `${v.name}: tables open for ${prettyDate(d.date)}` : `${v.name}: new dates open`;
   const text = `Book at ${v.bookUrl}${sure(v.release) ? "" : "\nThe release time is approximate: check a few minutes early."}`;
   const e = (s) => s.replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n");
   return {
     google: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${z(at)}/${z(at + 9e5)}&details=${encodeURIComponent(text)}`,
-    file: `rezscore-${v.slug}-${d.date}.ics`.replace(/[^\w.-]/g, "-"),
-    ics: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RezScore//EN", "BEGIN:VEVENT", `UID:${v.slug}-${d.date}@rezscore`, `DTSTAMP:${z(Date.now())}`,
+    file: `rezscore-${v.slug}-${d.date || d.day}.ics`.replace(/[^\w.-]/g, "-"),
+    ics: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RezScore//EN", "BEGIN:VEVENT", `UID:${v.slug}-${d.date || d.day}@rezscore`, `DTSTAMP:${z(Date.now())}`,
       `DTSTART:${z(at)}`, `DTEND:${z(at + 9e5)}`, `SUMMARY:${e(title)}`, `DESCRIPTION:${e(text)}`, "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${e(title)}`,
       "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n"),
   };
@@ -1263,11 +1280,15 @@ function toggleSave(slug) {
 
 /** The headline and the line under it (often none: the timeline shows the rest). */
 function verdict(v, vw, hard) {
-  const r = v.release, rule = r ? `Tables open ${r.daysOut} days ahead at ${r.time}${approx(r)}` : "";
+  const r = v.release, rule = r?.block ? `New dates open ${blockWhen(r).replace(/^./, (c) => c.toLowerCase())}` : r ? `Tables open ${r.daysOut} days ahead at ${r.time}${approx(r)}` : "";
   const why = hard ? (hard.k === 3.5 ? "No 6:00–7:30 table seen yet. It may be that hard, or not seat then." : `${hard.text}.`) : "Not enough checks yet.";
   if (S.date) {
     const st = dateStatus(v, S.date), on = prettyDate(S.date);
     if (st.kind === "past") return [st.text, ""];
+    if (st.kind === "notyet" && r.block) {
+      const nx = nextDrop(v);
+      return ["Not open yet", nx ? `Next dates open ${dayWord(nx.day)}, ${sure(r) ? "" : "around "}${clock(r.time)}` : "It opens many dates at once"];
+    }
     if (st.kind === "notyet") return [`Opens ${dayWord(addDays(S.date, -r.daysOut))} at ${clock(r.time)}`, `For ${on}${sure(r) ? "" : ". The time is approximate"}`];
     if (st.kind === "gone") return ["Likely gone", `For ${on}. Try for a cancellation`];
     if (st.kind === "open") return ["Likely open", `For ${on}${r ? "" : ", if it books that far ahead"}`];
@@ -1299,7 +1320,7 @@ function renderDetail() {
     vw.conf ? fact("Confidence", `<span title="${esc(vw.conf.why)}">${confHtml(vw)}${CONF_WORD[vw.conf.level]}</span>`) : "",
     vw.inferred ? fact("Weeknights", "Assumed from Fri & Sat") : "",
     historyText(vw) ? fact("Before", esc(`${vw.history[0].old}, until ${shortDate(vw.history[0].at)}`)) : "",
-    fact("New tables", r ? esc(`${r.daysOut} days ahead, ${clock(r.time)}${approx(r)}`) : "Time not known yet"),
+    fact("New tables", r?.block ? esc(blockWhen(r)) : r ? esc(`${r.daysOut} days ahead, ${clock(r.time)}${approx(r)}`) : "Time not known yet"),
     PRICE(v.price) ? fact("Price", PRICE(v.price)) : "",
     (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : "",
     pi ? fact("Measured so far", esc(pi.text.replace(/ pieces decided$/, ""))) : "",
