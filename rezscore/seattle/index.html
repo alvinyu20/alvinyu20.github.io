@@ -324,8 +324,9 @@
     [data-theme="dark"] .maplibregl-ctrl-attrib { background: rgba(21,31,36,.8); color: var(--muted); }
     [data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(.8); }
     .legend { position: absolute; left: calc(var(--side) + 32px); bottom: 16px; z-index: 2; background: var(--panel); border-radius: 16px; padding: 11px 15px; font-size: 0.78rem; font-weight: 600; box-shadow: var(--float); }
-    .legend .ends { display: flex; justify-content: space-between; gap: 40px; margin-bottom: 6px; }
-    .legend .ramp { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; min-width: 190px; }
+    button.legend { border: 0; text-align: left; line-height: 1.45; transition: transform .15s; } button.legend:hover { transform: translateY(-2px); } button.legend:hover .ramp span { height: 8px; margin-top: -2px; }
+    .legend > span { display: block; } .legend .ends { display: flex; justify-content: space-between; gap: 40px; margin-bottom: 6px; }
+    .legend .ramp { display: grid; align-items: end; grid-template-columns: repeat(10, 1fr); gap: 2px; min-width: 190px; }
     .legend .ramp span { height: 6px; border-radius: 1px; }
     .legend .ramp span:first-child { border-radius: 3px 1px 1px 3px; } .legend .ramp span:last-child { border-radius: 1px 3px 3px 1px; }
     /* The pin being pointed at, and the open one: lifted off the map. */
@@ -488,8 +489,8 @@
       .tabs button { font-size: 1rem; }
 
       .map-off { padding: 24px 24px calc(var(--sh) * .5); }
-      .legend { left: 14px; top: calc(var(--th) + 6px); bottom: auto; padding: 8px 11px; border-radius: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
-      body[data-sheet="peek"]:not(.card) .legend { opacity: 1; }
+      .legend { left: 14px; top: calc(var(--th) + 6px); bottom: auto; padding: 8px 12px; min-height: 44px; border-radius: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+      body[data-sheet="peek"]:not(.card) .legend { opacity: 1; pointer-events: auto; }
       .intro { left: 14px; right: 14px; bottom: calc(var(--cover, 0px) + 12px); width: auto; max-width: 420px; margin: 0 auto; padding: 13px 16px; transition: bottom .34s cubic-bezier(.2,.85,.25,1); }
       .intro .x { right: 4px; top: 1px; }
       body[data-sheet="full"] .intro { visibility: hidden; }
@@ -587,7 +588,7 @@
     <div class="map-wrap">
       <div id="map" role="region" aria-label="Map of restaurants"></div>
       <div class="map-off" id="map-off" hidden><b>The map can't be drawn here</b>This browser can't show it right now. The list has every restaurant.</div>
-      <div class="legend" id="legend" hidden></div>
+      <button class="legend" type="button" id="legend" aria-label="What the colors mean" title="What the colors mean" hidden></button>
       <section class="intro" id="intro" aria-labelledby="intro-title" hidden>
         <h2 id="intro-title">How hard is it to get a table?</h2>
         <button class="x" type="button" id="intro-x" aria-label="Got it, close">✕</button>
@@ -1356,8 +1357,8 @@ function mapOff() {
 }
 
 function renderLegend() {
-  $("legend").innerHTML = `<div class="ends"><span>Easy</span><span>Gone in seconds</span></div><div class="ramp" aria-hidden="true">${SCALE.map((c) => `<span style="background:${c}"></span>`).join("")}</div>
-    <div class="u"><i></i>Likely hard, score coming</div>`;
+  $("legend").innerHTML = `<span class="ends"><span>Easy</span><span>Gone in seconds</span></span><span class="ramp" aria-hidden="true">${SCALE.map((c) => `<span style="background:${c}"></span>`).join("")}</span>
+    <span class="u"><i></i>Likely hard, score coming</span>`;
   $("legend").hidden = false;
 }
 
@@ -1995,16 +1996,16 @@ $("how-open").onclick = () => { hideIntro(); how.showModal(); };
 $("how-close").onclick = $("how-x").onclick = () => how.close();
 for (const el of document.querySelectorAll("#how .sc")) el.outerHTML = markHtml({ score: num(el.dataset.s), label: el.dataset.s }, "sm");
 
-// First visit: the picture of the scale, once per browser (add #intro to the address to see it again). Only where there
-// are scores to read. Opening a restaurant, "How scores work" or the ✕ puts it away.
+// First visit: the picture of the scale, once per browser. Only where there are scores to read. Opening a restaurant,
+// "How scores work" or the ✕ puts it away; the color key brings it back (so does #intro in the address).
 const INTRO_KEY = "rezscore-intro";
 const INTRO_SAY = ["a few days", "under a week", "1–2 weeks", "2–4 weeks", "4+ weeks", "within 2 hours", "within 30 minutes", "within 5 minutes", "within a minute", "within 15 seconds"];
 function introSeen() { try { localStorage.setItem(INTRO_KEY, "1"); } catch { /* private mode: shows again next time */ } }
-function showIntro() {
-  const again = location.hash === "#intro";
+function showIntro(asked = false) {
+  const again = asked || location.hash === "#intro";
   let seen = false; try { seen = !!localStorage.getItem(INTRO_KEY); } catch { /* private mode */ }
-  if (S.sel || (!again && (seen || !DATA.venues.some((v) => view(v, "fs").score != null)))) return;
-  const box = $("intro"), bars = $("intro-bars"), [cool, hot] = box.querySelectorAll(".i-half div"), text = [cool, hot].map((d) => d.lastElementChild.textContent);
+  if ((S.sel && !asked) || (!again && (seen || !DATA.venues.some((v) => view(v, "fs").score != null)))) return;
+  const box = $("intro"), bars = $("intro-bars"), [cool, hot] = box.querySelectorAll(".i-half div"), text = ["days to 4+ weeks", "2 hrs to 15 sec"];
   bars.innerHTML = INTRO_SAY.map((_, i) => `<span style="--n:${i + 1};--c:var(--s${i + 1})"><i></i>${i + 1}</span>`).join("");
   // One bar: its own words under its half. None (0): both halves in general.
   const pick = (n) => {
@@ -2023,6 +2024,7 @@ function showIntro() {
   };
   pick(0);
   box.hidden = false;
+  if (asked) $("intro-x").focus({ preventScroll: true });
   setTimeout(introSeen, 6000); // long enough to have been read
 }
 function hideIntro() {
@@ -2032,7 +2034,8 @@ function hideIntro() {
   box.classList.add("out");
   setTimeout(() => { box.hidden = true; box.classList.remove("out"); }, reduceMotion ? 0 : 180);
 }
-$("intro-x").onclick = hideIntro;
+$("intro-x").onclick = () => { hideIntro(); $("legend").focus({ preventScroll: true }); };
+$("legend").onclick = () => showIntro(true);
 
 // Light or dark: follows the device until the visitor picks one.
 function setTheme(t) {
@@ -2105,7 +2108,7 @@ getScores(API_BASE).then((d) => {
   setupFilters();
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash && d.venues.some((v) => v.slug === hash)) select(hash); else render();
-  setTimeout(showIntro, 700); // once the page has settled
+  setTimeout(() => showIntro(), 700); // once the page has settled
   if (map && !VIEW && d.center) map.jumpTo({ center: [d.center.lon, d.center.lat] });
   pinsIn();
 }).catch((e) => {
