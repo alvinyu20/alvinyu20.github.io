@@ -93,7 +93,29 @@
       .hard { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { .city { transition: none; } }
+
+    /* Opening a city: its little map grows into the city page's map, and shrinks back on the way home. Browsers without page transitions just load the page. */
+    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+    ::view-transition-group(city-map) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3,.7,.1,1); }
+    ::view-transition-image-pair(city-map) { overflow: clip; }
+    ::view-transition-old(city-map), ::view-transition-new(city-map) { width: 100%; height: 100%; object-fit: cover; animation-duration: .4s; }
   </style>
+  <!-- The way back needs the maps in place before the first paint. -->
+  <link rel="expect" href="#key" blocking="render">
+  <script>
+    // The map that grows or shrinks between the two pages is the one of the city being opened or left.
+    (function () {
+      var mark = function (url, transition) {
+        var id = url && (new URL(url).pathname.match(/\/rezscore\/([a-z-]+)\//) || [])[1];
+        var map = id && document.querySelector('.city[href="' + id + '/"] .map');
+        if (!map || !transition) return;
+        map.style.viewTransitionName = "city-map";
+        transition.finished.finally(function () { map.style.viewTransitionName = ""; });
+      };
+      addEventListener("pageswap", function (e) { mark(e.activation && e.activation.entry.url, e.viewTransition); });
+      addEventListener("pagereveal", function (e) { mark(window.navigation && navigation.activation && navigation.activation.from && navigation.activation.from.url, e.viewTransition); });
+    })();
+  </script>
 </head>
 <body>
   <header>
@@ -141,6 +163,11 @@
       try { localStorage.setItem("rezscore-theme", t); } catch (e) { /* private mode: for this visit */ }
       paint(t);
     };
+
+    // The city page shows this drawing, dots included, until its own map is ready.
+    for (const a of document.querySelectorAll(".city")) a.addEventListener("click", () => {
+      try { sessionStorage.setItem("rezscore-still", JSON.stringify({ city: a.getAttribute("href").replace("/", ""), svg: a.querySelector("svg").outerHTML })); } catch (e) { /* no storage: the page just opens */ }
+    });
 
     // Dots and the hardest restaurant come from the live scores. Without them the page is still a city picker.
     const NS = "http://www.w3.org/2000/svg";

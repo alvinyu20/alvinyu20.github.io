@@ -35,8 +35,11 @@
     :root {
       color-scheme: light;
       --paper: #f3f5f2; --panel: #ffffff; --raise: #ffffff; --ink: #17232a; --muted: #586870; --line: #e1e6e4; --soft: #eef2f0; --tick: #dbe2df;
+      --land: #ffffff; --water: #c3d6d6; --road: #dde3e1; --none: #8b9a9f; /* the map, same as the home page's */
+     
       --on: #ffffff; --btn: #17232a; --btn-ink: #ffffff; --focus: #1d6fd1;
       --shadow: 0 12px 40px rgba(23,35,42,.18), 0 1px 3px rgba(23,35,42,.12);
+      --float: 0 0 0 1px rgba(23,35,42,.05), 0 2px 5px rgba(23,35,42,.05), 0 10px 30px rgba(23,35,42,.13);
       /* The scores are the only color on the page. Book ahead (1–5): cool. Gone on release day (6–10): hot. */
       --s1: #93c2bb; --s2: #6fb0a8; --s3: #4f9a92; --s4: #2f857e; --s5: #156861;
       --s6: #f2a65a; --s7: #ea7a43; --s8: #d9482f; --s9: #b0252e; --s10: #6e1230;
@@ -46,15 +49,18 @@
     [data-theme="dark"] {
       color-scheme: dark;
       --paper: #0f171b; --panel: #151f24; --raise: #1c282e; --ink: #e9efed; --muted: #97a8ad; --line: #26343a; --soft: #1f2c32; --tick: #2d3c43;
+      --land: #1b272d; --water: #0a3b46; --road: #2f4048; --none: #6f8288;
+     
       --btn: #e9efed; --btn-ink: #17232a; --focus: #7db4f5;
       --shadow: 0 16px 48px rgba(0,0,0,.55), 0 0 0 1px #26343a; --on: #3a4d56;
+      --float: 0 0 0 1px #2a383f, 0 10px 30px rgba(0,0,0,.4);
       --s1: #3d6c66; --s2: #43877f; --s3: #4aa79c; --s4: #53bbaf; --s5: #5cccbf;
       --s6: #f2a65a; --s7: #f08146; --s8: #e8523a; --s9: #d42f44; --s10: #e0266f;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html, body { height: 100%; }
-    body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; margin: 0; background: var(--paper); color: var(--ink);
+    body { position: relative; overflow: hidden; height: 100vh; height: 100dvh; margin: 0; background: var(--land); color: var(--ink);
       font-family: var(--body); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
     button, input { font: inherit; color: inherit; }
     button { cursor: pointer; }
@@ -63,17 +69,19 @@
     a { color: inherit; }
     svg { flex: none; }
 
-    /* ---------- top bar: one row */
-    .top { flex: none; display: flex; align-items: center; gap: 4px; background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 14px 10px 20px; }
-    .brand { display: flex; align-items: baseline; gap: 9px; margin-right: 22px; white-space: nowrap; }
-    .brand h1 { font-family: var(--display); font-weight: 500; font-size: 1.6rem; letter-spacing: -0.035em; margin: 0; line-height: 1; }
+    /* ---------- everything floats over the map. Top row: name + two icons, as wide as the panel below it, then the search pill */
+    .top { position: absolute; z-index: 4; left: 0; right: 0; top: 0; display: flex; gap: 12px; padding: 16px 68px 16px 16px; pointer-events: none; } /* right: the zoom buttons */
+    .top > * { pointer-events: auto; }
+    .mast { flex: none; width: var(--side); display: flex; align-items: center; height: 46px; padding: 0 5px 0 20px; border-radius: 23px; background: var(--panel); box-shadow: var(--float); }
+    .brand { display: flex; align-items: baseline; gap: 9px; margin-right: auto; min-width: 0; white-space: nowrap; }
+    .brand h1 { font-family: var(--display); font-weight: 500; font-size: 1.5rem; letter-spacing: -0.035em; margin: 0; line-height: 1; }
     .brand h1 a { color: inherit; text-decoration: none; }
     .brand h1 span { font-weight: 800; }
-    .brand .city { font-family: var(--display); font-weight: 500; font-size: 1.05rem; color: var(--muted); }
+    .brand .city { overflow: hidden; text-overflow: ellipsis; font-family: var(--display); font-weight: 500; font-size: 1.02rem; color: var(--muted); }
     .ctl { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px;
       background: var(--panel); font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
     .ctl:hover { border-color: var(--muted); }
-    .ctl.round { width: 42px; padding: 0; border-color: transparent; border-radius: 50%; background: none; }
+    .ctl.round { width: 36px; height: 36px; padding: 0; border-color: transparent; border-radius: 50%; background: none; }
     .ctl.round:hover { background: var(--soft); }
     .ctl.round:hover svg { color: var(--ink); }
     .ctl.quiet { border-color: transparent; color: var(--muted); padding: 0 8px; }
@@ -81,9 +89,8 @@
     .ctl svg { color: var(--muted); }
     .count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--btn); color: var(--btn-ink); font-size: 0.74rem; font-weight: 700; }
     /* Date, search and filters: one pill. */
-    .pill { flex: 0 1 700px; min-width: 0; margin-right: auto; display: flex; align-items: center; height: 46px; padding: 3px; border: 1px solid var(--line); border-radius: 23px; background: var(--panel); transition: border-color .15s, box-shadow .15s; }
-    .pill:hover { border-color: color-mix(in srgb, var(--muted) 45%, var(--line)); }
-    .pill:focus-within { border-color: var(--muted); }
+    .pill { flex: 0 1 680px; min-width: 0; display: flex; align-items: center; height: 46px; padding: 4px; border-radius: 23px; background: var(--panel); box-shadow: var(--float); }
+    .pill:focus-within { outline: 2px solid var(--muted); outline-offset: -1px; }
     .pill .part { flex: none; display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 16px; border: 0; border-radius: 19px; background: none; font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
     .pill .part:hover { background: var(--soft); }
     .pill .part svg { color: var(--muted); }
@@ -110,11 +117,18 @@
     .chip[aria-pressed="true"] small { color: inherit; opacity: .7; }
 
     /* ---------- list + map */
-    .stage { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 420px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); position: relative; }
-    .side { grid-area: 1 / 1; position: relative; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-    .map-wrap { grid-area: 1 / 2; position: relative; background: var(--paper); }
-    #map { position: absolute; inset: 0; }
-    .map-off { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; padding: 24px; color: var(--muted); }
+    :root { --side: 400px; }
+    .stage { position: absolute; inset: 0; }
+    .map-wrap { position: absolute; inset: 0; background: var(--land); }
+    .side, .detail { position: absolute; left: 16px; top: 74px; width: var(--side); max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); border-radius: 22px; background: var(--panel); box-shadow: var(--float); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    .side { z-index: 1; }
+    /* Coming from the home page: its little map, blown up to this page's view, until the real one is drawn (a crossfade in place). */
+    .still { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .5s; pointer-events: none; }
+    .still .water { fill: var(--water); fill-rule: evenodd; } .still .road { fill: none; stroke: var(--road); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .still circle { r: 3px; fill: var(--none); fill-opacity: .55; } .still circle.on { r: 4px; fill-opacity: 1; stroke: var(--land); stroke-width: 1px; }
+    .still.out { opacity: 0; }
+    #map { position: absolute !important; inset: 0; }
+    .map-off { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; padding: 24px 24px 24px calc(var(--side) + 40px); color: var(--muted); background: var(--paper); }
     .map-off b { font-family: var(--display); font-size: 1.2rem; color: var(--ink); }
 
     .tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 22px; padding: 0 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -210,7 +224,7 @@
     @keyframes sk { to { opacity: .45; } }
 
     /* ---------- restaurant card: over the list on wide screens, a sheet on phones */
-    .detail { grid-area: 1 / 1; z-index: 3; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    .detail { z-index: 3; }
     .detail.in { animation: d-in .18s ease-out; }
     @keyframes d-in { from { opacity: 0; transform: translateX(-14px); } }
     .d-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; background: var(--panel); padding: 10px 10px 6px; touch-action: none; }
@@ -274,13 +288,14 @@
     /* ---------- map furniture */
     .maplibregl-popup.tip .maplibregl-popup-content { font-family: var(--body); font-weight: 600; font-size: 0.82rem; border-radius: 8px; padding: 5px 10px; background: var(--raise); color: var(--ink); box-shadow: var(--shadow); }
     .maplibregl-popup.tip .maplibregl-popup-tip { display: none; }
-    .maplibregl-ctrl-group { border-radius: 11px !important; overflow: hidden; }
-    [data-theme="dark"] .maplibregl-ctrl-group { background: var(--raise); box-shadow: 0 0 0 1px var(--line); }
+    .maplibregl-ctrl-group { border-radius: 18px !important; overflow: hidden; background: var(--panel) !important; box-shadow: var(--float) !important; }
+    .maplibregl-ctrl-group button { width: 36px; height: 36px; }
+    .maplibregl-ctrl-top-right .maplibregl-ctrl { margin: 12px 16px 0 0; } .maplibregl-ctrl-top-right .maplibregl-ctrl:first-child { margin-top: 16px; }
     [data-theme="dark"] .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
     [data-theme="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1) brightness(1.4); }
     [data-theme="dark"] .maplibregl-ctrl-attrib { background: rgba(21,31,36,.8); color: var(--muted); }
     [data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(.8); }
-    .legend { position: absolute; left: 14px; bottom: 14px; z-index: 2; background: var(--raise); border-radius: 12px; padding: 9px 12px; font-size: 0.78rem; font-weight: 600; box-shadow: 0 1px 6px rgba(23,35,42,.16); }
+    .legend { position: absolute; left: calc(var(--side) + 32px); bottom: 16px; z-index: 2; background: var(--panel); border-radius: 16px; padding: 11px 15px; font-size: 0.78rem; font-weight: 600; box-shadow: var(--float); }
     .legend .ends { display: flex; justify-content: space-between; gap: 40px; margin-bottom: 6px; }
     .legend .ramp { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; min-width: 190px; }
     .legend .ramp span { height: 6px; border-radius: 1px; }
@@ -289,7 +304,7 @@
     .lift { pointer-events: none; }
     .lift img { display: block; width: 44px; height: 44px; transform: translateY(-5px) scale(1.2); filter: drop-shadow(0 7px 7px rgba(10,16,20,.28)); animation: lift .2s cubic-bezier(.2,.9,.3,1.3); }
     @keyframes lift { from { transform: scale(.8); filter: none; } }
-    .area-btn { position: absolute; left: 14px; top: 14px; z-index: 2; border: 0; border-radius: 999px; background: var(--raise); padding: 9px 15px; font-size: 0.86rem; font-weight: 600; box-shadow: 0 1px 6px rgba(23,35,42,.16); }
+    .area-btn { position: absolute; left: calc(var(--side) + 32px); top: 74px; z-index: 2; border: 0; border-radius: 999px; background: var(--panel); padding: 8px 15px; font-size: 0.84rem; font-weight: 600; box-shadow: var(--float); }
     .area-btn[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
     .legend .u { margin-top: 7px; font-weight: 500; color: var(--muted); }
     .legend .u i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--muted); vertical-align: -1px; margin-right: 6px; }
@@ -393,44 +408,46 @@
     .theme-l, .theme-d { display: none; }
     [data-theme="light"] .theme-l, [data-theme="dark"] .theme-d { display: block; }
 
-    @media (max-width: 1180px) {
-      .stage { grid-template-columns: 380px minmax(0, 1fr); }
-    }
-    @media (max-width: 1020px) { .brand .city { display: none; } }
+    @media (max-width: 1100px) { :root { --side: 360px; } }
+    @media (min-width: 900px) { .stage:has(.detail:not([hidden])) .side { visibility: hidden; } }
 
     /* ---------- phones: list or map (switch in the bar at the bottom), card and pop-ups as sheets */
     @media (max-width: 899px) {
-      .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px 8px; padding: 10px 14px; }
-      .brand { grid-area: 1 / 1 / 2 / 3; margin: 0; min-width: 0; }
+      :root { --side: 100%; }
+      /* Over the list: a plain header. Over the map: only the pill, floating. */
+      .top { flex-direction: column; gap: 8px; height: 118px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+      .mast { width: auto; height: 42px; padding: 0 0 0 2px; box-shadow: none; background: none; }
       .brand h1 { font-size: 1.45rem; }
-      .brand .city { display: inline; font-size: 0.98rem; }
-      .top #how-open { grid-area: 1 / 3; } .top #theme { grid-area: 1 / 4; }
-      .top .ctl.round { width: 38px; height: 34px; }
-      .pill { grid-area: 2 / 1 / 3 / 5; margin: 0; }
+      .brand .city { font-size: 0.98rem; }
+      .pill { flex: none; width: 100%; box-shadow: 0 0 0 1px var(--line); }
+      body[data-pane="map"] .top { height: auto; background: none; border: 0; }
+      body[data-pane="map"] .mast { display: none; }
+      body[data-pane="map"] .pill { box-shadow: var(--float); }
       .pill .part { padding: 0 13px; }
       .has-date .part { padding-right: 36px; }
       .search input { font-size: 16px; padding-left: 36px; } /* 16px: iPhone doesn't zoom in on focus */
       .search svg { left: 12px; }
       .f-wrap .part { padding: 0 11px; } .f-l { display: none; }
-      .stage { display: block; }
-      .side, .map-wrap { position: absolute; inset: 0; border: 0; }
-      body[data-pane="list"] .map-wrap { visibility: hidden; }
+      .side { left: 0; right: 0; top: 118px; bottom: 0; width: auto; max-height: none; border-radius: 0; box-shadow: none; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+      .map-off { padding: 24px; }
+      body[data-pane="list"]:not(.arriving) .map-wrap { visibility: hidden; }
       /* The hidden map's controls (zoom, credit line) mustn't show through over the list. */
       body[data-pane="list"] .map-wrap .maplibregl-control-container { display: none; }
       body[data-pane="map"] .side { display: none; }
-      .legend { left: 10px; top: 10px; bottom: auto; padding: 6px 8px; }
+      .legend { left: 14px; top: 68px; bottom: auto; padding: 8px 11px; border-radius: 13px; }
       .legend .u { display: none; }
-      .area-btn { left: 50%; top: auto; bottom: 16px; transform: translateX(-50%); }
+      .area-btn { left: 50%; top: auto; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
       .stage:has(.detail:not([hidden])) .area-btn { display: none; }
       .tabs { justify-content: space-between; gap: 10px; }
       .tabs button { font-size: 1rem; }
       .legend .ends { font-size: 0.72rem; margin-bottom: 4px; }
       .legend .ramp { min-width: 150px; }
 
-      .dock { flex: none; display: flex; gap: 8px; background: var(--panel); border-top: 1px solid var(--line); padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); }
-      .dock .seg { flex: 1; } .dock .seg button { flex: 1; padding: 9px 12px; font-size: 0.92rem; }
+      .dock { position: absolute; z-index: 4; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); display: block; width: 214px; margin-left: -107px; border-radius: 24px; background: var(--panel); box-shadow: var(--float); }
+      .dock .seg { display: flex; padding: 4px; border-radius: 24px; background: none; } .dock .seg button { flex: 1; padding: 10px 12px; border-radius: 20px; font-size: 0.92rem; }
+      .dock .seg button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); box-shadow: none; }
 
-      .detail { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; border: 0; border-radius: 20px 20px 0 0; max-height: 88dvh; box-shadow: 0 -10px 40px rgba(10,16,20,.3); padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; }
+      .detail { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 20; width: auto; border-radius: 20px 20px 0 0; max-height: 88dvh; box-shadow: 0 -10px 40px rgba(10,16,20,.3); padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; }
       .detail.in { animation: s-in .26s cubic-bezier(.2,.8,.2,1); }
       @keyframes s-in { from { transform: translateY(100%); } }
       body[data-pane="map"] .detail { max-height: 58dvh; }
@@ -447,7 +464,8 @@
       #cal { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
       .cal-g button { aspect-ratio: auto; height: 44px; }
       .f-foot { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
-      .maplibregl-ctrl-top-right { top: 0; }
+      .maplibregl-ctrl-top-right .maplibregl-ctrl { margin-right: 14px; } .maplibregl-ctrl-top-right .maplibregl-ctrl:first-child { margin-top: 68px; }
+      .maplibregl-ctrl-bottom-right { bottom: env(safe-area-inset-bottom); } .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib { margin: 0 4px 3px 0; font-size: 10.5px; }
     }
     @media (max-width: 560px) {
       .dlg { padding: 0 16px 16px; }
@@ -458,14 +476,29 @@
       .confs li > span:last-child { grid-column: 2; margin-top: -4px; }
     }
     @media (min-width: 900px) { .veil { display: none; } }
+    /* ---------- from the home page: the city's little map grows into this one (browsers without page transitions just load it) */
+    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+    .map-wrap { view-transition-name: city-map; } .top { view-transition-name: city-top; } .side { view-transition-name: city-side; } .dock { view-transition-name: city-dock; }
+    ::view-transition-group(city-map) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3,.7,.1,1); }
+    ::view-transition-image-pair(city-map) { overflow: clip; }
+    ::view-transition-old(city-map), ::view-transition-new(city-map) { width: 100%; height: 100%; object-fit: cover; animation-duration: .4s; }
+    ::view-transition-new(city-side), ::view-transition-new(city-top), ::view-transition-new(city-dock) { animation: arrive .4s .16s cubic-bezier(.2,.8,.2,1) backwards; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(26px); } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after, dialog::backdrop { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body data-pane="list">
   <header class="top" id="top">
-    <div class="brand">
-    <h1><a href="../">Rez<span>Score</span></a></h1>
-      <span class="city" id="city-name"></span>
+    <div class="mast">
+      <div class="brand">
+        <h1><a href="../">Rez<span>Score</span></a></h1>
+        <span class="city" id="city-name"></span>
+      </div>
+      <button class="ctl round" id="how-open" type="button" aria-label="How scores work" title="How scores work">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.500 2.500 0 1 1 3.500 2.600c-.7.3-1.100.8-1.100 1.600M12 16.800v.1"/></svg></button>
+      <button class="ctl round" id="theme" type="button" aria-label="Switch to dark mode">
+        <svg class="theme-l" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg>
+        <svg class="theme-d" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button>
     </div>
     <div class="pill">
       <div class="date-wrap" id="date-wrap">
@@ -482,11 +515,6 @@
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
         <span class="f-l">Filters</span><span class="count" data-fcount hidden></span></button></div>
     </div>
-    <button class="ctl round" id="how-open" type="button" aria-label="How scores work" title="How scores work">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.500 2.500 0 1 1 3.500 2.600c-.7.3-1.100.8-1.100 1.600M12 16.800v.1"/></svg></button>
-    <button class="ctl round" id="theme" type="button" aria-label="Switch to dark mode">
-      <svg class="theme-l" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg>
-      <svg class="theme-d" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button>
   </header>
 
   <main class="stage">
@@ -507,6 +535,49 @@
       <div class="legend" id="legend" hidden></div>
       <button class="area-btn" type="button" id="in-view" aria-pressed="false" hidden>List this area only</button>
     </div>
+    <script>
+      // The opening view: center and half the height in km, the same as the home page's little maps (data-c there); 4th: how far
+      // to move the center on a phone's narrow screen, in units (see frame), so most restaurants are in it.
+      var CITY = (location.pathname.match(/\/rezscore\/([a-z-]+)\/?/) || [])[1] || new URLSearchParams(location.search).get("city") || "seattle";
+      var VIEW = { "los-angeles": [34.035, -118.36, 36], portland: [45.53, -122.665, 17], "san-diego": [32.81, -117.185, 24], seattle: [47.625, -122.275, 20, -90] }[CITY];
+      /** The part of the map nothing floats over. */
+      function mapPad() {
+        if (innerWidth < 900) return { left: 0, right: 0, top: 66, bottom: 84 };
+        var side = document.getElementById("side");
+        return { left: side.offsetLeft + side.offsetWidth, right: 0, top: 66, bottom: 0 };
+      }
+      /** Where the view's center goes on screen, which unit across is there, and pixels per unit (the drawing is 1000 units; 500 = half the height). */
+      function frame() {
+        var p = mapPad(), W = innerWidth, H = innerHeight, cx = (p.left + W - p.right) / 2, cy = (p.top + H - p.bottom) / 2;
+        var small = W < 900;
+        return { W: W, H: H, cx: cx, cy: cy, u: 500 + ((small && VIEW && VIEW[3]) || 0), k: Math.max(H / (small ? 930 : 670), (W - cx) / 500, (H - cy) / 500, cy / 500) };
+      }
+      // Came from the home page: show its little map right away, in exactly this page's opening view.
+      (function () {
+        try {
+          var s = JSON.parse(sessionStorage.getItem("rezscore-still") || "null");
+          if (!s || s.city !== CITY || !VIEW) return;
+          var box = document.createElement("div"), f = frame(), x0 = f.u - f.cx / f.k;
+          box.innerHTML = s.svg;
+          var svg = box.querySelector("svg"), water = svg.querySelector(".water");
+          svg.setAttribute("class", "still"); svg.id = "still";
+          svg.setAttribute("viewBox", [x0, 500 - f.cy / f.k, f.W / f.k, f.H / f.k].join(" "));
+          svg.setAttribute("preserveAspectRatio", "none");
+          if (x0 < 0) { // the drawing ends behind the panel: its edge carries on to the left
+            var ext = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            for (var a of [["x", x0], ["y", 0], ["width", -x0], ["height", 1000], ["viewBox", "0 0 1 1000"], ["preserveAspectRatio", "none"]]) ext.setAttribute(a[0], a[1]);
+            ext.append(water.cloneNode()); svg.prepend(ext);
+          }
+          document.getElementById("map").after(svg);
+        } catch (e) { /* no storage, or an older drawing: the map simply appears when it's ready */ }
+      })();
+      // Phones open on the list, so the growing map is only seen while arriving.
+      addEventListener("pagereveal", function (e) {
+        if (!e.viewTransition || !document.getElementById("still")) return;
+        document.body.classList.add("arriving");
+        e.viewTransition.finished.finally(function () { document.body.classList.remove("arriving"); });
+      });
+    </script>
     <div class="veil" id="veil" hidden></div>
     <section class="detail" id="detail" aria-labelledby="detail-title" hidden></section>
   </main>
@@ -685,8 +756,7 @@ function isHoliday(date) {
   return false;
 }
 
-// City: /rezscore/<city>/ on the public site, ?city= anywhere, Seattle by default.
-const CITY = (location.pathname.match(/\/rezscore\/([a-z-]+)\/?/) || [])[1] || new URLSearchParams(location.search).get("city") || "seattle";
+// CITY (from /rezscore/<city>/, or ?city=) and the opening view are set next to the map's markup above.
 
 // ---------------------------------------------------------------- saved list (this browser only)
 const SAVE_KEY = `rezscore-saved-${CITY}`;
@@ -975,7 +1045,9 @@ function sorted(list) {
 const matching = () => sorted(DATA.venues.filter(matches));
 function inMapView(v) {
   if (!S.inView || !mapReady || S.tab !== "hard") return true;
-  return v.lat != null && map.getBounds().contains([v.lon, v.lat]);
+  if (v.lat == null) return false;
+  const p = map.project([v.lon, v.lat]), pad = mapPad(), c = map.getContainer(); // only what no panel covers
+  return p.x >= pad.left && p.x <= c.clientWidth - pad.right && p.y >= pad.top && p.y <= c.clientHeight - pad.bottom;
 }
 
 // ---------------------------------------------------------------- list
@@ -1126,16 +1198,35 @@ function renderList(shown) {
 }
 
 // ---------------------------------------------------------------- map
-// MapLibre with OpenFreeMap's quiet styles (no key): "positron" by day, "dark" by night, nudged toward this
-// site's own greys so only the score colors stand out. Pins are map layers: a circle colored by score (bigger
-// for harder), the score inside for 2 and up, names when zoomed in.
-const TILES = "https://tiles.openfreemap.org/styles/";
-const TINT = {
-  light: { background: "#f3f5f2", water: "#d3dddd", landuse_residential: "#eef1ee", building: "#e9edea", park: "#e4ebe5", landcover_wood: "#e2e9e3" },
-  dark: { background: "#111a1e", water: "#1b2a31", landuse_residential: "#131d22", building: "#18242a", landuse_park: "#16241f", landcover_wood: "#16241f", waterway: "#1b2a31" },
-};
-/** If the background map can't load, the pins still show, on a plain background. */
-const plainStyle = () => ({ version: 8, sources: {}, layers: [{ id: "background", type: "background", paint: { "background-color": TINT[dark() ? "dark" : "light"].background } }] });
+// MapLibre on OpenFreeMap's tiles (no key), drawn like the home page's little maps: white land, teal water, pale
+// freeways. Smaller roads, neighborhoods and street names appear as you zoom in. Pins are map layers.
+function mapStyle() {
+  const land = cssVar("--land"), water = cssVar("--water"), road = cssVar("--road"), muted = cssVar("--muted"), soft = cssVar("--soft");
+  const cls = (...c) => ["match", ["get", "class"], c, true, false], ramp = ["==", ["get", "ramp"], 1];
+  const wide = (...stops) => ["interpolate", ["exponential", 1.5], ["zoom"], ...stops];
+  const fade = (a, b, max = 1) => ["interpolate", ["linear"], ["zoom"], a, 0, b, max];
+  const line = (id, minzoom, filter, width, opacity = 1) => ({ id, type: "line", source: "omt", "source-layer": "transportation", minzoom, filter,
+    layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": road, "line-width": width, "line-opacity": opacity } });
+  const text = (id, layer, minzoom, filter, layout, opacity = 1) => ({ id, type: "symbol", source: "omt", "source-layer": layer, minzoom, filter,
+    layout: { "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]], "text-font": ["Noto Sans Regular"], ...layout },
+    paint: { "text-color": muted, "text-halo-color": land, "text-halo-width": 1.5, "text-opacity": opacity } });
+  return { version: 8, glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+    sources: { omt: { type: "vector", url: "https://tiles.openfreemap.org/planet" } },
+    layers: [
+      { id: "background", type: "background", paint: { "background-color": land } },
+      { id: "park", type: "fill", source: "omt", "source-layer": "park", minzoom: 11.5, paint: { "fill-color": soft, "fill-opacity": fade(11.5, 13) } },
+      { id: "water", type: "fill", source: "omt", "source-layer": "water", filter: ["!=", ["get", "brunnel"], "tunnel"], paint: { "fill-color": water } },
+      { id: "river", type: "line", source: "omt", "source-layer": "waterway", minzoom: 10, filter: cls("river", "canal"), paint: { "line-color": water, "line-width": wide(10, 0.8, 14, 3) } },
+      { id: "building", type: "fill", source: "omt", "source-layer": "building", minzoom: 14.5, paint: { "fill-color": soft, "fill-opacity": fade(14.5, 15.5) } },
+      line("road-minor", 13, ["any", cls("minor"), ["all", cls("motorway", "trunk", "primary", "secondary", "tertiary"), ramp]], wide(13, 0.7, 16, 6), fade(13, 14, 0.75)),
+      line("road-mid", 11.8, ["all", cls("secondary", "tertiary"), ["!", ramp]], wide(12, 0.8, 16, 9), fade(11.8, 12.8, 0.85)),
+      line("road-main", 10.8, ["all", cls("primary", "trunk"), ["!", ramp]], wide(11, 1, 16, 12), fade(10.8, 11.8)),
+      line("freeway", 5, ["all", cls("motorway"), ["!", ramp]], wide(8, 1.4, 11, 3, 16, 16)),
+      text("street", "transportation_name", 14, cls("motorway", "trunk", "primary", "secondary", "tertiary"), { "symbol-placement": "line", "text-size": 11.5 }),
+      text("street-minor", "transportation_name", 15.3, cls("minor"), { "symbol-placement": "line", "text-size": 11 }),
+      text("place", "place", 11.6, cls("city", "town", "village", "suburb", "neighbourhood", "quarter"), { "text-size": 12, "text-max-width": 7, "text-padding": 14 }, fade(11.6, 12.2)),
+    ] };
+}
 
 function geojson(shown) {
   return { type: "FeatureCollection", features: shown.filter((x) => x.v.lat != null).map(({ v, vw, hard }) => ({
@@ -1191,6 +1282,7 @@ function highlightRow(slug) {
 
 function mapOff() {
   mapFailed = true; mapReady = false;
+  $("still")?.remove();
   $("map-off").hidden = false;
   $("legend").hidden = true;
 }
@@ -1202,13 +1294,7 @@ function renderLegend() {
 }
 
 function addPins() {
-  const tint = TINT[dark() ? "dark" : "light"];
-  for (const [id, c] of Object.entries(tint)) {
-    const l = map.getLayer(id);
-    if (l) map.setPaintProperty(id, `${l.type}-color`, c);
-  }
   const panel = cssVar("--panel"), ink = cssVar("--ink"), muted = cssVar("--muted");
-  if (dark()) for (const l of map.getStyle().layers) if (l.type === "symbol" && /^place_/.test(l.id)) map.setPaintProperty(l.id, "text-color", muted);
   // Circles and text read separate copies of the data: if the map's fonts ever fail to load, only the
   // numbers and names go missing, never the pins themselves.
   map.addSource("rest", { type: "geojson", data: geojson(lastShown), promoteId: "slug" });
@@ -1232,7 +1318,7 @@ function addPins() {
     "icon-image": ["concat", "pin-", ["get", "label"]], "icon-size": ["interpolate", ["linear"], ["zoom"], 9, ["case", [">=", s, 6], 0.72, 0.62], 14, ["case", [">=", s, 6], 1.05, 0.95]],
     "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["get", "k"],
   } });
-  if (map.getStyle().glyphs) {
+  {
     map.addLayer({ id: "rest-names", type: "symbol", source: "rest-text", minzoom: 13, layout: {
       "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.4], "text-anchor": "top", "text-font": ["Noto Sans Regular"],
       "symbol-sort-key": ["-", 0, ["get", "k"]],
@@ -1243,28 +1329,32 @@ function addPins() {
   renderLegend();
 }
 
+/** The map starts with the page; the pins join once the scores, the number font and the map's style are all in. */
+let styleIn = false, fontIn = false, placed = false;
+function pinsIn() {
+  if (!DATA || !styleIn || !fontIn || mapReady || mapFailed) return;
+  addPins();
+  render({ keepMapView: true, card: !placed });
+  if (placed) return;
+  placed = true;
+  const v = DATA.venues.find((x) => x.slug === S.sel);
+  if (v) { if (!(phone() && S.pane === "list")) focusPin(v); } else fitToResults(lastShown);
+}
 function initMap() {
-  const c = DATA.center || { lat: 47.6062, lon: -122.3321 };
-  map = new maplibregl.Map({
-    container: "map", style: TILES + (dark() ? "dark" : "positron"),
-    center: [c.lon, c.lat], zoom: 10.6, attributionControl: { compact: true },
-  });
+  const [lat, lon0, half] = VIEW || [47.6062, -122.3321, 20], f = frame();
+  const lon = lon0 + ((f.u - 500) * half) / 500 / (111.32 * Math.cos((lat * Math.PI) / 180));
+  // The same scale as the home page's drawing, so the two line up while one fades into the other.
+  const zoom = Math.log2((40075016 * Math.cos((lat * Math.PI) / 180) * f.k) / (512 * 2 * half));
+  map = new maplibregl.Map({ container: "map", style: mapStyle(), center: [lon, lat], zoom, minZoom: 7, attributionControl: { compact: true } });
+  map.jumpTo({ center: [lon, lat], zoom, padding: mapPad() });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), "top-right");
-  new ResizeObserver(() => map.resize()).observe(document.querySelector(".map-wrap"));
-  let first = true;
-  map.on("style.load", () => {
-    addPins();
-    if (!first) return;
-    first = false;
-    render({ keepMapView: true });
-    const v = DATA.venues.find((x) => x.slug === S.sel);
-    if (v) focusPin(v); else fitToResults(lastShown);
-  });
-  // The background map's server didn't answer: pins on a plain background.
-  map.on("error", (e) => {
-    if (!map.plain && !map.isStyleLoaded() && !mapReady && /style|fetch|load|50\d|40\d/i.test(String(e.error?.message))) { map.plain = true; map.setStyle(plainStyle()); }
-  });
+  new ResizeObserver(() => { map.resize(); map.setPadding(mapPad()); }).observe(document.querySelector(".map-wrap"));
+  map.on("style.load", () => { styleIn = true; pinsIn(); });
+  // The home page's drawing steps aside once the real map stands (or after 5 s, whatever the tiles do).
+  const clear = () => { const s = $("still"); if (s) { s.classList.add("out"); setTimeout(() => s.remove(), 600); } };
+  map.on("idle", () => { if (mapReady) clear(); });
+  setTimeout(clear, 5000);
   const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: "tip", offset: 14 });
   // A tap counts for the hardest pin within a fingertip of it.
   map.on("click", (e) => {
@@ -1519,7 +1609,7 @@ function closeCard(box) {
 function focusPin(v) {
   if (v?.lat == null || !mapReady) return;
   // Phones: the card covers the lower part of the map, so the pin goes in the upper part.
-  const opts = { center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), 13.5), offset: phone() && S.sel ? [0, -map.getContainer().clientHeight * 0.27] : [0, 0] };
+  const opts = { center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), 13.5), offset: phone() && S.sel ? [0, -map.getContainer().clientHeight * 0.25] : [0, 0] };
   if (reduceMotion) map.easeTo({ ...opts, duration: 0 }); else map.easeTo({ ...opts, duration: 700 });
 }
 
@@ -1742,7 +1832,7 @@ function setTheme(t) {
   readScale();
   $("theme").setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
   document.querySelector('meta[name="theme-color"]').content = cssVar("--panel");
-  if (map && !mapFailed) { mapReady = false; map.setStyle(map.plain ? plainStyle() : TILES + (t === "dark" ? "dark" : "positron"), { diff: false }); }
+  if (map && !mapFailed) { mapReady = false; styleIn = false; map.setStyle(mapStyle(), { diff: false }); }
   if (DATA) render({ keepMapView: true });
 }
 $("theme").onclick = () => {
@@ -1794,7 +1884,11 @@ const getScores = (base) => fetch(`${base}/api/scores?city=${encodeURIComponent(
   if (!r.ok) throw new Error(String(r.status));
   return r.json();
 });
-getScores(API_BASE).then(async (d) => {
+// If the map can't run (blocked, offline, no graphics support), the list still works and the map area says so.
+try { initMap(); } catch (e) { map = null; mapOff(); console.warn("map unavailable", e); }
+// The pins are drawn with the page's own number font, so it has to be there first (or 1.5 s, whichever comes sooner).
+Promise.race([document.fonts?.load('800 17px "Bricolage Grotesque"', "0123456789+").catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]).then(() => { fontIn = true; pinsIn(); });
+getScores(API_BASE).then((d) => {
   const short = (d.city || "").replace(/^Greater /, "");
   for (const v of d.venues) { v.kind = tidyCuisine(v.cuisine); v.place = tidyPlace(v.neighborhood, short); }
   DATA = d;
@@ -1803,11 +1897,8 @@ getScores(API_BASE).then(async (d) => {
   setupFilters();
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash && d.venues.some((v) => v.slug === hash)) select(hash); else render();
-  // The pins are drawn with the page's own number font, so it has to be there first (or 1.5 s, whichever comes sooner).
-  await Promise.race([document.fonts?.load('800 17px "Bricolage Grotesque"', "0123456789+").catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
-  // If the map can't run (blocked, offline, no graphics support), the list still works and the map area says so.
-  try { initMap(); } catch (e) { map = null; mapOff(); console.warn("map unavailable", e); }
-  if (S.sel && map) renderDetail(); // now with its Map button
+  if (map && !VIEW && d.center) map.jumpTo({ center: [d.center.lon, d.center.lat] });
+  pinsIn();
 }).catch((e) => {
   console.error(e);
   $("summary").textContent = "";
