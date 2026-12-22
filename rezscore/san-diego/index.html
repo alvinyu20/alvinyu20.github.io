@@ -882,9 +882,10 @@ function meterHtml(label) {
 function markHtml(vw, size = "") {
   return `<span class="mark ${size}" style="--c:var(--s${Math.max(1, vw.score)})" role="img" aria-label="Score ${esc(vw.label)} out of 10"><span class="num">${esc(vw.label)}</span>${meterHtml(vw.label)}</span>`;
 }
-/** No score yet: a small ring, filled by how much of the measuring is done. */
+/** No score yet: a small ring, filled by how much of the measuring is done (nothing until some is). */
 function ringHtml(v) {
   const p = progressInfo(v);
+  if (!p.frac) return '<span class="sr">No score yet</span>';
   return `<span class="ring" style="--f:${Math.round(p.frac * 100)}" role="img" aria-label="No score yet: ${esc(p.text)}"></span>`;
 }
 const subLine = (v) => [v.place, v.kind].filter(Boolean).join(", ");
