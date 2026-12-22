@@ -39,9 +39,10 @@
       --on: #ffffff; --btn: #17232a; --btn-ink: #ffffff; --focus: #1d6fd1;
       --shadow: 0 12px 40px rgba(23,35,42,.18), 0 1px 3px rgba(23,35,42,.12);
       --float: 0 0 0 1px rgba(23,35,42,.05), 0 2px 5px rgba(23,35,42,.05), 0 10px 30px rgba(23,35,42,.13);
-      /* The scores are the only color on the page. Book ahead (1–5): cool. Gone on release day (6–10): hot. */
-      --s1: #93c2bb; --s2: #6fb0a8; --s3: #4f9a92; --s4: #2f857e; --s5: #156861;
-      --s6: #f2a65a; --s7: #ea7a43; --s8: #d9482f; --s9: #b0252e; --s10: #6e1230;
+      /* The scores are the only color on the page. One scale from easy (green) over gold to gone in seconds (dark red); from 4 on each
+         step is darker than the one before (light theme), so the hard end also reads without telling red from green. */
+      --s1: #7cc39a; --s2: #98c77c; --s3: #c0c65c; --s4: #e2b944; --s5: #f0a03c;
+      --s6: #ec7f38; --s7: #de5d31; --s8: #c23a2c; --s9: #98212d; --s10: #600f2b;
       --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
       --body: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
@@ -52,8 +53,8 @@
       --btn: #e9efed; --btn-ink: #17232a; --focus: #7db4f5;
       --shadow: 0 16px 48px rgba(0,0,0,.55), 0 0 0 1px #26343a; --on: #3a4d56;
       --float: 0 0 0 1px #2a383f, 0 10px 30px rgba(0,0,0,.4);
-      --s1: #3d6c66; --s2: #43877f; --s3: #4aa79c; --s4: #53bbaf; --s5: #5cccbf;
-      --s6: #f2a65a; --s7: #f08146; --s8: #e8523a; --s9: #d42f44; --s10: #e0266f;
+      --s1: #3b8a64; --s2: #5e9850; --s3: #919c42; --s4: #c89e3b; --s5: #e68f3a;
+      --s6: #f0773c; --s7: #f25c40; --s8: #f0423a; --s9: #f02b42; --s10: #ff1744;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -336,6 +337,24 @@
     .legend .u { margin-top: 7px; font-weight: 500; color: var(--muted); }
     .legend .u i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--muted); vertical-align: -1px; margin-right: 6px; }
 
+    /* First visit: what the numbers mean, as a picture. It sits where the color key goes afterwards. */
+    .intro { position: absolute; left: calc(var(--side) + 32px); bottom: 16px; z-index: 3; width: 372px; padding: 16px 18px 15px; border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); animation: i-in .45s cubic-bezier(.2,.8,.2,1); }
+    @keyframes i-in { from { opacity: 0; transform: translateY(18px); } }
+    .intro.out { opacity: 0; transform: translateY(8px); transition: opacity .18s, transform .18s; }
+    .map-wrap:has(.intro:not([hidden])) .legend { visibility: hidden; }
+    .intro h2 { margin: 0 34px 0 0; font-family: var(--display); font-weight: 700; font-size: 1.16rem; letter-spacing: -0.025em; line-height: 1.2; }
+    .intro .x { position: absolute; right: 8px; top: 7px; margin: 0; }
+    .i-bars { display: grid; grid-template-columns: repeat(5, 1fr) 8px repeat(5, 1fr); gap: 3px; margin-top: 12px; border-radius: 8px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .i-bars span { display: flex; flex-direction: column; justify-content: flex-end; height: 88px; text-align: center; font-family: var(--display); font-weight: 700; font-size: 0.86rem; line-height: 1; color: var(--muted); }
+    .i-bars span:nth-child(6) { grid-column: 7; }
+    .i-bars i { display: block; height: calc(8px + var(--n) * 5.8px); margin-bottom: 6px; border-radius: 4px; background: var(--c); transform-origin: bottom; transition: opacity .15s; animation: i-bar .5s cubic-bezier(.2,.9,.3,1.15) backwards; animation-delay: calc(150ms + var(--n) * 45ms); }
+    @keyframes i-bar { from { transform: scaleY(0); } }
+    .intro.pick .i-bars span:not(.on) i { opacity: .28; } .i-bars .on { color: var(--ink); }
+    .i-half { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 11px; }
+    .i-half div { display: grid; grid-template-columns: 22px 1fr; column-gap: 8px; align-items: center; line-height: 1.25; transition: opacity .15s; }
+    .i-half svg { grid-row: span 2; } .i-half b { font-size: 0.86rem; } .i-half small { grid-column: 2; font-size: 0.82rem; color: var(--muted); }
+    .intro.pick .i-half div:not(.on) { opacity: .35; } .i-half .on small { color: var(--ink); font-weight: 600; }
+
     /* ---------- pop-ups: calendar, filters, how it works */
     dialog { border: 0; padding: 0; background: var(--raise); color: var(--ink); box-shadow: var(--shadow); }
     [data-theme="dark"] dialog { --soft: #28373f; --line: #34464f; }
@@ -471,6 +490,10 @@
       .map-off { padding: 24px 24px calc(var(--sh) * .5); }
       .legend { left: 14px; top: calc(var(--th) + 6px); bottom: auto; padding: 8px 11px; border-radius: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
       body[data-sheet="peek"]:not(.card) .legend { opacity: 1; }
+      .intro { left: 14px; right: 14px; bottom: calc(var(--cover, 0px) + 12px); width: auto; max-width: 420px; margin: 0 auto; padding: 13px 16px; transition: bottom .34s cubic-bezier(.2,.85,.25,1); }
+      .intro .x { right: 4px; top: 1px; }
+      body[data-sheet="full"] .intro { visibility: hidden; }
+      .i-bars span { height: 80px; } .i-bars i { height: calc(8px + var(--n) * 5px); }
       .legend .u { display: none; }
       .legend .ends { font-size: 0.72rem; margin-bottom: 4px; }
       .legend .ramp { min-width: 150px; }
@@ -565,6 +588,15 @@
       <div id="map" role="region" aria-label="Map of restaurants"></div>
       <div class="map-off" id="map-off" hidden><b>The map can't be drawn here</b>This browser can't show it right now. The list has every restaurant.</div>
       <div class="legend" id="legend" hidden></div>
+      <section class="intro" id="intro" aria-labelledby="intro-title" hidden>
+        <h2 id="intro-title">How hard is it to get a table?</h2>
+        <button class="x" type="button" id="intro-x" aria-label="Got it, close">✕</button>
+        <div class="i-bars" id="intro-bars" role="slider" tabindex="0" aria-label="What each score means" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1"></div>
+        <div class="i-half">
+          <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.800v4M16 2.800v4"/></svg><b>Book ahead</b><small>days to 4+ weeks</small></div>
+          <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.500" r="7.700"/><path d="M12 9.500v4l2.500 1.700M9.500 2.500h5"/></svg><b>Gone at release</b><small>2 hrs to 15 sec</small></div>
+        </div>
+      </section>
       <button class="area-btn" type="button" id="in-view" aria-pressed="false" hidden>List this area only</button>
     </div>
     <script>
@@ -1734,6 +1766,7 @@ function select(slug, { from = "list" } = {}) {
   const back = S.sel;
   if (slug && !back && mapReady) camera = { center: map.getCenter(), zoom: map.getZoom() };
   S.sel = slug;
+  if (slug) hideIntro();
   if (slug !== back) S.open.why = false;
   history.replaceState(null, "", slug ? `#${encodeURIComponent(slug)}` : location.pathname + location.search);
   render({ keepMapView: true });
@@ -1949,7 +1982,7 @@ $("side").addEventListener("click", (e) => {
 $("results").addEventListener("mouseover", (e) => { const r = e.target.closest(".row"); setHover(r ? r.dataset.slug : null); });
 $("results").addEventListener("mouseleave", () => setHover(null));
 $("results").addEventListener("focusin", (e) => { const r = e.target.closest(".row:focus-visible"); if (r) setHover(r.dataset.slug); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.sel && !document.querySelector("dialog[open]")) select(null); });
+document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || document.querySelector("dialog[open]")) return; if (S.sel) select(null); else hideIntro(); });
 matchMedia("(max-width: 899px)").addEventListener("change", () => { $("side").style.transform = ""; setCover(); if (DATA) render({ keepMapView: true }); });
 renderStrip();
 setCover();
@@ -1958,9 +1991,48 @@ addEventListener("resize", () => setCover());
 new ResizeObserver(([e]) => { const w = e.contentRect.width; $("q").placeholder = w > 270 ? "Restaurant, cuisine or neighborhood" : w > 145 ? "Search restaurants" : "Search"; }).observe($("q"));
 
 const how = $("how");
-$("how-open").onclick = () => how.showModal();
+$("how-open").onclick = () => { hideIntro(); how.showModal(); };
 $("how-close").onclick = $("how-x").onclick = () => how.close();
 for (const el of document.querySelectorAll("#how .sc")) el.outerHTML = markHtml({ score: num(el.dataset.s), label: el.dataset.s }, "sm");
+
+// First visit: the picture of the scale, once per browser (add #intro to the address to see it again). Only where there
+// are scores to read. Opening a restaurant, "How scores work" or the ✕ puts it away.
+const INTRO_KEY = "rezscore-intro";
+const INTRO_SAY = ["a few days", "under a week", "1–2 weeks", "2–4 weeks", "4+ weeks", "within 2 hours", "within 30 minutes", "within 5 minutes", "within a minute", "within 15 seconds"];
+function introSeen() { try { localStorage.setItem(INTRO_KEY, "1"); } catch { /* private mode: shows again next time */ } }
+function showIntro() {
+  const again = location.hash === "#intro";
+  let seen = false; try { seen = !!localStorage.getItem(INTRO_KEY); } catch { /* private mode */ }
+  if (S.sel || (!again && (seen || !DATA.venues.some((v) => view(v, "fs").score != null)))) return;
+  const box = $("intro"), bars = $("intro-bars"), [cool, hot] = box.querySelectorAll(".i-half div"), text = [cool, hot].map((d) => d.lastElementChild.textContent);
+  bars.innerHTML = INTRO_SAY.map((_, i) => `<span style="--n:${i + 1};--c:var(--s${i + 1})"><i></i>${i + 1}</span>`).join("");
+  // One bar: its own words under its half. None (0): both halves in general.
+  const pick = (n) => {
+    box.classList.toggle("pick", !!n);
+    [...bars.children].forEach((b, i) => b.classList.toggle("on", i + 1 === n));
+    [cool, hot].forEach((d, i) => { const on = !!n && (n > 5) === !!i; d.classList.toggle("on", on); d.lastElementChild.textContent = on ? INTRO_SAY[n - 1] : text[i]; });
+    if (n) bars.setAttribute("aria-valuenow", n);
+    bars.setAttribute("aria-valuetext", `${n || 1}: ${(n || 1) > 5 ? "gone at release," : "book ahead,"} ${INTRO_SAY[(n || 1) - 1]}`);
+  };
+  const at = (e) => { const b = [...bars.children].reduce((a, x) => { const r = x.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - e.clientX); return d < a[0] ? [d, x] : a; }, [1e9])[1]; pick([...bars.children].indexOf(b) + 1); };
+  bars.onpointerdown = bars.onpointermove = at;
+  bars.onpointerleave = (e) => { if (e.pointerType === "mouse") pick(0); };
+  bars.onkeydown = (e) => {
+    const n = Number(bars.getAttribute("aria-valuenow")), to = { ArrowRight: n + 1, ArrowUp: n + 1, ArrowLeft: n - 1, ArrowDown: n - 1, Home: 1, End: 10 }[e.key];
+    if (to) { e.preventDefault(); pick(Math.max(1, Math.min(10, to))); }
+  };
+  pick(0);
+  box.hidden = false;
+  setTimeout(introSeen, 6000); // long enough to have been read
+}
+function hideIntro() {
+  const box = $("intro");
+  if (box.hidden || box.classList.contains("out")) return;
+  introSeen();
+  box.classList.add("out");
+  setTimeout(() => { box.hidden = true; box.classList.remove("out"); }, reduceMotion ? 0 : 180);
+}
+$("intro-x").onclick = hideIntro;
 
 // Light or dark: follows the device until the visitor picks one.
 function setTheme(t) {
@@ -2033,6 +2105,7 @@ getScores(API_BASE).then((d) => {
   setupFilters();
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash && d.venues.some((v) => v.slug === hash)) select(hash); else render();
+  setTimeout(showIntro, 700); // once the page has settled
   if (map && !VIEW && d.center) map.jumpTo({ center: [d.center.lon, d.center.lat] });
   pinsIn();
 }).catch((e) => {
