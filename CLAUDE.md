@@ -8,7 +8,7 @@ The GitHub Pages user site for alvinyu20 (https://alvinyu20.github.io/). As of 2
 | Path | What |
 |---|---|
 | `README.md` | Repo overview and URL map. With no `index.html` at the root, GitHub Pages may render it as the site's homepage, so keep it presentable. |
-| `rezscore/index.html` | RezScore home page / city picker (hand-written, self-contained). Cities in alphabetical order (Alvin, 2026-12-21). Each city is a small map: water shapes are inline SVG paths (GSHHG coastlines and rivers; `data-c` = center lat, lon and half-height in km, 500 SVG units per half-height), restaurant dots and the hardest restaurant come from `GET /api/cities`; without it the page is still a plain city picker. |
+| `rezscore/index.html` | RezScore home page / city picker (hand-written, self-contained). Cities in alphabetical order (Alvin, 2026-12-21). Each city is a small map: water shapes are inline SVG paths (traced 2026-12-21 from the US Census Bureau's TIGER hydrography, good to ~50–100 m; the earlier rough river lines put restaurants in the Columbia; `data-c` = center lat, lon and half-height in km, 500 SVG units per half-height), restaurant dots and the hardest restaurant come from `GET /api/cities`; without it the page is still a plain city picker. |
 | `rezscore/seattle/index.html` | RezScore Seattle scores page + release calculator. |
 | `rezscore/portland/`, `rezscore/san-diego/`, `rezscore/los-angeles/` `index.html` | The same page for the other cities (since 2026-12-18; Resy + SevenRooms only so far). The page picks its city from the folder name. |
 
