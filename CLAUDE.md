@@ -11,6 +11,7 @@ The GitHub Pages user site for alvinyu20 (https://alvinyu20.github.io/). As of 2
 | `rezscore/index.html` | RezScore home page / city picker (hand-written, self-contained). Cities in alphabetical order (Alvin, 2026-12-21). Each city is a small map: water shapes are inline SVG paths (traced 2026-12-21 from the US Census Bureau's TIGER hydrography, simplified, good to ~100 m, so the page moves a waterfront dot up to 350 m onto shore; faint freeway lines (`.road`, traced the same way from TIGER roads) drawn over the water so bridges show; no neighborhood names (Alvin, 2026-12-21); `data-c` = center lat, lon and half-height in km, 500 SVG units per half-height), restaurant dots and the hardest restaurant come from `GET /api/cities`; without it the page is still a plain city picker. |
 | `rezscore/seattle/index.html` | RezScore Seattle scores page + release calculator. |
 | `rezscore/portland/`, `rezscore/san-diego/`, `rezscore/los-angeles/` `index.html` | The same page for the other cities (since 2026-12-18; Resy + SevenRooms only so far). The page picks its city from the folder name. |
+| `rezscore/img/` | Tab icon, phone home-screen icon, and link-preview pictures (`link.png`, `link-<city>.png`, 1200×630, made 2026-12-21 from the home page's maps; still images, so their dots don't update). |
 
 `/funtasytootball/`, `/hsk-path/`, `/layover-risk/`, `/boba-map/` are project Pages sites deployed from their own repos (checked 2026-12-15: those folders don't exist here; each repo is public with Pages on). Don't create folders with those names here.
 
@@ -22,8 +23,8 @@ The GitHub Pages user site for alvinyu20 (https://alvinyu20.github.io/). As of 2
 ## Rules
 - Pages stay plain static HTML/CSS/JS with no external build. Relative links only between pages here (e.g. the Seattle header links to `../`).
 - RezScore pages get all their data at runtime from the RezScore Worker: `fetch("https://rezscore.rezscore.workers.dev/api/scores?city=<folder>")` (see `API_BASE` in the city pages). Nothing here is generated or updated automatically; there is no data in this repo.
-- **Do not edit the city pages (`rezscore/<city>/index.html`) directly.** Their source is `public/index.html` in the private repo `alvinyu20/rezscore`. Make the change there, then copy the file into every city folder with exactly two differences: the `<title>` starts with "RezScore <City>", and the `<h1>` is wrapped in `<a href="../">`. Check with `diff` that nothing else differs (all four in sync as of 2026-12-18).
-- A new city: its id in the private repo's `src/cities.js` (`public: true`) is the folder name here; add the folder (copied as above) and a city block on `rezscore/index.html`, in alphabetical order.
+- **Do not edit the city pages (`rezscore/<city>/index.html`) directly.** Their source is `public/index.html` in the private repo `alvinyu20/rezscore`. Make the change there, then run that repo's `tools/copy-site.mjs`, which writes every city folder here. Only the `<title>`, the link-preview tags and the `<h1>` (wrapped in `<a href="../">`) differ.
+- A new city: its id in the private repo's `src/cities.js` (`public: true`) is the folder name here; add it to `tools/copy-site.mjs`, a `link-<city>.png`, and a city block on `rezscore/index.html`, in alphabetical order.
 - Commit messages: short and descriptive, prefixed with the page ("RezScore Seattle: …").
 
 ## Anything about RezScore itself

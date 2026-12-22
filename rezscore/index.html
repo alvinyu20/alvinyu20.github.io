@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RezScore — How fast tables go, and when they drop</title>
   <meta name="description" content="RezScore rates how hard it is to get a restaurant reservation, city by city, and tells you exactly when your date's tables are released.">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <!-- What a shared link shows. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RezScore">
+  <meta property="og:title" content="RezScore">
+  <meta property="og:description" content="How hard it is to get a table, and when your date's tables are released.">
+  <meta property="og:url" content="https://alvinyu20.github.io/rezscore/">
+  <meta property="og:image" content="https://alvinyu20.github.io/rezscore/img/link.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Maps of restaurants in four cities">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f3f5f2">
   <script>
     // Same light or dark choice as the city pages, else the device's setting.
@@ -18,11 +31,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: light; --paper: #f3f5f2; --ink: #17232a; --muted: #586870; --land: #ffffff; --water: #c3d6d6; --none: #8b9a9f; --road: #dde3e1; --brand: #b0252e; --focus: #1d6fd1; --hover: #e4eae7;
+    :root { color-scheme: light; --paper: #f3f5f2; --ink: #17232a; --muted: #586870; --land: #ffffff; --water: #c3d6d6; --none: #8b9a9f; --road: #dde3e1; --tick: #d5dcd9; --focus: #1d6fd1; --hover: #e4eae7;
       --s1: #93c2bb; --s2: #6fb0a8; --s3: #4f9a92; --s4: #2f857e; --s5: #156861; --s6: #f2a65a; --s7: #ea7a43; --s8: #d9482f; --s9: #b0252e; --s10: #6e1230;
       --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
       --body: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-    [data-theme="dark"] { color-scheme: dark; --paper: #0f171b; --ink: #e9efed; --muted: #97a8ad; --land: #1b272d; --water: #0a3b46; --none: #6f8288; --road: #2b3a41; --brand: #f0606a; --focus: #7db4f5; --hover: #1f2c32;
+    [data-theme="dark"] { color-scheme: dark; --paper: #0f171b; --ink: #e9efed; --muted: #97a8ad; --land: #1b272d; --water: #0a3b46; --none: #6f8288; --road: #2b3a41; --tick: #2d3c43; --focus: #7db4f5; --hover: #1f2c32;
       --s1: #3d6c66; --s2: #43877f; --s3: #4aa79c; --s4: #53bbaf; --s5: #5cccbf; --s7: #f08146; --s8: #e8523a; --s9: #d42f44; --s10: #e0266f; }
     * { box-sizing: border-box; }
     html { background: var(--paper); }
@@ -30,8 +43,8 @@
       background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 
     header { display: flex; align-items: center; gap: 12px 26px; }
-    h1 { font-family: var(--display); font-weight: 800; font-size: 3.5rem; letter-spacing: -0.045em; line-height: .9; margin: 0; }
-    h1 span { color: var(--brand); }
+    h1 { font-family: var(--display); font-weight: 500; font-size: 3.5rem; letter-spacing: -0.045em; line-height: .9; margin: 0; }
+    h1 span { font-weight: 800; }
     .tag { margin: 0 auto 0 0; font-family: var(--display); font-weight: 500; font-size: 1.3rem; line-height: 1.15; letter-spacing: -0.015em; color: var(--muted); max-width: 13em; }
     #theme { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
     #theme:hover { background: var(--hover); color: var(--ink); }
@@ -47,10 +60,14 @@
     circle { r: 6.5px; fill: var(--none); fill-opacity: .55; }
     circle.on { r: 9px; fill-opacity: 1; stroke: var(--land); stroke-width: 1.5px; }
     .name { display: block; font-family: var(--display); font-weight: 700; font-size: clamp(1.7rem, 2.7vw, 2.5rem); letter-spacing: -0.035em; line-height: 1; margin: 16px 0 7px; white-space: nowrap; }
-    .fact { display: flex; align-items: center; gap: 8px; min-height: 26px; color: var(--muted); white-space: nowrap; }
-    .fact span { overflow: hidden; text-overflow: ellipsis; }
-    .fact b { flex: none; display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 7px; color: #fff; font-size: .88rem; }
-    .fact .pale, [data-theme="dark"] .fact .pale-dark { color: #17232a; }
+    .fact { display: flex; align-items: center; gap: 12px; min-height: 26px; color: var(--muted); white-space: nowrap; }
+    .fact > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+    /* The score mark: the same number and ten-step meter as on the city pages. */
+    .mark { flex: none; display: flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 1.3rem; line-height: 1; letter-spacing: -.03em; }
+    .mark > i { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1.5px; width: 56px; height: 5px; }
+    .mark i i { border-radius: 1px; background: var(--tick); }
+    .mark i i.f { background: var(--c); }
+    .mark i i:first-child { border-radius: 3px 1px 1px 3px; } .mark i i:last-child { border-radius: 1px 3px 3px 1px; }
     .fact strong { color: var(--ink); font-weight: 600; }
     .city:focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; border-radius: 6px; }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -61,7 +78,6 @@
 
     @media (hover: hover) and (min-width: 901px) {
       .city:hover, .city:focus-visible { flex-grow: 1.45; }
-      .city:hover .name { color: var(--brand); }
     }
     @media (max-width: 900px) {
       body { padding: 20px 16px 18px; gap: 18px; }
@@ -71,7 +87,8 @@
       .cities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 20px 12px; min-height: 0; }
       .map { min-height: 170px; }
       .name { font-size: clamp(1.45rem, 6.6vw, 2.3rem); margin: 11px 0 4px; }
-      .fact { font-size: .86rem; gap: 6px; }
+      .fact { font-size: .86rem; gap: 9px; }
+      .mark { font-size: 1.15rem; gap: 6px; } .mark > i { width: 40px; gap: 1px; height: 4px; }
       circle { r: 11px; } circle.on { r: 17px; }
       .hard { display: none; }
     }
@@ -159,9 +176,11 @@
         svg.append(g);
         const fact = el.querySelector(".fact"), add = (tag, text) => { const n = document.createElement(tag); n.textContent = text; fact.append(n); return n; };
         if (c.top) {
-          const n = parseInt(c.top.label, 10), chip = add("b", c.top.label);
-          chip.style.background = `var(--s${n})`;
-          if (n < 4 || n === 6 || n === 7) chip.className = "pale"; else if (n < 6) chip.className = "pale-dark";
+          const n = parseInt(c.top.label, 10), mark = add("span", c.top.label), meter = document.createElement("i");
+          mark.className = "mark"; mark.setAttribute("role", "img"); mark.setAttribute("aria-label", `Score ${c.top.label} out of 10`);
+          mark.style.setProperty("--c", `var(--s${n})`);
+          for (let i = 0; i < 10; i++) { const step = document.createElement("i"); if (i < n) step.className = "f"; meter.append(step); }
+          mark.append(meter);
           const line = add("span", ""), hard = document.createElement("span"), name = document.createElement("strong");
           hard.className = "hard"; hard.textContent = "Hardest: "; name.textContent = c.top.name;
           line.append(hard, name);
