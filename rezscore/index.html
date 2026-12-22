@@ -5,27 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RezScore — How fast tables go, and when they drop</title>
   <meta name="description" content="RezScore rates how hard it is to get a restaurant reservation, city by city, and tells you exactly when your date's tables are released.">
+  <script>
+    // Same light or dark choice as the city pages, else the device's setting.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("rezscore-theme"); } catch (e) { /* private mode */ }
+      document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --paper: #f3f5f2; --ink: #17232a; --muted: #5b6b72; --line: #dce2e0; --hot: #b0252e;
+    :root { color-scheme: light; --paper: #ffffff; --ink: #17232a; --muted: #586870; --line: #e1e6e4; --soft: #eef2f0; --brand: #b0252e; --focus: #1d6fd1;
       --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
       --body: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    [data-theme="dark"] { color-scheme: dark; --paper: #151f24; --ink: #e9efed; --muted: #97a8ad; --line: #26343a; --soft: #1f2c32; --brand: #f0606a; --focus: #7db4f5; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      background: var(--paper); color: var(--ink); padding: 40px 18px; font-family: var(--body); }
-    main { max-width: 560px; width: 100%; }
-    h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 9vw, 4.2rem); letter-spacing: -0.03em; margin: 0; line-height: 1; }
-    h1 span { color: var(--hot); }
-    .tag { color: var(--muted); font-size: 1.15rem; margin: 10px 0 30px; }
-    .city { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 18px;
-      border: 1px solid var(--line); border-radius: 12px; background: #fff; color: inherit;
-      text-decoration: none; margin-bottom: 10px; }
-    .city:hover, .city:focus-visible { border-color: var(--ink); outline: none; }
-    .city b { font-family: var(--display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.01em; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+      background: var(--paper); color: var(--ink); padding: 40px 20px; font-family: var(--body); -webkit-font-smoothing: antialiased; }
+    main { max-width: 580px; width: 100%; }
+    h1 { font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 12vw, 5rem); letter-spacing: -0.045em; margin: 0; line-height: .95; }
+    h1 span { color: var(--brand); }
+    .tag { color: var(--muted); font-size: 1.15rem; margin: 14px 0 38px; }
+    .city { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 17px 14px; margin: 0 -14px;
+      border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+    .city:hover { background: var(--soft); border-radius: 12px; border-color: transparent; }
+    .city:hover + .city { border-color: transparent; }
+    .city:focus-visible { outline: 3px solid var(--focus); border-radius: 12px; }
+    .city b { font-family: var(--display); font-weight: 700; font-size: 1.6rem; letter-spacing: -0.025em; }
     .city small { color: var(--muted); font-size: 0.88rem; text-align: right; }
-    .note { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+    .note { color: var(--muted); font-size: 0.88rem; margin: 26px 0 0; }
   </style>
 </head>
 <body>
