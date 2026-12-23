@@ -485,7 +485,7 @@
     [data-theme="light"] .theme-l, [data-theme="dark"] .theme-d { display: block; }
 
     @media (max-width: 1100px) { :root { --side: 360px; } .legend { bottom: 46px; } } /* above the credit line */
-    @media (min-width: 900px) { .stage:has(.detail:not([hidden])) .side { visibility: hidden; } }
+    @media (min-width: 900px) { body.card .side { visibility: hidden; } } /* an open card stands where the list is */
 
     /* ---------- phones: the map fills the screen, and the list is a sheet over it with three stops (peek, half, full).
        An open restaurant takes the sheet's place. --y = how far the sheet is pulled down; --cover = what covers the map's lower part. */
@@ -2297,7 +2297,8 @@ function setDate(date) {
   else { nights.removeAttribute("aria-disabled"); S.openOnly = false; }
   for (const b of nights.querySelectorAll("button")) b.disabled = !!S.date;
   $("nights-note").hidden = !S.date;
-  if (DATA) { render({ keepMapView: true }); if (!reduceMotion) $("results").animate?.([{ opacity: 0.35 }, { opacity: 1 }], 220); }
+  // No fade on #results: when a card opened during it, Chrome left the list invisible after the card had closed (2026-12-23).
+  if (DATA) render({ keepMapView: true });
 }
 
 // ---------------------------------------------------------------- controls
