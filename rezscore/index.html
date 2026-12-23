@@ -66,7 +66,7 @@
     .name { font-family: var(--display); font-weight: 700; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
     .side { display: flex; align-items: baseline; gap: 12px; margin-top: 11px; } .side .name { font-size: 1.5rem; }
     .fact { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); white-space: nowrap; font-size: .93rem; }
-    .fact .mark { display: inline-flex; vertical-align: -1px; margin-right: 9px; font-size: 1.1rem; } .fact .top { font-weight: 600; color: var(--ink); }
+    .fact .mark { --d: 30px; vertical-align: middle; margin-right: 8px; font-size: .86rem; } .fact .top { font-weight: 600; color: var(--ink); }
     /* What to know about the leading city before opening it: its hardest table, and what opens next. */
     .info { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 14px 44px; margin-top: 18px; min-height: 62px; }
     .lead .name { font-size: clamp(2.8rem, 4.6vw, 4rem); letter-spacing: -0.05em; margin-right: auto; }
@@ -74,11 +74,9 @@
     .bit b { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.025em; line-height: 1.15; }
     .bit .cd { font-weight: 800; font-variant-numeric: tabular-nums; } .bit[hidden], .xo { display: none; } .bit .sub { font-size: .92rem; color: var(--muted); }
     /* The score mark: the same number and ten-step meter as on the city pages. */
-    .mark { flex: none; display: flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 1.3rem; line-height: 1; letter-spacing: -.03em; }
-    .mark > i { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1.5px; width: 56px; height: 5px; }
-    .mark i i { border-radius: 1px; background: var(--tick); }
-    .mark i i.f { background: var(--c); }
-    .mark i i:first-child { border-radius: 3px 1px 1px 3px; } .mark i i:last-child { border-radius: 1px 3px 3px 1px; }
+    .mark { --d: 36px; flex: none; display: inline-grid; place-items: center; color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 1rem; line-height: 1; letter-spacing: -.04em; }
+    .mark svg { position: static; grid-area: 1 / 1; width: var(--d); height: var(--d); transform: rotate(-90deg); } .mark span { grid-area: 1 / 1; }
+    .mark circle { r: 19px; fill: none; stroke: var(--tick); stroke-width: 4.4; } .mark .f { stroke: var(--c); }
     .city:focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; border-radius: 6px; }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
@@ -96,8 +94,7 @@
       .city:not(.lead) .map { flex: none; height: clamp(110px, 17vh, 170px); }
       .info { gap: 12px 0; margin-top: 14px; } .lead .name { flex-basis: 100%; font-size: 2.7rem; } .bit { flex: 1 1 50%; min-width: 0; align-content: start; } .bit b { font-size: 1.2rem; gap: 9px; flex-wrap: wrap; }
       .side { display: block; margin-top: 8px; } .side .name { display: block; font-size: clamp(1.02rem, 4.6vw, 1.5rem); } .fact { display: block; margin-top: 4px; font-size: .8rem; } .xs { display: none; } .xo { display: inline; }
-      .fact .mark { font-size: 1rem; margin-right: 6px; } .fact .mark > i { width: 26px; } .fact .top { display: block; overflow: hidden; text-overflow: ellipsis; }
-      .mark { font-size: 1.15rem; gap: 6px; } .mark > i { width: 40px; gap: 1px; height: 4px; }
+      .fact .top { display: block; overflow: hidden; text-overflow: ellipsis; }
       circle { r: 11px; } circle.on { r: 17px; } .tag-t { font-size: 40px; stroke-width: 10px; }
     }
     @media (max-width: 900px) and (min-width: 600px) { circle { r: 8px; } circle.on { r: 11px; } .tag-t { font-size: 28px; } }
@@ -182,13 +179,18 @@
 
     const NS = "http://www.w3.org/2000/svg";
     const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-    /** The score mark: the number and its ten steps. */
+    /** The score mark, as on the city pages: ten steps in a ring around the number. */
     function markFor(label) {
-      const n = parseInt(label, 10), mark = make("span", "mark", label), meter = make("i");
+      const n = parseInt(label, 10), mark = make("span", "mark"), svg = document.createElementNS(NS, "svg");
       mark.setAttribute("role", "img"); mark.setAttribute("aria-label", `Score ${label} out of 10`);
       mark.style.setProperty("--c", `var(--s${n})`);
-      for (let i = 0; i < 10; i++) meter.append(make("i", i < n ? "f" : ""));
-      mark.append(meter);
+      svg.setAttribute("viewBox", "0 0 44 44");
+      for (const [cls, k] of [["t", 10], ["f", n]]) {
+        const c = document.createElementNS(NS, "circle");
+        for (const [a, v] of Object.entries({ class: cls, cx: 22, cy: 22, r: 19, pathLength: 100, "stroke-dasharray": `${"7.6 2.4 ".repeat(k - 1)}7.6 200`, "stroke-dashoffset": -1.2 })) c.setAttribute(a, v);
+        svg.append(c);
+      }
+      mark.append(svg, make("span", "", label));
       return mark;
     }
     /** The leading city: its hardest table (named on the map too), and the next known release, counting down. */

@@ -130,14 +130,15 @@
     .s-grab { display: none; }
     .tabs { display: flex; gap: 22px; padding: 0 20px; }
     /* When are you going? The next Fridays and Saturdays in a row; the calendar has every other day. */
-    .strip { display: flex; gap: 4px; padding: 4px 16px 12px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+    .strip { display: flex; gap: 4px; padding: 2px 20px 10px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
     .strip::-webkit-scrollbar { display: none; }
     .strip button { position: relative; flex: none; display: grid; align-content: center; justify-items: center; gap: 1px; height: 52px; min-width: 56px; padding: 0 9px; border: 0; border-radius: 13px; background: none; font-weight: 600; font-size: 0.9rem; line-height: 1.2; white-space: nowrap; transition: background .15s, color .15s; }
     .strip button:hover { background: var(--soft); }
     .strip small { font-weight: 500; font-size: 0.76rem; color: var(--muted); }
     .strip button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
     .strip button[aria-pressed="true"] small { color: inherit; opacity: .72; }
-    .strip .d-cal { min-width: 46px; padding: 0; background: var(--soft); } .strip .d-cal:hover { background: var(--line); }
+    .strip .d-cal { min-width: 44px; margin-left: -13px; padding: 0; }
+    .strip button[data-d=""][aria-pressed="true"] { background: var(--soft); color: var(--ink); }
     .strip .sat { margin-right: 8px; }
     .strip .hol { color: var(--muted); }
     .strip .d-hol { min-width: 0; font-size: 0.8rem; font-weight: 500; color: var(--muted); }
@@ -156,7 +157,7 @@
     .applied button:hover { background: var(--line); } .applied button span { color: var(--muted); font-size: 0.78rem; }
     .notice { padding: 9px 20px; font-size: 0.86rem; background: var(--soft); }
 
-    .sec-h { font-family: var(--display); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; padding: 20px 20px 6px; }
+    .sec-h { font-family: var(--display); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; padding: 18px 20px 4px; }
     .sec-h small { font-family: var(--body); font-weight: 500; font-size: 0.86rem; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
     .lead-p { margin: 0; padding: 0 20px 6px; color: var(--muted); font-size: 0.92rem; }
     .sec-h + .none { margin: 0; padding: 0 20px 8px; color: var(--muted); font-size: 0.9rem; }
@@ -170,12 +171,12 @@
     .more { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
     .foot { margin: 0; padding: 14px 20px 24px; font-size: 0.8rem; color: var(--muted); }
     .list { list-style: none; margin: 0; padding: 0 10px 6px; }
-    .row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 60px; text-align: left; background: none; border: 0; border-radius: 14px; padding: 8px 10px; }
+    .row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 58px; text-align: left; background: none; border: 0; border-radius: 14px; padding: 8px 10px; }
     .row:hover, .row.hl { background: var(--soft); }
     .row .nm { display: block; font-weight: 600; font-size: 1.02rem; line-height: 1.3; letter-spacing: -0.005em; }
     .row .sub { display: block; font-size: 0.88rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
     .row .sub b { font-weight: 600; color: var(--ink); margin-right: 8px; }
-    .row.slim { min-height: 50px; padding-top: 6px; padding-bottom: 6px; }
+    .row.slim { min-height: 54px; padding-top: 6px; padding-bottom: 6px; }
     .row.dim { opacity: .62; } .row.dim:hover { opacity: 1; }
     /* Rows you can act on right there: save, remind. */
     .has-acts { display: flex; align-items: center; } .has-acts .row { flex: 1; min-width: 0; padding-right: 6px; }
@@ -196,12 +197,10 @@
     .mini .when { padding-top: 10px; font-size: 1.18rem; letter-spacing: -0.02em; } .mini .when .cd { font-size: 1rem; } .mini .list + .when { border: 0; margin: 0; }
     .list + .when { margin-top: 8px; border-top: 1px solid var(--line); }
     /* The hardest one opens the list, with its timeline. */
-    .lead-list { padding: 10px 10px 0; }
-    .row.first { display: block; padding: 16px 10px 14px; }
-    .first .f-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-    .row.first .nm { font-family: var(--display); font-weight: 700; font-size: 1.75rem; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
-    .row.first .sub { margin-top: 5px; font-size: 0.94rem; white-space: normal; }
-    .lead-list + .list { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .lead-list { padding: 8px 10px 0; }
+    .row.first { padding: 10px; }
+    .row.first .nm { font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+    .row.first .sub { margin-top: 4px; font-size: 0.92rem; }
     .star { margin-left: 5px; font-size: .86em; }
     /* Where the chosen date stands: a dot that empties as tables go, + two words. */
     .st::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; box-shadow: inset 0 0 0 1.5px currentColor; }
@@ -212,21 +211,15 @@
     .st.notyet::before, .st.unknown::before, .st.past::before { display: none; }
 
     /* The score: a big number over a thin ten-step meter. Same mark in the list, card, map and home page. */
-    .mark { --n: 56px; display: inline-grid; justify-items: end; gap: 6px; flex: none; color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: .82; letter-spacing: -0.04em; }
-    .mark .m { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1.5px; width: var(--n); height: 5px; }
-    .mark .m i { border-radius: 1px; background: var(--tick); }
-    .mark .m i.f { background: var(--c); }
-    .mark .m i.h { background: color-mix(in srgb, var(--c) 35%, var(--tick)); }
-    .mark .m i:first-child { border-radius: 3px 1px 1px 3px; } .mark .m i:last-child { border-radius: 1px 3px 3px 1px; }
-    .mark.big { --n: 104px; font-size: 3.3rem; gap: 9px; letter-spacing: -0.05em; }
-    .mark.big .m { height: 7px; gap: 2px; }
-    .mark .w { font-family: var(--body); font-weight: 600; font-size: 0.86rem; line-height: 1.1; letter-spacing: 0; white-space: nowrap; }
-    .mark.sm { display: inline-flex; align-items: center; gap: 9px; font-size: 1.02rem; line-height: 1; letter-spacing: -0.02em; }
-    .mark.sm .num { order: 2; min-width: 1.3em; text-align: right; }
-    .detail.in .mark.big .m i.f { animation: fill .3s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i) * 28ms); }
-    @keyframes fill { from { background: var(--tick); transform: scaleY(.3); } }
-    /* No score yet: a small ring, filled by how much of the measuring is done. */
-    .ring { width: 20px; height: 20px; margin-right: 2px; border-radius: 50%; background: conic-gradient(var(--muted) calc(var(--f) * 1%), var(--tick) 0);
+    .mark { --d: 42px; display: inline-grid; grid-template-columns: var(--d); justify-items: center; align-items: center; flex: none; color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 1.12rem; line-height: 1; letter-spacing: -0.04em; }
+    .mark svg { grid-area: 1 / 1; width: var(--d); height: var(--d); transform: rotate(-90deg); } .mark .num { grid-area: 1 / 1; }
+    .mark circle { fill: none; stroke: var(--tick); stroke-width: 4.4; } .mark .f { stroke: var(--c); } .mark .h { stroke: color-mix(in srgb, var(--c) 35%, var(--tick)); }
+    .mark.big { --d: 76px; font-size: 2.15rem; } .mark.mid { --d: 54px; font-size: 1.5rem; } .mark.sm { --d: 32px; font-size: .88rem; }
+    .mark.big circle { stroke-width: 4; }
+    .mark .w { grid-row: 2; margin-top: 6px; font-family: var(--body); font-weight: 600; font-size: 0.84rem; letter-spacing: 0; white-space: nowrap; }
+    .list .mark:not(.mid) { margin-right: 6px; } /* all rings in the list on one center line */
+    /* No score yet: the same ring as on the map, small and without a number, filled by how much of the measuring is done. */
+    .ring { width: 20px; height: 20px; margin-right: 17px; border-radius: 50%; background: conic-gradient(var(--muted) calc(var(--f) * 1%), var(--tick) 0);
       -webkit-mask: radial-gradient(circle, transparent 7px, #000 7.5px); mask: radial-gradient(circle, transparent 7px, #000 7.5px); }
     /* Confidence: three notches (how much evidence stands behind a score). */
     .conf { display: inline-flex; gap: 2px; }
@@ -267,7 +260,6 @@
     .cmp { list-style: none; margin: 20px 0 0; padding: 0; }
     .cmp li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 36px; font-weight: 600; font-size: 0.94rem; }
     .cmp li > small { font-weight: 500; font-size: 0.86rem; color: var(--muted); }
-    .cmp .mark.sm { --n: 84px; }
     .cmp li.gap { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
     .cmp .same { font-weight: 500; color: var(--muted); }
     .meas { display: flex; justify-content: space-between; margin-top: 20px; font-size: 0.88rem; color: var(--muted); } .meas b { font-weight: 600; color: var(--ink); }
@@ -505,11 +497,9 @@
       .s-grab::before { content: ""; position: absolute; left: 41px; top: 8px; width: 38px; height: 4px; border-radius: 2px; background: var(--tick); }
       .tabs { justify-content: space-between; gap: 10px; padding-top: 8px; }
       .tabs button { font-size: 1rem; padding: 13px 0 9px; }
-      .strip { padding: 0 14px 6px; } .strip button { height: 48px; } .strip .g { margin-top: 3px; }
+      .strip { padding: 0 20px 6px; } .strip button { height: 48px; } .strip .g { margin-top: 3px; }
       /* More restaurants in the first look: the timeline waits in the card. */
-      .lead-list { padding-top: 4px; } .row.first { padding: 10px 10px 8px; } .first .tl { display: none; } .row.first .nm { font-size: 1.5rem; } .row.first .sub { margin-top: 3px; }
-      .row.first .mark.big { --n: 76px; font-size: 2.2rem; gap: 6px; } .row.first .mark.big .m { height: 6px; }
-      .lead-list + .list { margin-top: 2px; padding-top: 4px; }
+      .lead-list { padding-top: 4px; } .row.first { padding: 8px 10px; } .row.first .nm { font-size: 1.4rem; }
       .sec-h { padding: 14px 20px 2px; } .row.slim { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
       .quickf { left: 0; right: 0; top: calc(var(--th) - 2px); padding: 4px 14px 16px; } .qf { height: 40px; border-radius: 20px; font-size: 0.9rem; }
       body.card .quickf, .map-wrap:has(.intro:not([hidden])) .quickf { visibility: hidden; }
@@ -754,7 +744,7 @@
       </details>
       <details><summary>What you'll see on the page</summary>
       <dl class="defs">
-        <dt>Your date</dt><dd>Pick one and the list says what's still open, what opens later, and what's likely gone. The bar under a date is how much of the hard list is likely gone: the longer, the tougher the date.</dd>
+        <dt>Your date</dt><dd>Pick one and the list says what's still open, what opens later, and what's likely gone.</dd>
         <dt>The timeline</dt><dd>Runs from the day tables open to dinner. The color lasts as long as tables usually do. Pick a date to see where today falls.</dd>
         <dt>Fri &amp; Sat, Weeknights</dt><dd>Scored separately. Weeknights are Tue &amp; Wed (other weeknights if it's closed both). A restaurant gets its harder night.</dd>
         <dt>Best seat, Any seat</dt><dd>Best seat rates the hardest area to get (dining room, bar, counter, patio). Any seat counts every table.</dd>
@@ -1057,21 +1047,21 @@ function nextText(n) {
 }
 
 
-/** The score mark: the number over a ten-step meter. "6+" shades the steps above 6: gone the same day, exact speed not timed yet. */
-function meterHtml(label) {
-  const n = num(label), plus = label === "6+";
-  return `<span class="m">${Array.from({ length: 10 }, (_, i) => `<i${i < n ? ` class="f" style="--i:${i}"` : plus ? ' class="h"' : ""}></i>`).join("")}</span>`;
+/** The score mark, the same ring as the map's pins: ten steps around the number. "6+" shades the steps above 6: gone the same day, exact speed not timed yet. */
+function dialHtml(label) {
+  const n = Math.floor(num(label)), steps = (k) => `${"7.6 2.4 ".repeat(k - 1)}7.6 200`;
+  const c = (cls, k) => `<circle${cls ? ` class="${cls}"` : ""} cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="${steps(k)}" stroke-dashoffset="-1.2"/>`;
+  return `<svg viewBox="0 0 44 44" aria-hidden="true">${c(label === "6+" ? "h" : "", 10)}${n > 0 ? c("f", n) : ""}</svg>`;
 }
 const WORD = ["", "Easy", "Fairly easy", "Medium", "Fairly hard", "Hard", "Very hard", "Very hard", "Extreme", "Extreme", "Extreme"];
 function markHtml(vw, size = "") {
   const w = WORD[Math.max(1, vw.score)];
-  return `<span class="mark ${size}" style="--c:var(--s${Math.max(1, vw.score)})" role="img" aria-label="Score ${esc(vw.label)} out of 10, ${w.toLowerCase()}"><span class="num">${esc(vw.label)}</span>${meterHtml(vw.label)}${size === "big" ? `<span class="w">${w}</span>` : ""}</span>`;
+  return `<span class="mark ${size}" style="--c:var(--s${Math.max(1, vw.score)})" role="img" aria-label="Score ${esc(vw.label)} out of 10, ${w.toLowerCase()}">${dialHtml(vw.label)}<span class="num">${esc(vw.label)}</span>${size === "big" ? `<span class="w">${w}</span>` : ""}</span>`;
 }
 /** No score yet: a small ring, filled by how much of the measuring is done (nothing until some is). */
 function ringHtml(v) {
   const p = progressInfo(v);
-  if (!p.frac) return '<span class="sr">No score yet</span>';
-  return `<span class="ring" style="--f:${Math.round(p.frac * 100)}" role="img" aria-label="No score yet: ${esc(p.text)}"></span>`;
+  return `<span class="ring" style="--f:${Math.round(p.frac * 100)}" role="img" aria-label="No score yet${p.frac ? `: ${esc(p.text)}` : ""}"></span>`;
 }
 const subLine = (v) => [v.place, v.kind].filter(Boolean).join(", ");
 const CONF_N = { low: 1, medium: 2, high: 3 };
@@ -1220,7 +1210,7 @@ const icon = (p, fill) => `<svg width="20" height="20" viewBox="0 0 24 24" fill=
  */
 function rowHtml(x, { sub, right, known = false, slim = false, dim = false, acts = false } = {}) {
   const { v, vw, hard } = x, saved = S.saved.has(v.slug);
-  sub ??= !known && hard ? `<b>Likely hard</b>${esc(subLine(v))}` : actHtml(v, vw); // in its own section the heading says it
+  sub ??= !known && hard ? `<b>Likely hard</b>${esc(subLine(v))}` : (vw.score == null && esc(subLine(v) || hard?.text || "")) || actHtml(v, vw); // in its own section the heading says it
   right ??= vw.score != null ? markHtml(vw) : ringHtml(v);
   const bell = acts && (x.d ?? sureDrop(v));
   return `<li${acts ? ' class="has-acts"' : ""}><button type="button" class="row${slim || vw.score == null ? " slim" : ""}${dim ? " dim" : ""}" data-slug="${esc(v.slug)}">
@@ -1228,12 +1218,11 @@ function rowHtml(x, { sub, right, known = false, slim = false, dim = false, acts
     ${right}</button>${!acts ? "" : `<button type="button" class="ib" data-star="${esc(v.slug)}" aria-pressed="${saved}" aria-label="${saved ? "Remove from saved" : "Save"}: ${esc(v.name)}" title="${saved ? "Saved" : "Save"}">${icon(ICON.star, saved)}</button>${
       bell ? `<button type="button" class="ib" data-bell="${esc(v.slug)}" aria-haspopup="dialog" aria-label="Remind me: ${esc(v.name)}" title="Remind me">${icon(ICON.bell)}</button>` : ""}`}</li>`;
 }
-/** The hardest restaurant, larger, with its booking timeline. */
+/** The hardest restaurant, a size up (its timeline is in the card). */
 function firstHtml(x) {
   const { v, vw } = x;
   return `<ul class="list lead-list"><li><button type="button" class="row first" data-slug="${esc(v.slug)}">
-    <span class="f-h"><span><span class="nm">${esc(v.name)}${S.saved.has(v.slug) ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span><span class="sub">${actHtml(v, vw)}</span></span>${markHtml(vw, "big")}</span>
-    ${timelineHtml(v, vw)}</button></li></ul>`;
+    <span><span class="nm">${esc(v.name)}${S.saved.has(v.slug) ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span><span class="sub">${actHtml(v, vw)}</span></span>${markHtml(vw, "mid")}</button></li></ul>`;
 }
 const dinner = (d) => (d.date ? `Dinner ${prettyDate(d.date)}` : "Many new dates");
 /** A row under a release time: which dinner it's for. */
@@ -1295,7 +1284,7 @@ function dropRows(shown) {
     .sort((a, b) => a.d.mins - b.d.mins || b.vw.sortKey - a.vw.sortKey || (b.hard?.k || 0) - (a.hard?.k || 0));
 }
 
-const TOUGH_FIRST = 8, BARS_FROM = 5; // a date's bar needs at least 5 hard restaurants to say anything
+const TOUGH_FIRST = 8, BARS_FROM = 25; // fewer hard restaurants than this and a date's bar is a stray mark: the count alone, once it's chosen
 /** The list's sections, and whether the two long quiet ones are open. */
 function sections(shown) {
   const visible = shown.filter((x) => inMapView(x.v));
@@ -1315,7 +1304,7 @@ function renderList(shown) {
   if (S.prices.size) unknown.push(`${DATA.venues.filter((v) => !v.price).length} have no price listed`);
   const [gone, all] = S.date && !narrowed ? hardGone(S.date) : [0, 0];
   $("summary").textContent = S.tab === "hard" && narrowed && visible.length ? `${visible.length} of ${total}${unknown.length ? `. ${unknown.join(", ")}` : ""}`
-    : S.tab === "hard" && all >= BARS_FROM ? `${gone} of the ${all} hardest are likely gone` : "";
+    : S.tab === "hard" && all >= 5 ? `${gone} of the ${all} hardest are likely gone` : "";
   const on = applied(shown.length > visible.length);
   $("applied").innerHTML = on.map((a, i) => `<button type="button" data-off="${i}" aria-label="Remove filter: ${esc(a.text)}">${esc(a.text)}<span aria-hidden="true">✕</span></button>`).join("");
   $("tools").hidden = !$("summary").textContent && !on.length;
@@ -2002,7 +1991,7 @@ function renderStrip() {
   const box = $("strip"), x = box.scrollLeft, runs = [];
   for (const d of days) { const h = isHoliday(d) && !S.open.holidays, last = runs.at(-1); if (h && last?.h) last.days.push(d); else runs.push({ h, days: [d] }); }
   const btn = (d) => {
-    const [gone, all] = DATA ? hardGone(d) : [0, 0], bar = all >= BARS_FROM, say = bar ? `${gone} of the ${all} hardest are likely gone` : "";
+    const [gone, all] = DATA ? hardGone(d) : [0, 0], bar = all >= BARS_FROM, say = all >= 5 ? `${gone} of the ${all} hardest are likely gone` : "";
     return `<button type="button" data-d="${d}" class="${dowOf(d) === 6 ? "sat" : ""}${isHoliday(d) ? " hol" : ""}" aria-pressed="${d === S.date}"${say ? ` title="${say}"` : ""} aria-label="${esc(prettyDate(d))}${isHoliday(d) ? ", holiday period" : ""}${say ? `, ${say}` : ""}"><small>${d === today ? "Tonight" : DOW[dowOf(d)]}</small>${esc(shortDate(d))}${bar ? `<i class="g" style="--g:${Math.round((100 * gone) / all)}%"></i>` : ""}</button>`;
   };
   const span = (a, b) => (a.slice(0, 7) === b.slice(0, 7) ? `${shortDate(a)}–${Number(b.slice(8))}` : `${shortDate(a)}–${shortDate(b)}`);
