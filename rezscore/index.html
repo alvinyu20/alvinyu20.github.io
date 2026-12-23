@@ -66,6 +66,7 @@
     .name { font-family: var(--display); font-weight: 700; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
     .side { display: flex; align-items: baseline; gap: 12px; margin-top: 11px; } .side .name { font-size: 1.5rem; }
     .fact { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); white-space: nowrap; font-size: .93rem; }
+    .fact .mark { display: inline-flex; vertical-align: -1px; margin-right: 9px; font-size: 1.1rem; } .fact .top { font-weight: 600; color: var(--ink); }
     /* What to know about the leading city before opening it: its hardest table, and what opens next. */
     .info { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 14px 44px; margin-top: 18px; min-height: 62px; }
     .lead .name { font-size: clamp(2.8rem, 4.6vw, 4rem); letter-spacing: -0.05em; margin-right: auto; }
@@ -95,6 +96,7 @@
       .city:not(.lead) .map { flex: none; height: clamp(110px, 17vh, 170px); }
       .info { gap: 12px 0; margin-top: 14px; } .lead .name { flex-basis: 100%; font-size: 2.7rem; } .bit { flex: 1 1 50%; min-width: 0; align-content: start; } .bit b { font-size: 1.2rem; gap: 9px; flex-wrap: wrap; }
       .side { display: block; margin-top: 8px; } .side .name { display: block; font-size: clamp(1.02rem, 4.6vw, 1.5rem); } .fact { display: block; margin-top: 4px; font-size: .8rem; } .xs { display: none; } .xo { display: inline; }
+      .fact .mark { font-size: 1rem; margin-right: 6px; } .fact .mark > i { width: 26px; } .fact .top { display: block; overflow: hidden; text-overflow: ellipsis; }
       .mark { font-size: 1.15rem; gap: 6px; } .mark > i { width: 40px; gap: 1px; height: 4px; }
       circle { r: 11px; } circle.on { r: 17px; } .tag-t { font-size: 40px; stroke-width: 10px; }
     }
@@ -180,15 +182,21 @@
 
     const NS = "http://www.w3.org/2000/svg";
     const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    /** The score mark: the number and its ten steps. */
+    function markFor(label) {
+      const n = parseInt(label, 10), mark = make("span", "mark", label), meter = make("i");
+      mark.setAttribute("role", "img"); mark.setAttribute("aria-label", `Score ${label} out of 10`);
+      mark.style.setProperty("--c", `var(--s${n})`);
+      for (let i = 0; i < 10; i++) meter.append(make("i", i < n ? "f" : ""));
+      mark.append(meter);
+      return mark;
+    }
     /** The leading city: its hardest table (named on the map too), and the next known release, counting down. */
     function lead(el, c, svg, ashore, put) {
       const info = el.querySelector(".info");
       if (c.top) {
-        const n = parseInt(c.top.label, 10), bit = make("span", "bit"), b = make("b", "", c.top.name), mark = make("span", "mark", c.top.label), meter = make("i");
-        mark.setAttribute("role", "img"); mark.setAttribute("aria-label", `Score ${c.top.label} out of 10`);
-        mark.style.setProperty("--c", `var(--s${n})`);
-        for (let i = 0; i < 10; i++) meter.append(make("i", i < n ? "f" : ""));
-        mark.append(meter); b.append(mark); bit.append(make("small", "", "Hardest table"), b); info.append(bit);
+        const bit = make("span", "bit"), b = make("b", "", c.top.name);
+        b.append(markFor(c.top.label)); bit.append(make("small", "", "Hardest table"), b); info.append(bit);
         if (c.top.lat != null) {
           const [x, y] = ashore(...put(c.top.lat, c.top.lon)), t = document.createElementNS(NS, "text");
           t.setAttribute("class", "tag-t"); t.setAttribute("x", x + 16); t.setAttribute("y", y + 9); t.textContent = c.top.name; svg.append(t);
@@ -245,6 +253,7 @@
         }
         svg.append(g);
         if (el.classList.contains("lead")) lead(el, c, svg, ashore, put);
+        else if (c.top) el.querySelector(".fact").append(markFor(c.top.label), make("span", "top", c.top.name));
         else el.querySelector(".fact").innerHTML = c.scored ? `${c.scored} scored` : '<span class="xs">Scores coming soon</span><span class="xo">Coming soon</span>';
       }
       document.getElementById("key").hidden = false;
