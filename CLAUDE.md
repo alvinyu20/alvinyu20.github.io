@@ -18,7 +18,8 @@ The GitHub Pages user site for alvinyu20 (https://alvinyu20.github.io/). As of 2
 ## How it deploys
 - Static files, published by GitHub Pages from `main` on every push. No build step, no package.json, no GitHub Actions workflow.
 - **No `_config.yml`.** Commit 141fd86 removed one that set an unsupported theme (`funtasy_tootball`); it broke every Pages build from 2026-08-19 until 2026-12-12. Do not add a `_config.yml` with a `theme:`. If Jekyll ever has to be configured or disabled, prefer an empty `.nojekyll` file, and only with Alvin's OK.
-- After pushing, check the Pages build (repo → Actions / Pages) succeeded before calling a change done.
+- **`.nojekyll` (added 2026-12-22, Alvin OK'd it):** GitHub Actions became unavailable for this repo that afternoon although its settings allow it, and the Jekyll step needs Actions. With this file the pages are published as they are, without Actions. Side effect: the bare https://alvinyu20.github.io/ shows a 404, because Jekyll no longer renders `README.md`. Keep the file unless Alvin decides otherwise.
+- After pushing, check that the change is live (repo → Deployments, or open the page) before calling it done. Without Actions there is no run to look at.
 
 ## Rules
 - Pages stay plain static HTML/CSS/JS with no external build. Relative links only between pages here (e.g. the Seattle header links to `../`).
