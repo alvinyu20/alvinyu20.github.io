@@ -66,6 +66,8 @@
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     [tabindex="-1"]:focus-visible { outline: none; } /* headings that only receive focus for screen readers */
     a { color: inherit; }
+    .skip { position: fixed; left: 12px; top: 10px; z-index: 40; display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--btn); color: var(--btn-ink); font-weight: 600; text-decoration: none; }
+    .skip:not(:focus) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); } /* shows when the Tab key reaches it */
     svg { flex: none; }
 
     /* ---------- everything floats over the map. Top row: name + two icons, as wide as the panel below it, then the search pill */
@@ -111,12 +113,12 @@
 
     .seg { display: inline-flex; background: var(--soft); border-radius: 10px; padding: 3px; }
     .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font-size: 0.86rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
-    .seg button[aria-pressed="true"] { background: var(--on); color: var(--ink); box-shadow: 0 1px 2px rgba(23,35,42,.16); }
+    .seg button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
     .seg[aria-disabled="true"] { pointer-events: none; }
     .seg[aria-disabled="true"] button[aria-pressed="false"] { opacity: .45; }
     .chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 0.86rem; font-weight: 600; color: var(--ink); }
     .chip:hover { border-color: var(--muted); }
-    .chip small { color: var(--muted); font-size: 0.78rem; font-weight: 500; margin-left: 4px; }
+    .chip small { color: var(--muted); font-size: 0.78rem; font-weight: 500; margin-left: 1px; }
     .chip[aria-pressed="true"] { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
     .chip[aria-pressed="true"] small { color: inherit; opacity: .7; }
 
@@ -125,7 +127,7 @@
     .stage { position: absolute; inset: 0; }
     .map-wrap { position: absolute; inset: 0; background: var(--land); }
     .side, .detail { position: absolute; left: 16px; top: 74px; width: var(--side); max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); border-radius: 22px; background: var(--panel); box-shadow: var(--float); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-    .side { z-index: 1; }
+    .side { z-index: 1; scroll-padding: 160px 0 24px; } /* a focused row stops clear of the sticky top */
     /* Coming from the home page: its little map, blown up to this page's view, until the real one is drawn (a crossfade in place). */
     .still { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .5s; pointer-events: none; }
     .still .water { fill: var(--water); fill-rule: evenodd; } .still .road { fill: none; stroke: var(--road); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
@@ -169,7 +171,7 @@
     .notice { padding: 9px 20px; font-size: 0.86rem; background: var(--soft); }
 
     .sec-h { font-family: var(--display); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; padding: 18px 20px 4px; }
-    .sec-h small { font-family: var(--body); font-weight: 500; font-size: 0.86rem; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+    .sec-h small { font-family: var(--body); font-weight: 500; font-size: 0.86rem; color: var(--muted); letter-spacing: 0; margin-left: 2px; }
     .lead-p { margin: 0; padding: 0 20px 6px; color: var(--muted); font-size: 0.92rem; }
     .sec-h + .none { margin: 0; padding: 0 20px 8px; color: var(--muted); font-size: 0.9rem; }
     /* The quiet groups: one line each, until opened. */
@@ -187,9 +189,9 @@
     .row .nm { display: flex; font-weight: 600; font-size: 1.02rem; line-height: 1.3; letter-spacing: -0.005em; }
     .row .nm .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .row.first .nm .t { white-space: normal; }
     .row .sub { display: block; font-size: 0.88rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-    .row .sub b { font-weight: 600; color: var(--ink); margin-right: 8px; }
+    .row .sub b { font-weight: 600; color: var(--ink); margin-right: 4px; }
     .row.slim { min-height: 54px; padding-top: 6px; padding-bottom: 6px; }
-    .row.dim { opacity: .62; } .row.dim:hover { opacity: 1; }
+    .row.dim, .row.dim .sub b { color: var(--muted); } .row.dim :is(.mark, .ring) { opacity: .62; } .row.dim:hover { color: var(--ink); } .row.dim:hover :is(.mark, .ring) { opacity: 1; } /* the words keep their contrast */
     /* Rows you can act on right there: save, remind. */
     .has-acts { display: flex; align-items: center; } .has-acts .row { flex: 1; min-width: 0; padding-right: 6px; }
     .ib { flex: none; display: grid; place-items: center; width: 38px; height: 44px; border: 0; border-radius: 11px; background: none; color: var(--muted); }
@@ -319,7 +321,7 @@
     .why > summary svg { margin-left: auto; color: var(--muted); transition: transform .18s; }
     .why[open] > summary svg { transform: rotate(180deg); }
     .why p { margin: 0 0 8px; font-size: 0.88rem; }
-    .evidence h4 { font-size: 0.86rem; font-weight: 600; color: var(--muted); margin: 14px 0 2px; }
+    .evidence h3 { font-size: 0.86rem; font-weight: 600; color: var(--muted); margin: 14px 0 2px; }
     .evidence .lc { color: var(--muted); font-size: 0.82rem; margin: 12px 0 0; }
     .evidence ul { list-style: none; margin: 0; padding: 0; }
     /* One check a line: the night, how far ahead, what was there. */
@@ -336,6 +338,7 @@
     .maplibregl-ctrl-group { border-radius: 18px !important; overflow: hidden; background: var(--panel) !important; box-shadow: var(--float) !important; }
     .maplibregl-ctrl-group button { width: 36px; height: 36px; }
     .maplibregl-ctrl-top-right .maplibregl-ctrl { margin: 12px 16px 0 0; } .maplibregl-ctrl-top-right .maplibregl-ctrl:first-child { margin-top: 16px; }
+    .maplibregl-map :is(.maplibregl-ctrl-group button, .maplibregl-ctrl-attrib-button):focus-visible { box-shadow: none; outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 18px; } .maplibregl-canvas:focus-visible { outline-offset: -4px; }
     [data-theme="dark"] .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
     [data-theme="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1) brightness(1.4); }
     [data-theme="dark"] .maplibregl-ctrl-attrib { background: rgba(21,31,36,.8); color: var(--muted); }
@@ -388,7 +391,7 @@
     dialog.pop[open] { animation: p-in .14s ease-out; }
     @keyframes p-in { from { opacity: 0; transform: translateY(-6px); } }
     .pop-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .pop-h b { font-family: var(--display); font-size: 1.15rem; letter-spacing: -0.015em; outline: none; }
+    .pop-h h2 { margin: 0; font-family: var(--display); font-size: 1.15rem; font-weight: 700; line-height: 1.45; letter-spacing: -0.015em; outline: none; }
     .x { flex: none; width: 36px; height: 36px; border: 0; border-radius: 10px; background: none; color: var(--muted); display: grid; place-items: center; }
     .x:hover { background: var(--soft); color: var(--ink); }
 
@@ -511,10 +514,11 @@
       [data-theme="dark"] .side { box-shadow: 0 0 0 1px #2a383f, 0 -8px 30px rgba(0,0,0,.45); }
       /* Below the top stop a drag moves the sheet; at the top stop the list scrolls. */
       body:not([data-sheet="full"]) .side { overflow: hidden; touch-action: pan-x; }
+      .side { scroll-padding: 112px 0 calc(var(--nav) + 20px + env(safe-area-inset-bottom)); }
       body.dragging .side { transition: none; }
       body.card .side { transform: translateY(calc(100% + 40px)); }
       .s-grab { display: block; position: absolute; left: 50%; top: 0; width: 120px; height: 24px; margin-left: -60px; border: 0; background: none; padding: 0; z-index: 1; touch-action: none; }
-      .s-grab::before { content: ""; position: absolute; left: 41px; top: 8px; width: 38px; height: 4px; border-radius: 2px; background: var(--tick); }
+      .s-grab::before { content: ""; position: absolute; left: 41px; top: 8px; width: 38px; height: 4px; border-radius: 2px; background: var(--muted); }
       /* Within the thumb's reach: at the bottom of the screen, over the list and the map (an open restaurant covers it). */
       .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; gap: 0; height: calc(var(--nav) + env(safe-area-inset-bottom)); padding: 0 10px env(safe-area-inset-bottom); background: var(--panel); border-top: 1px solid var(--line); }
       .tabs button { flex: 1; display: grid; grid-template-columns: auto auto; place-content: center; justify-items: center; gap: 3px 0; padding: 4px 0 0; font-size: 0.76rem; line-height: 1; }
@@ -530,8 +534,8 @@
       .applied button { min-height: 40px; border-radius: 20px; padding: 0 14px; } .ib { width: 44px; }
 
       .map-off { padding: 24px 24px calc(var(--sh) * .5); }
-      .legend { left: 14px; top: calc(var(--th) + 52px); bottom: auto; padding: 8px 12px; min-height: 44px; border-radius: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
-      body[data-sheet="peek"]:not(.card) .legend { opacity: 1; pointer-events: auto; }
+      .legend { left: 14px; top: calc(var(--th) + 52px); bottom: auto; padding: 8px 12px; min-height: 44px; border-radius: 13px; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; pointer-events: none; }
+      body[data-sheet="peek"]:not(.card) .legend { opacity: 1; visibility: visible; pointer-events: auto; }
       .intro { left: 14px; right: 14px; bottom: calc(var(--cover, 0px) + 12px); width: auto; max-width: 420px; margin: 0 auto; padding: 13px 16px; transition: bottom .34s cubic-bezier(.2,.85,.25,1); }
       .intro .x { right: 4px; top: 1px; }
       body[data-sheet="full"] .intro { visibility: hidden; }
@@ -543,7 +547,7 @@
       .detail.tall { max-height: calc(100vh - var(--th)); max-height: calc(100dvh - var(--th)); }
       .detail.in { animation: s-in .3s cubic-bezier(.2,.85,.25,1); }
       @keyframes s-in { from { transform: translateY(100%); } }
-      .grab { display: block; position: absolute; left: 50%; top: 8px; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--tick); }
+      .grab { display: block; position: absolute; left: 50%; top: 8px; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--muted); }
       .d-bar { padding: 14px 8px 0; }
       #detail-close { height: 44px; } .brand .city { height: 44px; }
 
@@ -593,6 +597,7 @@
   </style>
 </head>
 <body data-sheet="half">
+  <a class="skip" id="skip" href="#results">Skip to restaurants</a>
   <header class="top" id="top">
     <div class="mast">
       <div class="brand">
@@ -622,7 +627,7 @@
       <div class="side-h">
         <button class="s-grab" type="button" id="s-grab" aria-label="Show more of the list"></button>
         <p class="for2">Tables for 2, 6:00–7:30 PM</p>
-        <div class="strip" id="strip" role="group" aria-label="When are you going?"></div>
+        <div class="strip" id="strip" role="toolbar" aria-label="When are you going?"></div>
         <div class="tabs" id="tabs" role="group" aria-label="Show">
           <button type="button" data-tab="hard" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-5M12 19V9.500M19 19V5"/></svg><span>Hardest</span></button>
           <button type="button" data-tab="drops" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg><span class="long">Dropping soon</span><span class="short">Drops</span></button>
@@ -637,7 +642,7 @@
     <div class="map-wrap">
       <div id="map" role="region" aria-label="Map of restaurants"></div>
       <div class="map-off" id="map-off" hidden><b>The map can't be drawn here</b>This browser can't show it right now. The list has every restaurant.</div>
-      <button class="legend" type="button" id="legend" aria-label="What the colors mean" title="What the colors mean" hidden></button>
+      <button class="legend" type="button" id="legend" title="What the colors mean" hidden></button>
       <section class="intro" id="intro" aria-labelledby="intro-title" hidden>
         <h2 id="intro-title">How hard is it to get a table?</h2>
         <button class="x" type="button" id="intro-x" aria-label="Got it, close">✕</button>
@@ -704,7 +709,7 @@
   </main>
 
   <dialog class="pop" id="cal" aria-labelledby="cal-title">
-    <div class="pop-h"><b id="cal-title" tabindex="-1">When are you going?</b><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <div class="pop-h"><h2 id="cal-title" tabindex="-1">When are you going?</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
     <div class="quick" id="cal-quick"></div>
     <div class="cal-m"><button class="x" type="button" id="cal-prev" aria-label="Previous month">‹</button><span id="cal-month" aria-live="polite"></span><button class="x" type="button" id="cal-next" aria-label="Next month">›</button></div>
     <div class="cal-g" id="cal-grid"></div>
@@ -712,18 +717,18 @@
   </dialog>
 
   <dialog class="pop" id="cities" aria-labelledby="c-title">
-    <div class="pop-h"><b id="c-title" tabindex="-1">City</b><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <div class="pop-h"><h2 id="c-title" tabindex="-1">City</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
     <div id="city-list"></div>
   </dialog>
 
   <dialog class="pop" id="remind" aria-labelledby="r-title">
-    <div class="pop-h"><b id="r-title" tabindex="-1">Remind me</b><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <div class="pop-h"><h2 id="r-title" tabindex="-1">Remind me</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
     <p id="r-text"></p>
     <div class="cal-links"><a class="btn ghost" id="cal-google" target="_blank" rel="noopener">Google Calendar</a><a class="btn ghost" id="cal-ics">Apple or Outlook</a></div>
   </dialog>
 
   <dialog class="pop" id="filters" aria-labelledby="f-title">
-    <div class="pop-h"><b id="f-title" tabindex="-1">Filters</b><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <div class="pop-h"><h2 id="f-title" tabindex="-1">Filters</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
     <div class="f-body">
       <fieldset><legend>Nights <span id="nights-note" hidden>set by your date</span></legend>
         <div class="seg" id="nights"><button type="button" data-day="fs" aria-pressed="true">Fri &amp; Sat</button><button type="button" data-day="wd" aria-pressed="false">Weeknights</button></div></fieldset>
@@ -1320,6 +1325,7 @@ function rowHtml(x, { sub, right, known = false, slim = false, dim = false, acts
   const { v, vw, hard } = x, saved = isSaved(v), town = v.city ? ` data-city="${esc(v.city)}"` : "";
   sub ??= !known && hard ? `<b>Likely hard</b>${esc(subLine(v))}` : (vw.score == null && esc(subLine(v) || hard?.text || "")) || actHtml(v, vw); // in its own section the heading says it
   right ??= vw.score != null ? markHtml(vw) : ringHtml(v);
+  sub = sub?.replace("</b>", "</b> "); // read as separate words
   const bell = acts && (x.d ?? sureDrop(v));
   const [tag, to] = v.city ? ["a", `href="${esc(cityHref(v.city, v.slug))}"`] : ["button", `type="button" data-slug="${esc(v.slug)}"`]; // another city's opens there
   return `<li${acts ? ' class="has-acts"' : ""}><${tag} ${to} class="row${slim || vw.score == null ? " slim" : ""}${dim ? " dim" : ""}">
@@ -1331,7 +1337,7 @@ function rowHtml(x, { sub, right, known = false, slim = false, dim = false, acts
 function firstHtml(x) {
   const { v, vw } = x;
   return `<ul class="list lead-list"><li><button type="button" class="row first" data-slug="${esc(v.slug)}">
-    <span><span class="nm"><span class="t">${esc(v.name)}</span>${isSaved(v) ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span><span class="sub">${actHtml(v, vw)}</span></span>${markHtml(vw, "mid")}</button></li></ul>`;
+    <span><span class="nm"><span class="t">${esc(v.name)}</span>${isSaved(v) ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span><span class="sub">${actHtml(v, vw).replace("</b>", "</b> ")}</span></span>${markHtml(vw, "mid")}</button></li></ul>`;
 }
 const dinner = (d) => (d.date ? `Dinner ${prettyDate(d.date)}` : "Many new dates");
 /** A row under a release time: which dinner it's for. */
@@ -1372,12 +1378,12 @@ function answersHtml(xs, acts = false) {
   for (const [k, title] of ANSWERS) {
     const g = by[k]; if (!g.length) continue;
     const cut = S.q || S.open[`a-${k}`] || g.length <= 7 ? g : g.slice(0, 5);
-    html += `<h2 class="sec-h"><span class="st ${k === "notyet" ? "later" : k}" aria-hidden="true"></span>${title}<small>${g.length}</small></h2><ul class="list">${cut.map(row).join("")}</ul>` +
+    html += `<h2 class="sec-h"><span class="st ${k === "notyet" ? "later" : k}" aria-hidden="true"></span>${title} <small>${g.length}</small></h2><ul class="list">${cut.map(row).join("")}</ul>` +
       (cut.length < g.length ? `<button type="button" class="sec-b" data-fold="a-${k}" aria-expanded="false">${g.length - cut.length} more${CHEV}</button>` : "");
   }
   if (!by.unknown.length) return html;
   const open = S.open.pending ?? (!!S.q || acts || !html); // Saved (acts): your own list is never folded
-  return `${html}<div class="${html ? "more" : ""}"><button type="button" class="sec-b" data-fold="pending" aria-expanded="${open}">Can't say yet<small>${by.unknown.length}</small>${CHEV}</button>${open ? `<ul class="list">${by.unknown.map((x) => rowHtml(x, { acts })).join("")}</ul>` : ""}</div>`;
+  return `${html}<div class="${html ? "more" : ""}"><button type="button" class="sec-b" data-fold="pending" aria-expanded="${open}">Can't say yet <small>${by.unknown.length}</small>${CHEV}</button>${open ? `<ul class="list">${by.unknown.map((x) => rowHtml(x, { acts })).join("")}</ul>` : ""}</div>`;
 }
 /** What this city covers, at the end of the list. */
 function coverage() {
@@ -1427,7 +1433,7 @@ function renderList(shown) {
   if (!here.hidden) here.innerHTML = `${visible.length} in this area<span aria-hidden="true">✕</span>`;
   here.setAttribute("aria-label", `${visible.length} in this area. Show all ${shown.length}`);
 
-  const fold = (key, open, title, xs) => `<button type="button" class="sec-b" data-fold="${key}" aria-expanded="${open}">${title}<small>${xs.length}</small>${CHEV}</button>${open ? listHtml(xs) : ""}`;
+  const fold = (key, open, title, xs) => `<button type="button" class="sec-b" data-fold="${key}" aria-expanded="${open}">${title} <small>${xs.length}</small>${CHEV}</button>${open ? listHtml(xs) : ""}`;
   const none = (text, btn = "") => `<div class="empty"><p>${text}</p>${btn}</div>`;
   const clear = `<button class="btn ghost" type="button" data-empty="clear">${S.q && !filterCount() ? "Clear search" : "Clear filters"}</button>`;
   let html = "";
@@ -1467,7 +1473,7 @@ function renderList(shown) {
     if (top.length) html += `<h2 class="sr">Hardest to book</h2>${S.q ? `<div style="height:10px"></div>${listHtml(top)}` : firstHtml(top[0]) + (top.length > 1 ? listHtml(top.slice(1)) : "")}`;
     if (tough.length) {
       const cut = S.open.tough || S.q || tough.length <= TOUGH_FIRST + 2 ? tough : tough.slice(0, TOUGH_FIRST);
-      html += `<h2 class="sec-h">Likely hard<small>score coming</small></h2>${listHtml(cut, { known: true })}` +
+      html += `<h2 class="sec-h">Likely hard <small>score coming</small></h2>${listHtml(cut, { known: true })}` +
         (cut.length < tough.length ? `<button type="button" class="sec-b" data-fold="tough" aria-expanded="false">${tough.length - cut.length} more${CHEV}</button>` : "");
     }
     // Nothing hard here yet: lead with what there is, the next known releases and the restaurants closest to a score.
@@ -1608,6 +1614,7 @@ function lift(kind, slug) {
   const el = document.createElement("div"), img = new Image();
   el.className = "lift"; img.alt = ""; img.src = pinCanvas(v.vw.label).toDataURL(); el.append(img);
   lifted[kind] = { slug, m: new maplibregl.Marker({ element: el }).setLngLat([v.v.lon, v.v.lat]).addTo(map) };
+  el.removeAttribute("aria-label"); el.setAttribute("aria-hidden", "true"); // the map library names it "Map marker"; the list and the card say what it is
 }
 
 function setHover(slug) {
@@ -1632,8 +1639,8 @@ function mapOff() {
 }
 
 function renderLegend() {
-  $("legend").innerHTML = `<span class="ends"><span>Easy</span><span>Gone in seconds</span></span><span class="ramp" aria-hidden="true">${SCALE.map((c) => `<span style="background:${c}"></span>`).join("")}</span>
-    <span class="u"><i></i>Likely hard, score coming</span>`;
+  $("legend").innerHTML = `<span class="ends"><span>Easy</span> <span>Gone in seconds</span></span><span class="ramp" aria-hidden="true">${SCALE.map((c) => `<span style="background:${c}"></span>`).join("")}</span>
+    <span class="u"><i></i>Likely hard, score coming</span><span class="sr">. What the colors mean</span>`;
   $("legend").hidden = false;
 }
 
@@ -1815,7 +1822,7 @@ function evidenceHtml(v) {
   const last = d.lastChecked ? (d.lastChecked.length > 10 ? ptStamp(d.lastChecked) : prettyDate(d.lastChecked)) : null;
   const list = (items, n) => items.length <= n ? `<ul>${items.join("")}</ul>`
     : `<ul>${items.slice(0, n).join("")}</ul><details><summary>${items.length - n} more</summary><ul>${items.slice(n).join("")}</ul></details>`;
-  return `${rel.length ? `<h4>On release day</h4>${list(rel, 4)}` : ""}${looks.length ? `<h4>Ahead of time</h4>${list(looks, 5)}` : ""}
+  return `${rel.length ? `<h3>On release day</h3>${list(rel, 4)}` : ""}${looks.length ? `<h3>Ahead of time</h3>${list(looks, 5)}` : ""}
     <p class="lc">${[!rel.length && !looks.length ? "No checks that count yet." : "", last ? `Last checked ${esc(last)}.` : "", holidays ? `${holidays} holiday check${holidays === 1 ? "" : "s"} not counted.` : ""].filter(Boolean).join(" ")}</p>`;
 }
 
@@ -1953,7 +1960,7 @@ function renderDetail() {
   $("detail-date").onclick = (e) => openCal(e.currentTarget);
   $("detail-cal")?.addEventListener("click", (e) => openRemind(v, e.currentTarget));
   $("detail-zoom")?.addEventListener("click", () => focusPin(v, 14));
-  $("why").ontoggle = (e) => { S.open.why = e.target.open; if (S.open.why) { loadEvidence(v); box.classList.add("tall"); } };
+  $("why").ontoggle = (e) => { S.open.why = e.target.open; if (S.open.why) { loadEvidence(v); box.classList.add("tall"); fence(); } };
   for (const b of box.querySelectorAll("[data-step]")) b.onclick = () => { step(Number(b.dataset.step)); const to = $(b.id); (to.disabled ? $("detail-title") : to).focus({ preventScroll: true }); };
   dragToClose($("d-bar"), box);
   swipeCard(box);
@@ -2041,7 +2048,7 @@ function dragToClose(bar, box) {
   box.addEventListener("touchstart", (e) => { if (phone() && e.touches.length === 1 && box.scrollTop <= 0) start(e.touches[0].clientX, e.touches[0].clientY); else y0 = null; }, { passive: true });
   box.addEventListener("touchmove", (e) => { if (move(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
   box.addEventListener("touchend", end); box.addEventListener("touchcancel", end);
-  box.addEventListener("scroll", () => { if (box.scrollTop > 8) box.classList.add("tall"); }, { passive: true }); // reading on: more room
+  box.addEventListener("scroll", () => { if (box.scrollTop > 8 && !box.classList.contains("tall")) { box.classList.add("tall"); fence(); } }, { passive: true }); // reading on: more room
 }
 /** Phones: the card slides away from wherever it was let go. */
 function closeCard(box) {
@@ -2065,9 +2072,16 @@ const PEEK = 150; // the lowest stop, the same in the stylesheet
 const HALF = 0.4; // the middle stop, the same as --half in the stylesheet and mapPad
 /** Tells the page how much of the map's lower part is covered (the credit line and "List this area" sit just above). */
 function setCover() {
+  fence();
   if (!phone()) return document.body.style.removeProperty("--cover");
   const sh = $("side").offsetHeight, y = { full: 0, half: sh * HALF, peek: sh - PEEK }[S.sheet];
   document.body.style.setProperty("--cover", `${Math.round(S.sel ? $("detail").offsetHeight : sh - y)}px`);
+}
+/** Phones: what's behind an open card, or behind the full list, is out of reach for keyboards and screen readers too. The map beside a half card stays usable. */
+function fence() {
+  const card = phone() && !!S.sel;
+  $("side").inert = $("tabs").inert = card;
+  document.querySelector(".map-wrap").inert = phone() && (S.sel ? $("detail").classList.contains("tall") : S.sheet === "full");
 }
 function setSheet(stop) {
   S.sheet = stop;
@@ -2266,6 +2280,8 @@ $("cal-grid").addEventListener("keydown", (e) => {
   calMonth = d.slice(0, 7);
   renderCal(d);
 });
+/** The dates are one stop for the Tab key: the chosen one. Arrow keys, Home and End go through them. */
+function rove(to) { for (const b of $("strip").children) b.tabIndex = b === to ? 0 : -1; }
 /** The next ten weekends, plus the chosen date if it's another day. Holiday weekends share one button until it's opened. */
 function renderStrip(glide = false) { // glide only for a date just picked: while a page is arriving, a smooth scroll gets lost
   const today = ptToday(), days = [];
@@ -2275,28 +2291,33 @@ function renderStrip(glide = false) { // glide only for a date just picked: whil
   for (const d of days) { const h = isHoliday(d) && !S.open.holidays, last = runs.at(-1); if (h && last?.h) last.days.push(d); else runs.push({ h, days: [d] }); }
   const btn = (d) => {
     const [gone, all] = DATA ? hardGone(d) : [0, 0], bar = all >= BARS_FROM, say = all >= 5 ? `${gone} of the ${all} hardest are likely gone` : "";
-    return `<button type="button" data-d="${d}" class="${dowOf(d) === 6 ? "sat" : ""}${isHoliday(d) ? " hol" : ""}" aria-pressed="${d === S.date}"${say ? ` title="${say}"` : ""} aria-label="${esc(prettyDate(d))}${isHoliday(d) ? ", holiday period" : ""}${say ? `, ${say}` : ""}"><small>${d === today ? "Tonight" : DOW[dowOf(d)]}</small>${esc(shortDate(d))}${bar ? `<i class="g" style="--g:${Math.round((100 * gone) / all)}%"></i>` : ""}</button>`;
+    return `<button type="button" data-d="${d}" class="${dowOf(d) === 6 ? "sat" : ""}${isHoliday(d) ? " hol" : ""}" aria-pressed="${d === S.date}"${say ? ` title="${say}"` : ""} aria-label="${d === today ? "Tonight" : DOW[dowOf(d)]} ${esc(shortDate(d))}${isHoliday(d) ? ", holiday period" : ""}${say ? `, ${say}` : ""}"><small>${d === today ? "Tonight" : DOW[dowOf(d)]}</small> ${esc(shortDate(d))}${bar ? `<i class="g" style="--g:${Math.round((100 * gone) / all)}%"></i>` : ""}</button>`;
   };
   const span = (a, b) => (a.slice(0, 7) === b.slice(0, 7) ? `${shortDate(a)}–${Number(b.slice(8))}` : `${shortDate(a)}–${shortDate(b)}`);
   box.innerHTML = `<button type="button" class="d-cal" id="date-btn" aria-haspopup="dialog" aria-label="Pick another date"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
     <button type="button" data-d="" aria-pressed="${!S.date}">Any day</button>${runs.map((r) => (r.h && r.days.length > 1 && !r.days.includes(S.date)
       ? `<button type="button" class="d-hol" data-hol aria-expanded="false" title="Holiday weekends aren't scored: tables can go faster"><small>Holidays</small>${esc(span(r.days[0], r.days.at(-1)))}</button>` : r.days.map(btn).join(""))).join("")}`;
   box.scrollLeft = x;
+  rove(box.querySelector('[aria-pressed="true"]'));
   // The chosen day stays in sight, with its neighbors.
   const on = box.querySelector('[aria-pressed="true"]'), left = on.offsetLeft - box.offsetLeft;
   if (left < x + 60 || left + on.offsetWidth > x + box.clientWidth - 60) box.scrollTo({ left: S.date ? left - (box.clientWidth - on.offsetWidth) / 2 : 0, behavior: glide && !reduceMotion ? "smooth" : "auto" });
 }
+$("skip").onclick = (e) => { // not a real address: what follows the # is the open restaurant
+  e.preventDefault();
+  (S.sel ? $("detail-title") : $("results").querySelector(".row, button") || $("q")).focus();
+};
 $("strip").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.id === "date-btn") return openCal(b);
-  if ("hol" in b.dataset) { const n = [...$("strip").children].indexOf(b); S.open.holidays = true; renderStrip(); return $("strip").children[n].focus({ preventScroll: true }); }
+  if ("hol" in b.dataset) { const n = [...$("strip").children].indexOf(b); S.open.holidays = true; renderStrip(); rove($("strip").children[n]); return $("strip").children[n].focus({ preventScroll: true }); }
   setDate(b.dataset.d);
   $("strip").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
 });
 $("strip").addEventListener("keydown", (e) => {
-  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...$("strip").children], to = step && all[all.indexOf(e.target) + step];
-  if (to) { e.preventDefault(); to.focus({ preventScroll: true }); to.scrollIntoView({ block: "nearest", inline: "center" }); }
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...$("strip").children], to = step ? all[all.indexOf(e.target) + step] : { Home: all[0], End: all.at(-1) }[e.key];
+  if (to) { e.preventDefault(); rove(to); to.focus({ preventScroll: true }); to.scrollIntoView({ block: "nearest", inline: "center" }); }
 });
 function setDate(date) {
   S.date = date || "";
@@ -2558,7 +2579,7 @@ function hideIntro() {
   box.classList.add("out");
   setTimeout(() => { box.hidden = true; box.classList.remove("out"); }, reduceMotion ? 0 : 180);
 }
-$("intro-x").onclick = () => { hideIntro(); $("legend").focus({ preventScroll: true }); };
+$("intro-x").onclick = () => { hideIntro(); $(phone() && S.sheet !== "peek" ? "how-open" : "legend").focus({ preventScroll: true }); }; // phones show the color key only over the open map
 $("legend").onclick = () => showIntro(true);
 
 // Light or dark: follows the device until the visitor picks one.
@@ -2583,7 +2604,7 @@ setTheme(document.documentElement.dataset.theme);
 
 function setupFilters() {
   const chips = (box, set, items) => {
-    box.innerHTML = items.map(([val, label, n, aria]) => `<button type="button" class="chip" data-v="${esc(val)}" aria-pressed="false"${aria ? ` aria-label="${esc(aria)}"` : ""}>${esc(label)}${n ? `<small>${n}</small>` : ""}</button>`).join("");
+    box.innerHTML = items.map(([val, label, n, aria]) => `<button type="button" class="chip" data-v="${esc(val)}" aria-pressed="false"${aria ? ` aria-label="${esc(aria)}"` : ""}>${esc(label)}${n ? ` <small>${n}</small>` : ""}</button>`).join("");
     box.onclick = (e) => {
       const b = e.target.closest("[data-v]");
       if (!b) return;
