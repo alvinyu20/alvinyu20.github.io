@@ -139,7 +139,8 @@
     .s-grab { display: none; }
     .tabs { display: flex; gap: 22px; padding: 0 20px; }
     /* When are you going? The next Fridays and Saturdays in a row; the calendar has every other day. */
-    .strip { display: flex; gap: 4px; padding: 12px 20px 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+    .for2 { margin: 0; padding: 14px 20px 0; font-size: 0.84rem; line-height: 1.2; color: var(--muted); }
+    .strip { display: flex; gap: 4px; padding: 6px 20px 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
     .strip::-webkit-scrollbar { display: none; }
     .strip button { position: relative; flex: none; display: grid; align-content: center; justify-items: center; gap: 1px; height: 52px; min-width: 56px; padding: 0 9px; border: 0; border-radius: 13px; background: none; font-weight: 600; font-size: 0.9rem; line-height: 1.2; white-space: nowrap; transition: background .15s, color .15s; }
     .strip button:hover { background: var(--soft); }
@@ -183,7 +184,8 @@
     .list { list-style: none; margin: 0; padding: 0 10px 6px; }
     .row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 58px; text-align: left; background: none; border: 0; border-radius: 14px; padding: 8px 10px; color: inherit; text-decoration: none; }
     .row:hover, .row.hl { background: var(--soft); }
-    .row .nm { display: block; font-weight: 600; font-size: 1.02rem; line-height: 1.3; letter-spacing: -0.005em; }
+    .row .nm { display: flex; font-weight: 600; font-size: 1.02rem; line-height: 1.3; letter-spacing: -0.005em; }
+    .row .nm .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .row.first .nm .t { white-space: normal; }
     .row .sub { display: block; font-size: 0.88rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
     .row .sub b { font-weight: 600; color: var(--ink); margin-right: 8px; }
     .row.slim { min-height: 54px; padding-top: 6px; padding-bottom: 6px; }
@@ -491,7 +493,7 @@
       :root { --half: .4; --nav: 56px; --side: 100%; --th: 120px; --sh: calc(100vh - var(--th)); --y: 0px; }
       @supports (height: 100dvh) { :root { --sh: calc(100dvh - var(--th)); } }
       body[data-sheet="half"] { --y: calc(var(--sh) * var(--half)); }
-      body[data-sheet="peek"] { --y: calc(var(--sh) - 136px - env(safe-area-inset-bottom)); }
+      body[data-sheet="peek"] { --y: calc(var(--sh) - 150px - env(safe-area-inset-bottom)); }
       .top { flex-direction: column; gap: 6px; height: var(--th); padding: 8px 14px; background: linear-gradient(var(--land) 42%, transparent); transition: background-color .2s; }
       body[data-sheet="full"]:not(.card) .top { background-color: var(--land); }
       .mast { width: auto; height: 44px; padding: 0 0 0 4px; margin-right: -6px; box-shadow: none; background: none; }
@@ -518,7 +520,7 @@
       .tabs button { flex: 1; display: grid; grid-template-columns: auto auto; place-content: center; justify-items: center; gap: 3px 0; padding: 4px 0 0; font-size: 0.76rem; line-height: 1; }
       .tabs svg { display: block; grid-column: 1 / -1; } .tabs .long { display: none; } .tabs .short { display: inline; } .tabs small { font-size: 0.76rem; }
       .tabs button[aria-pressed="true"]::after { display: none; } .tabs button[aria-pressed="true"] { font-weight: 700; } .tabs button[aria-pressed="true"] svg { stroke-width: 2.6; }
-      .strip { padding: 20px 20px 8px; } .strip button { height: 48px; } .strip .g { margin-top: 3px; }
+      .for2 { padding-top: 18px; } .strip { padding: 4px 20px 8px; } .strip button { height: 48px; } .strip .g { margin-top: 3px; }
       .sugg { display: none; }
       /* More restaurants in the first look: the timeline waits in the card. */
       .lead-list { padding-top: 4px; } .row.first { padding: 8px 10px; } .row.first .nm { font-size: 1.4rem; }
@@ -609,6 +611,7 @@
     <section class="side" id="side" aria-label="Restaurants">
       <div class="side-h">
         <button class="s-grab" type="button" id="s-grab" aria-label="Show more of the list"></button>
+        <p class="for2">Tables for 2, 6:00–7:30 PM</p>
         <div class="strip" id="strip" role="group" aria-label="When are you going?"></div>
         <div class="tabs" id="tabs" role="group" aria-label="Show">
           <button type="button" data-tab="hard" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-5M12 19V9.500M19 19V5"/></svg><span>Hardest</span></button>
@@ -886,21 +889,53 @@ const savedCount = () => Object.values(SAVED).reduce((n, x) => n + x.size, 0);
 // site shows one name for each kind. First match wins; anything not listed stays as it is.
 const CUISINES = [
   [/steak/i, "Steakhouse"], [/sushi|japanese|kaiseki|izakaya|ramen/i, "Japanese & sushi"], [/korean/i, "Korean"],
-  [/pizz/i, "Pizza"], [/italian/i, "Italian"], [/southern/i, "Southern"], [/french/i, "French"], [/pakistan|indian(?!a)/i, "Indian & Pakistani"],
-  [/latin american/i, "Latin American"], [/comfort|american/i, "American"], [/pan-?asian|^asian$|contemporary asian|southeast asian/i, "Asian"],
+  [/omakase/i, "Japanese & sushi"], [/pizz/i, "Pizza"], [/italian/i, "Italian"], [/southern/i, "Southern"], [/french/i, "French"], [/pakistan|indian(?!a)/i, "Indian & Pakistani"],
+  [/latin/i, "Latin American"], [/pan-?asian|^asian\b|southeast asian/i, "Asian"], [/comfort|american/i, "American"],
   [/fusion|international|eclectic|global/i, "Global"], [/gastro ?pub/i, "Gastropub"], [/wine|winery/i, "Wine bar"], [/cocktail|lounge|dining bar|^bar$/i, "Bar"],
   [/tapas|small plates/i, "Small plates"], [/barbe[cq]ue|bbq/i, "Barbecue"], [/southwest/i, "Southwestern"], [/afternoon tea/i, "Afternoon tea"],
   [/pacific northwest|^northwest$/i, "Northwest"], [/seafood|oyster/i, "Seafood"], [/mexican/i, "Mexican"], [/vegan|vegetarian/i, "Vegetarian & vegan"],
 ];
 function tidyCuisine(c) {
-  c = String(c || "").trim();
-  if (c.length < 3 || /^(unspecified|gourmet|other|restaurant)$/i.test(c)) return null;
+  c = String(c || "").trim().replace(/^(modern|contemporary|traditional) +/i, "").replace(/farm to table/i, "Farm-to-table");
+  if (c.length < 3 || /^(unspecified|gourmet|other|restaurant|event|local|modern|seasonal|continental)$/i.test(c)) return null;
   return CUISINES.find(([re]) => re.test(c))?.[1] || c;
 }
-/** "Downtown, across from the Hyatt" → "Downtown"; just the city's own name says nothing, so it's left out. */
+// Neighborhoods come as each restaurant typed them. Different spellings of one place, and words around it that say nothing.
+const PLACES = [[/^silverlake$/i, "Silver Lake"], [/^old town pasadena$/i, "Old Pasadena"], [/^dtla$/i, "Downtown"], [/^seatac$/i, "SeaTac"], [/^marina( del rey)?$/i, "Marina del Rey"],
+  [/^(the )?gas ?lamp( quarters?)?( district)?$/i, "Gaslamp"], [/^venice beach$/i, "Venice"], [/^coronado island$/i, "Coronado"], [/^fairfax district$/i, "Fairfax"], [/^nob hill$/i, "Nob Hill"]];
+/** "Downtown, across from the Hyatt" → "Downtown", "Little Italy San Diego" → "Little Italy", an office or a hotel → nothing; the city's own name alone says nothing either. */
 function tidyPlace(n, city) {
-  n = String(n || "").split(",")[0].trim();
-  return !n || n.toLowerCase() === city.toLowerCase() ? null : n;
+  n = String(n || "").split(",")[0].replace(/\s+(WA|CA|OR|Washington)$/, "").replace(/^(below|near|next to|across from)\s+/i, "").trim();
+  if (/\b(office|headquarters|hotel|mall)\b/i.test(n)) return null;
+  const out = n.split(/\s*\/\s*/).map((x) => {
+    // The city's name around it goes, unless only a direction is left ("West Seattle", "SW Portland").
+    const rest = x.replace(new RegExp(`^${city}[\\s-]+|[\\s-]+${city}$`, "i"), "").trim();
+    x = /^((north|south)?(east|west)?|inner|[ns][ew]|central)$/i.test(rest) ? x : rest;
+    return PLACES.find(([re]) => re.test(x))?.[1] || x;
+  }).filter((x) => x && x.toLowerCase() !== city.toLowerCase());
+  return [...new Set(out)].join(" / ") || null;
+}
+/** "Daniel's Broiler - Leschi" → the name, and Leschi as its place. Only when what follows is a place here; v.full keeps all of it. */
+function tidyNames(venues, city) {
+  const places = new Set(venues.flatMap((v) => (v.place || "").split(" / ")).filter(Boolean).map((x) => x.toLowerCase()));
+  for (const v of venues) {
+    v.full = v.name = v.name.trim();
+    let n = v.name.split(" | ")[0];
+    for (let m; (m = /^(.{3,}?)(?:\s*[-–]\s*([^-–()]+)|\s*\(([^()]+)\))$/.exec(n));) {
+      const raw = (m[2] || m[3]).trim().replace(/\.$/, ""), own = raw.split(",")[0].toLowerCase() === city.toLowerCase(), to = tidyPlace(raw, city);
+      if (!own && !(to && places.has(to.toLowerCase()))) break;
+      if (!own && !(v.place || "").toLowerCase().includes(to.toLowerCase())) {
+        if (v.place && v.place !== "Downtown") break; // its own page says somewhere else: both stay as they are
+        v.place = to;
+      }
+      n = m[1].trim();
+    }
+    v.name = n === v.name.split(" | ")[0] ? v.name : n;
+  }
+  // Two that would now look the same keep their full names.
+  const seen = new Map();
+  for (const v of venues) { const k = `${v.name}|${v.place || ""}`.toLowerCase(); seen.set(k, [...(seen.get(k) || []), v]); }
+  for (const same of seen.values()) if (same.length > 1) for (const v of same) v.name = v.full;
 }
 
 // ---------------------------------------------------------------- state
@@ -1201,7 +1236,7 @@ function matches(v) {
   if (S.date && S.openOnly && !["open", "maybe"].includes(dateStatus(v, S.date).kind)) return false;
   if (S.today && !opensToday(v)) return false;
   if (S.q) {
-    const hay = plain(`${v.name} ${v.neighborhood || ""} ${v.cuisine || ""} ${v.kind || ""} ${v.platform}`);
+    const hay = plain(`${v.full} ${v.neighborhood || ""} ${v.cuisine || ""} ${v.kind || ""} ${v.platform}`);
     if (!plain(S.q).split(/\s+/).every((w) => hay.includes(w))) return false;
   }
   return true;
@@ -1278,7 +1313,7 @@ function rowHtml(x, { sub, right, known = false, slim = false, dim = false, acts
   const bell = acts && (x.d ?? sureDrop(v));
   const [tag, to] = v.city ? ["a", `href="${esc(cityHref(v.city, v.slug))}"`] : ["button", `type="button" data-slug="${esc(v.slug)}"`]; // another city's opens there
   return `<li${acts ? ' class="has-acts"' : ""}><${tag} ${to} class="row${slim || vw.score == null ? " slim" : ""}${dim ? " dim" : ""}">
-    <span><span class="nm">${esc(v.name)}${saved && !acts ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</span>
+    <span><span class="nm"><span class="t"${v.full.length > 24 ? ` title="${esc(v.full)}"` : ""}>${esc(v.name)}</span>${saved && !acts ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</span>
     ${right}</${tag}>${!acts ? "" : `<button type="button" class="ib" data-star="${esc(v.slug)}"${town} aria-pressed="${saved}" aria-label="${saved ? "Remove from saved" : "Save"}: ${esc(v.name)}" title="${saved ? "Saved" : "Save"}">${icon(ICON.star, saved)}</button>${
       bell ? `<button type="button" class="ib" data-bell="${esc(v.slug)}"${town} aria-haspopup="dialog" aria-label="Remind me: ${esc(v.name)}" title="Remind me">${icon(ICON.bell)}</button>` : ""}`}</li>`;
 }
@@ -1286,7 +1321,7 @@ function rowHtml(x, { sub, right, known = false, slim = false, dim = false, acts
 function firstHtml(x) {
   const { v, vw } = x;
   return `<ul class="list lead-list"><li><button type="button" class="row first" data-slug="${esc(v.slug)}">
-    <span><span class="nm">${esc(v.name)}${isSaved(v) ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span><span class="sub">${actHtml(v, vw)}</span></span>${markHtml(vw, "mid")}</button></li></ul>`;
+    <span><span class="nm"><span class="t">${esc(v.name)}</span>${isSaved(v) ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span><span class="sub">${actHtml(v, vw)}</span></span>${markHtml(vw, "mid")}</button></li></ul>`;
 }
 const dinner = (d) => (d.date ? `Dinner ${prettyDate(d.date)}` : "Many new dates");
 /** A row under a release time: which dinner it's for. */
@@ -1470,12 +1505,12 @@ function fits(name, q) {
   const n = plain(name);
   return n.startsWith(q) ? 3 : n.includes(` ${q}`) ? 2 : n.includes(q) ? 1 : 0;
 }
-const byName = (xs, q, max) => xs.map((x) => [fits(x.name, q), x]).filter(([f]) => f).sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name)).slice(0, max).map(([, x]) => x);
+const byName = (xs, q, max) => xs.map((x) => [fits(x.full || x.name, q), x]).filter(([f]) => f).sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name)).slice(0, max).map(([, x]) => x);
 const awayMatches = (max) => { const q = plain(S.q.trim()); return q.length < 2 || !NAMES ? [] : byName(NAMES, q, max); };
 const awayMark = (x) => (x.label != null ? markHtml({ score: num(x.label), label: x.label }, "sm") : '<span class="ring" style="--f:0" role="img" aria-label="No score yet"></span>');
 function awayHtml() {
   const xs = awayMatches(6);
-  return xs.length ? `<h2 class="sec-h">In other cities</h2><ul class="list">${xs.map((x) => `<li><a class="row slim" href="${esc(cityHref(x.city, x.slug))}"><span><span class="nm">${esc(x.name)}</span><span class="sub">${esc(townName(x.city))}</span></span>${awayMark(x)}</a></li>`).join("")}</ul>` : "";
+  return xs.length ? `<h2 class="sec-h">In other cities</h2><ul class="list">${xs.map((x) => `<li><a class="row slim" href="${esc(cityHref(x.city, x.slug))}"><span><span class="nm"><span class="t">${esc(x.name)}</span></span><span class="sub">${esc(townName(x.city))}</span></span>${awayMark(x)}</a></li>`).join("")}</ul>` : "";
 }
 // Saved restaurants elsewhere: their city's scores, fetched only when the Saved tab is open and that city has some.
 const FAR = {}; // city → "loading" | "failed" | [venues]
@@ -1783,10 +1818,21 @@ function ptEpoch(date, minute) {
     hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(want))) p[type] = value;
   return want + (want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute));
 }
+/** The booking page opened on a date, for two around 6:45. Each platform has its own way to ask: OpenTable, Tock and SevenRooms opened and checked Dec 23, 2026; Resy's as in restaurants' own mailing links, not opened (it refuses our test browser). */
+function bookOn(url, date) {
+  if (!date) return url;
+  let u; try { u = new URL(url); } catch { return url; }
+  const ask = (o) => { for (const [k, x] of Object.entries(o)) u.searchParams.set(k, x); return u.href; }, on = (h) => u.hostname === h || u.hostname.endsWith(`.${h}`);
+  if (on("resy.com")) return ask({ date, seats: 2 });
+  if (on("opentable.com")) return ask({ dateTime: `${date}T18:45`, covers: 2 });
+  if (on("sevenrooms.com")) return ask({ date, party_size: 2, start_time: "18:45" });
+  if (on("exploretock.com")) { if (/^\/[^/]+\/?$/.test(u.pathname)) u.pathname = `${u.pathname.replace(/\/$/, "")}/search`; return ask({ date, size: 2, time: "18:45" }); }
+  return url;
+}
 function reminder(v, d) {
   const at = ptEpoch(d.day, d.rm), z = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
-  const title = d.date ? `${v.name}: tables open for ${prettyDate(d.date)}` : `${v.name}: new dates open`;
-  const text = `Book at ${v.bookUrl}${sure(v.release) ? "" : "\nThe release time is approximate: check a few minutes early."}`;
+  const title = d.date ? `${v.full}: tables open for ${prettyDate(d.date)}` : `${v.full}: new dates open`;
+  const text = `Book at ${bookOn(v.bookUrl, d.date)}${sure(v.release) ? "" : "\nThe release time is approximate: check a few minutes early."}`;
   const e = (s) => s.replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n");
   return {
     google: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${z(at)}/${z(at + 9e5)}&details=${encodeURIComponent(text)}`,
@@ -1848,7 +1894,7 @@ function renderDetail() {
     historyText(vw) ? fact("Before", esc(`${vw.history[0].old}, until ${shortDate(vw.history[0].at)}`)) : "",
     fact("New tables", r?.block ? esc(blockWhen(r)) : r ? esc(`${r.daysOut} days ahead, ${clock(r.time)}${approx(r)}`) : "Time not known yet"),
     PRICE(v.price) ? fact("Price", PRICE(v.price)) : "",
-    (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : "",
+    (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(bookOn(a.url, S.date))}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : "",
     pi && nextText(pi.next) ? fact("Next check", esc(nextText(pi.next).replace(/^Next look: |\.$/g, "").replace(/^./, (c) => c.toUpperCase()))) : ""].join("");
   const saved = isSaved(v), d = dropFor(v);
   const scroll = shownSlug === v.slug ? box.scrollTop : 0;
@@ -1863,6 +1909,8 @@ function renderDetail() {
   // The main button is the next step: a reminder while tables aren't out, a look for cancellations once they're gone, else the booking page.
   const st = S.date ? dateStatus(v, S.date).kind : null, on = esc(v.platform || "Resy");
   const wait = !!d && (S.date ? st === "notyet" : sure(r) && (vw.score >= 6 || !!hard));
+  // Booking opens on the chosen date, or without one on the first night that usually still has tables.
+  const night = S.date || (wait ? "" : bookFor(v, vw)), href = (url) => esc(bookOn(url, night));
   const next = d ? `<div class="nx"><div class="nx-h"><div><small>${d.date ? `Tables for ${esc(glue(prettyDate(d.date)))} open` : "New dates open"}</small>
       <strong>${esc(glue(`${d.rm === 0 && d.day === addDays(ptToday(), 1) ? "Tonight" : dayWord(d.day).replace(/^./, (c) => c.toUpperCase())}, ${sure(r) ? "" : "around "}${d.rm === 0 ? "midnight" : d.rm === 720 ? "noon" : clock(r.time)}`))}</strong></div>${sure(r) ? cdHtml(v, d) : ""}</div>
       <button class="${wait ? "btn main" : "nx-b"}" type="button" id="detail-cal" aria-haspopup="dialog">${icon(ICON.bell)}Remind me</button></div>` : "";
@@ -1875,7 +1923,7 @@ function renderDetail() {
       <p class="verdict">${esc(glue(head))}</p>${line && !(d && vw.score >= 6 && !S.date) ? `<p class="v2">${esc(glue(line))}</p>` : ""}
       ${next}
       ${pi?.frac ? `<div class="meas"><span>Measured so far</span><b>${esc(pi.text.replace(/ pieces decided$/, ""))}</b></div><div class="bar" role="progressbar" aria-label="Measured so far" aria-valuenow="${Math.round(pi.frac * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round(pi.frac * 100)}%"></i></div>` : ""}
-      <a class="btn main${wait ? " ghost" : ""}" id="detail-book" href="${esc(v.bookUrl)}" target="_blank" rel="noopener">${wait ? `See it on ${on}` : st === "gone" ? `Look for a cancellation on ${on}` : `Book on ${on}`}</a>
+      <a class="btn main${wait ? " ghost" : ""}" id="detail-book" href="${href(v.bookUrl)}" target="_blank" rel="noopener">${wait ? `See it on ${on}` : st === "gone" ? `Look for a cancellation on ${on}` : night ? `Book ${esc(glue(shortDate(night)))} on ${on}` : `Book on ${on}`}</a>
       <div class="acts">
         <button type="button" id="detail-date" aria-haspopup="dialog">${icon('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')}${S.date ? "Change date" : "Pick a date"}</button>
         <button type="button" id="detail-save" aria-pressed="${saved}">${icon(ICON.star, saved)}${saved ? "Saved" : "Save"}</button>
@@ -2003,11 +2051,12 @@ function focusPin(v, zoom = 12) {
 }
 
 // ---------------------------------------------------------------- phones: the list sheet
+const PEEK = 150; // the lowest stop, the same in the stylesheet
 const HALF = 0.4; // the middle stop, the same as --half in the stylesheet and mapPad
 /** Tells the page how much of the map's lower part is covered (the credit line and "List this area" sit just above). */
 function setCover() {
   if (!phone()) return document.body.style.removeProperty("--cover");
-  const sh = $("side").offsetHeight, y = { full: 0, half: sh * HALF, peek: sh - 136 }[S.sheet];
+  const sh = $("side").offsetHeight, y = { full: 0, half: sh * HALF, peek: sh - PEEK }[S.sheet];
   document.body.style.setProperty("--cover", `${Math.round(S.sel ? $("detail").offsetHeight : sh - y)}px`);
 }
 function setSheet(stop) {
@@ -2021,7 +2070,7 @@ function setSheet(stop) {
 (function dragSheet() {
   const box = $("side"), STOPS = ["full", "half", "peek"];
   let y0 = null, x0 = 0, base = 0, y = 0, on = false, trail = [];
-  const top = (stop) => { const h = box.offsetHeight; return { full: 0, half: h * HALF, peek: h - 136 }[stop]; };
+  const top = (stop) => { const h = box.offsetHeight; return { full: 0, half: h * HALF, peek: h - PEEK }[stop]; };
   const start = (cx, cy) => { y0 = cy; x0 = cx; on = false; base = top(S.sheet); trail = [[performance.now(), cy]]; };
   const move = (cx, cy) => {
     if (y0 == null) return false;
@@ -2565,6 +2614,7 @@ const getScores = (base, city = CITY) => fetch(`${base}/api/scores?city=${encode
 function tidyVenues(d) {
   const short = (d.city || "").replace(/^Greater /, "");
   for (const v of d.venues) { v.kind = tidyCuisine(v.cuisine); v.place = tidyPlace(v.neighborhood, short); }
+  tidyNames(d.venues, short);
   return d.venues;
 }
 const TOWN = townName(CITY), TITLE = `RezScore ${TOWN} — How fast tables go, and when they drop`;
