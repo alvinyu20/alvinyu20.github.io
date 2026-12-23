@@ -72,11 +72,13 @@
     .top { position: absolute; z-index: 4; left: 0; right: 0; top: 0; display: flex; gap: 12px; padding: 16px 68px 16px 16px; pointer-events: none; } /* right: the zoom buttons */
     .top > * { pointer-events: auto; }
     .mast { flex: none; width: var(--side); display: flex; align-items: center; height: 46px; padding: 0 5px 0 20px; border-radius: 23px; background: var(--panel); box-shadow: var(--float); }
-    .brand { display: flex; align-items: baseline; gap: 9px; margin-right: auto; min-width: 0; white-space: nowrap; }
+    .brand { display: flex; align-items: center; gap: 9px; margin-right: auto; min-width: 0; white-space: nowrap; }
     .brand h1 { font-family: var(--display); font-weight: 500; font-size: 1.5rem; letter-spacing: -0.035em; margin: 0; line-height: 1; }
     .brand h1 a { color: inherit; text-decoration: none; }
     .brand h1 span { font-weight: 800; }
-    .brand .city { overflow: hidden; text-overflow: ellipsis; font-family: var(--display); font-weight: 500; font-size: 1.02rem; color: var(--muted); }
+    .brand .city { display: flex; align-items: center; gap: 5px; min-width: 0; height: 36px; margin-left: -4px; padding: 3px 8px 0; border: 0; border-radius: 18px; background: none; font-family: var(--display); font-weight: 500; font-size: 1.02rem; color: var(--muted); }
+    .brand .city:hover, .brand .city[aria-expanded="true"] { background: var(--soft); color: var(--ink); }
+    .brand .city span { overflow: hidden; text-overflow: ellipsis; } .brand .city svg { width: 15px; height: 15px; margin-top: 1px; }
     .ctl { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px;
       background: var(--panel); font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
     .ctl:hover { border-color: var(--muted); }
@@ -99,6 +101,13 @@
     .search input::placeholder { color: var(--muted); }
     .search svg { position: absolute; left: 15px; top: 11px; color: var(--muted); pointer-events: none; }
     .f-wrap { position: relative; flex: none; padding-left: 5px; }
+    /* While typing: restaurants to jump straight to, here first, then in the other cities. (Phones: the list itself does this.) */
+    .pill { position: relative; }
+    .sugg { position: absolute; left: 0; right: 0; top: 54px; margin: 0; padding: 8px; list-style: none; border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); max-height: calc(100vh - 100px); overflow-y: auto; }
+    .sugg .o { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 5px 12px; border-radius: 13px; color: inherit; text-decoration: none; cursor: pointer; }
+    .sugg .o.at { background: var(--soft); }
+    .sugg b, .sugg small { display: block; line-height: 1.3; } .sugg b { font-weight: 600; } .sugg small { color: var(--muted); font-size: 0.86rem; }
+    .sugg .h { padding: 10px 12px 4px; font-size: 0.84rem; font-weight: 600; color: var(--muted); } .sugg .ring { margin-right: 6px; }
 
     .seg { display: inline-flex; background: var(--soft); border-radius: 10px; padding: 3px; }
     .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font-size: 0.86rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
@@ -130,7 +139,7 @@
     .s-grab { display: none; }
     .tabs { display: flex; gap: 22px; padding: 0 20px; }
     /* When are you going? The next Fridays and Saturdays in a row; the calendar has every other day. */
-    .strip { display: flex; gap: 4px; padding: 2px 20px 10px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+    .strip { display: flex; gap: 4px; padding: 12px 20px 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
     .strip::-webkit-scrollbar { display: none; }
     .strip button { position: relative; flex: none; display: grid; align-content: center; justify-items: center; gap: 1px; height: 52px; min-width: 56px; padding: 0 9px; border: 0; border-radius: 13px; background: none; font-weight: 600; font-size: 0.9rem; line-height: 1.2; white-space: nowrap; transition: background .15s, color .15s; }
     .strip button:hover { background: var(--soft); }
@@ -144,10 +153,11 @@
     .strip .d-hol { min-width: 0; font-size: 0.8rem; font-weight: 500; color: var(--muted); }
     /* How much of the hard list is likely gone for that date: the longer, the tougher the date. */
     .strip .g { display: block; width: 28px; height: 3px; margin-top: 4px; border-radius: 2px; background: linear-gradient(90deg, currentColor var(--g), color-mix(in srgb, currentColor 18%, transparent) 0); }
-    .tabs button { position: relative; border: 0; background: none; padding: 15px 0 11px; font-weight: 600; font-size: 0.95rem; color: var(--muted); }
+    .tabs button { position: relative; border: 0; background: none; padding: 11px 0 13px; font-weight: 600; font-size: 0.95rem; color: var(--muted); }
     .tabs button:hover { color: var(--ink); }
     .tabs button[aria-pressed="true"] { color: var(--ink); }
-    .tabs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2.5px; border-radius: 2px; background: var(--ink); }
+    .tabs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px; border-radius: 2px 2px 0 0; background: var(--ink); }
+    .tabs svg, .tabs .short { display: none; }
     .tabs small { font-weight: 600; font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
     .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 20px 0; font-size: 0.86rem; color: var(--muted); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -171,7 +181,7 @@
     .more { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
     .foot { margin: 0; padding: 14px 20px 24px; font-size: 0.8rem; color: var(--muted); }
     .list { list-style: none; margin: 0; padding: 0 10px 6px; }
-    .row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 58px; text-align: left; background: none; border: 0; border-radius: 14px; padding: 8px 10px; }
+    .row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 58px; text-align: left; background: none; border: 0; border-radius: 14px; padding: 8px 10px; color: inherit; text-decoration: none; }
     .row:hover, .row.hl { background: var(--soft); }
     .row .nm { display: block; font-weight: 600; font-size: 1.02rem; line-height: 1.3; letter-spacing: -0.005em; }
     .row .sub { display: block; font-size: 0.88rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
@@ -243,7 +253,11 @@
     @keyframes d-in { from { opacity: 0; transform: translateX(-14px); } }
     .d-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; background: var(--panel); padding: 10px 10px 6px; touch-action: none; }
     .grab { display: none; }
+    .d-step { display: flex; border-radius: 22px; background: var(--soft); } .d-step .ctl:hover { background: var(--line); } .d-step .ctl { color: var(--muted); } .d-step svg { color: inherit; } .d-step .ctl:hover { color: var(--ink); } .d-step .ctl:disabled { opacity: .3; pointer-events: none; }
     .d-body { padding: 4px 20px 28px; }
+    .d-body.next { animation: d-next .22s ease-out; } .d-body.prev { animation: d-prev .22s ease-out; }
+    @keyframes d-next { from { opacity: 0; transform: translateX(36px); } }
+    @keyframes d-prev { from { opacity: 0; transform: translateX(-36px); } }
     .d-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
     .d-body h2 { font-family: var(--display); font-size: 1.4rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin: 0; }
     .where { color: var(--muted); font-size: 0.9rem; }
@@ -376,6 +390,10 @@
     .x { flex: none; width: 36px; height: 36px; border: 0; border-radius: 10px; background: none; color: var(--muted); display: grid; place-items: center; }
     .x:hover { background: var(--soft); color: var(--ink); }
 
+    #cities { width: 250px; padding: 14px 10px 10px; } #cities .pop-h { padding: 0 0 4px 12px; }
+    #cities a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px; font-weight: 600; text-decoration: none; }
+    #cities a:hover { background: var(--soft); } #cities a[aria-current] svg { color: var(--muted); }
+    #cities .all { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; color: var(--muted); font-weight: 500; }
     #remind { width: 340px; padding: 14px 16px 16px; } #remind p { margin: 6px 0 14px; color: var(--muted); font-size: 0.94rem; } #remind p b { color: var(--ink); }
     #cal { width: 336px; padding: 14px 16px 16px; overflow-y: auto; }
     .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 14px; }
@@ -470,7 +488,7 @@
     /* ---------- phones: the map fills the screen, and the list is a sheet over it with three stops (peek, half, full).
        An open restaurant takes the sheet's place. --y = how far the sheet is pulled down; --cover = what covers the map's lower part. */
     @media (max-width: 899px) {
-      :root { --half: .4; --side: 100%; --th: 120px; --sh: calc(100vh - var(--th)); --y: 0px; }
+      :root { --half: .4; --nav: 56px; --side: 100%; --th: 120px; --sh: calc(100vh - var(--th)); --y: 0px; }
       @supports (height: 100dvh) { :root { --sh: calc(100dvh - var(--th)); } }
       body[data-sheet="half"] { --y: calc(var(--sh) * var(--half)); }
       body[data-sheet="peek"] { --y: calc(var(--sh) - 136px - env(safe-area-inset-bottom)); }
@@ -486,7 +504,7 @@
       .search svg { left: 16px; top: 14px; }
       .f-l { display: none; }
 
-      .side { left: 0; right: 0; top: var(--th); width: auto; height: var(--sh); max-height: none; border-radius: 22px 22px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 0 0 1px rgba(23,35,42,.05), 0 -6px 28px rgba(10,16,20,.16);
+      .side { left: 0; right: 0; top: var(--th); width: auto; height: var(--sh); max-height: none; border-radius: 22px 22px 0 0; padding-bottom: calc(24px + var(--nav) + env(safe-area-inset-bottom)); box-shadow: 0 0 0 1px rgba(23,35,42,.05), 0 -6px 28px rgba(10,16,20,.16);
         transform: translateY(var(--y)); transition: transform .34s cubic-bezier(.2,.85,.25,1); overscroll-behavior: contain; will-change: transform; }
       [data-theme="dark"] .side { box-shadow: 0 0 0 1px #2a383f, 0 -8px 30px rgba(0,0,0,.45); }
       /* Below the top stop a drag moves the sheet; at the top stop the list scrolls. */
@@ -495,9 +513,13 @@
       body.card .side { transform: translateY(calc(100% + 40px)); }
       .s-grab { display: block; position: absolute; left: 50%; top: 0; width: 120px; height: 24px; margin-left: -60px; border: 0; background: none; padding: 0; z-index: 1; touch-action: none; }
       .s-grab::before { content: ""; position: absolute; left: 41px; top: 8px; width: 38px; height: 4px; border-radius: 2px; background: var(--tick); }
-      .tabs { justify-content: space-between; gap: 10px; padding-top: 8px; }
-      .tabs button { font-size: 1rem; padding: 13px 0 9px; }
-      .strip { padding: 0 20px 6px; } .strip button { height: 48px; } .strip .g { margin-top: 3px; }
+      /* Within the thumb's reach: at the bottom of the screen, over the list and the map (an open restaurant covers it). */
+      .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; gap: 0; height: calc(var(--nav) + env(safe-area-inset-bottom)); padding: 0 10px env(safe-area-inset-bottom); background: var(--panel); border-top: 1px solid var(--line); }
+      .tabs button { flex: 1; display: grid; grid-template-columns: auto auto; place-content: center; justify-items: center; gap: 3px 0; padding: 4px 0 0; font-size: 0.76rem; line-height: 1; }
+      .tabs svg { display: block; grid-column: 1 / -1; } .tabs .long { display: none; } .tabs .short { display: inline; } .tabs small { font-size: 0.76rem; }
+      .tabs button[aria-pressed="true"]::after { display: none; } .tabs button[aria-pressed="true"] { font-weight: 700; } .tabs button[aria-pressed="true"] svg { stroke-width: 2.6; }
+      .strip { padding: 20px 20px 8px; } .strip button { height: 48px; } .strip .g { margin-top: 3px; }
+      .sugg { display: none; }
       /* More restaurants in the first look: the timeline waits in the card. */
       .lead-list { padding-top: 4px; } .row.first { padding: 8px 10px; } .row.first .nm { font-size: 1.4rem; }
       .sec-h { padding: 14px 20px 2px; } .row.slim { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
@@ -515,13 +537,13 @@
       .legend .u { display: none; }
       .legend .ends { font-size: 0.72rem; margin-bottom: 4px; }
       .legend .ramp { min-width: 150px; }
-      .detail { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 20; width: auto; border-radius: 22px 22px 0 0; max-height: 62vh; max-height: 62dvh; box-shadow: 0 -8px 34px rgba(10,16,20,.22); padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; transition: max-height .3s cubic-bezier(.2,.85,.25,1); }
+      .detail { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 20; width: auto; border-radius: 22px 22px 0 0; max-height: 62vh; max-height: 62dvh; box-shadow: 0 -8px 34px rgba(10,16,20,.22); padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; touch-action: pan-y; transition: max-height .3s cubic-bezier(.2,.85,.25,1); }
       .detail.tall { max-height: calc(100vh - var(--th)); max-height: calc(100dvh - var(--th)); }
       .detail.in { animation: s-in .3s cubic-bezier(.2,.85,.25,1); }
       @keyframes s-in { from { transform: translateY(100%); } }
       .grab { display: block; position: absolute; left: 50%; top: 8px; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--tick); }
       .d-bar { padding: 14px 8px 0; }
-      #detail-close { height: 44px; }
+      #detail-close { height: 44px; } .brand .city { height: 44px; }
 
       /* Everything that's tapped is at least 44 px. */
       .x { width: 44px; height: 44px; margin-right: -6px; }
@@ -563,7 +585,7 @@
     <div class="mast">
       <div class="brand">
         <h1><a href="../">Rez<span>Score</span></a></h1>
-        <span class="city" id="city-name"></span>
+        <button class="city" id="city-btn" type="button" aria-haspopup="dialog" aria-expanded="false" title="Change city"><span id="city-name"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
       <button class="ctl round" id="how-open" type="button" aria-label="How scores work" title="How scores work">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.500 2.500 0 1 1 3.500 2.600c-.7.3-1.100.8-1.100 1.600M12 16.800v.1"/></svg></button>
@@ -574,11 +596,12 @@
     <div class="pill">
       <div class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
-        <input id="q" type="search" placeholder="Restaurant, cuisine or neighborhood" aria-label="Search restaurants, cuisines or neighborhoods" autocomplete="off">
+        <input id="q" type="search" placeholder="Restaurant, cuisine or neighborhood" aria-label="Search restaurants, cuisines or neighborhoods" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
       </div>
       <div class="f-wrap"><button class="part" type="button" data-act="filters" aria-haspopup="dialog">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
         <span class="f-l">Filters</span><span class="count" data-fcount hidden></span></button></div>
+      <div class="sugg" id="sugg" role="listbox" aria-label="Restaurants" hidden></div>
     </div>
   </header>
 
@@ -586,12 +609,12 @@
     <section class="side" id="side" aria-label="Restaurants">
       <div class="side-h">
         <button class="s-grab" type="button" id="s-grab" aria-label="Show more of the list"></button>
-        <div class="tabs" role="group" aria-label="Show">
-          <button type="button" data-tab="hard" aria-pressed="true">Hardest</button>
-          <button type="button" data-tab="drops" aria-pressed="false">Dropping soon</button>
-          <button type="button" data-tab="saved" aria-pressed="false">Saved</button>
-        </div>
         <div class="strip" id="strip" role="group" aria-label="When are you going?"></div>
+        <div class="tabs" id="tabs" role="group" aria-label="Show">
+          <button type="button" data-tab="hard" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-5M12 19V9.500M19 19V5"/></svg><span>Hardest</span></button>
+          <button type="button" data-tab="drops" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg><span class="long">Dropping soon</span><span class="short">Drops</span></button>
+          <button type="button" data-tab="saved" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.800l-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z"/></svg><span>Saved</span><small id="saved-n" hidden></small></button>
+        </div>
       </div>
       <div class="notice" id="notice" hidden></div>
       <div class="tools" id="tools"><div id="summary" role="status"><span class="sr">Loading scores</span></div>
@@ -638,6 +661,12 @@
         var small = W < 900;
         return { W: W, H: H, cx: cx, cy: cy, u: 500 + ((small && VIEW && VIEW[3]) || 0), k: Math.max(H / (small ? 930 : 670), (W - cx) / 500, (H - p.bottom - cy) / 500, cy / 500) };
       }
+      // Wide screens: the tabs belong to the panel. Phones: a bar at the bottom of the screen.
+      function placeTabs() {
+        var t = document.getElementById("tabs");
+        (innerWidth < 900 ? document.querySelector(".stage") : document.querySelector(".side-h")).append(t);
+      }
+      placeTabs();
       // Came from the home page: show its little map right away, in exactly this page's opening view.
       (function () {
         try {
@@ -667,6 +696,11 @@
     <div class="cal-m"><button class="x" type="button" id="cal-prev" aria-label="Previous month">‹</button><span id="cal-month" aria-live="polite"></span><button class="x" type="button" id="cal-next" aria-label="Next month">›</button></div>
     <div class="cal-g" id="cal-grid"></div>
     <p class="cal-n" id="cal-note"><i></i>Holiday period: tables can go faster than the scores say.</p>
+  </dialog>
+
+  <dialog class="pop" id="cities" aria-labelledby="c-title">
+    <div class="pop-h"><b id="c-title" tabindex="-1">City</b><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <div id="city-list"></div>
   </dialog>
 
   <dialog class="pop" id="remind" aria-labelledby="r-title">
@@ -837,9 +871,15 @@ function isHoliday(date) {
 // CITY (from /rezscore/<city>/, or ?city=) and the opening view are set next to the map's markup above.
 
 // ---------------------------------------------------------------- saved list (this browser only)
-const SAVE_KEY = `rezscore-saved-${CITY}`;
-function loadSaved() { try { return new Set(JSON.parse(localStorage.getItem(SAVE_KEY) || "[]")); } catch { return new Set(); } }
-function storeSaved() { try { localStorage.setItem(SAVE_KEY, JSON.stringify([...S.saved])); } catch { /* private mode: kept for this visit */ } }
+const TOWNS = [["los-angeles", "Los Angeles"], ["portland", "Portland"], ["san-diego", "San Diego"], ["seattle", "Seattle"]]; // a new city goes here too
+const townName = (id) => TOWNS.find(([c]) => c === id)?.[1] || id;
+const saveKey = (city) => `rezscore-saved-${city}`;
+function loadSaved(city) { try { return new Set(JSON.parse(localStorage.getItem(saveKey(city)) || "[]")); } catch { return new Set(); } }
+/** Everything saved, by city: {seattle: Set of slugs, …}. */
+const SAVED = Object.fromEntries([...new Set([CITY, ...TOWNS.map(([c]) => c)])].map((c) => [c, loadSaved(c)]));
+function storeSaved(city) { try { localStorage.setItem(saveKey(city), JSON.stringify([...SAVED[city]])); } catch { /* private mode: kept for this visit */ } }
+const isSaved = (v) => SAVED[v.city || CITY].has(v.slug); // v.city: only on restaurants of another city
+const savedCount = () => Object.values(SAVED).reduce((n, x) => n + x.size, 0);
 
 // ---------------------------------------------------------------- tidy labels
 // Each platform has its own cuisine names ("Steak", "Steakhouse", "Steak Restaurant", or junk like "F"): the
@@ -868,11 +908,32 @@ const S = { day: "fs", mode: "best", lo: 1, hi: 10, platforms: new Set(), cuisin
   // The panel shows one thing at a time: "hard" (hardest first), "drops" (next releases) or "saved".
   tab: "hard", get savedOnly() { return this.tab === "saved"; },
   // today: only what opens today. openOnly: only what's still open on the chosen date. inView: the list follows the map once it's been moved.
-  date: "", today: false, openOnly: false, inView: false, sort: "hard", saved: loadSaved(),
+  date: "", today: false, openOnly: false, inView: false, sort: "hard", saved: SAVED[CITY],
   // Phones: how far the list sheet is pulled up: "peek", "half" or "full".
   sheet: "half",
   // Sections the visitor opened or closed (null = decide from what else there is to show).
   open: { easy: null, pending: null, tough: false, why: false, holidays: false } };
+// The address holds the view (date, tab, filters, search, open restaurant), so a refresh or a shared link shows the same.
+// A date also stays for the rest of the visit, in every city.
+const DATE_KEY = "rezscore-date", askIntro = location.hash === "#intro";
+(function readUrl() {
+  const p = new URLSearchParams(location.search), one = (k, ...ok) => (ok.includes(p.get(k)) ? p.get(k) : "");
+  let date = p.get("date"); try { date ||= sessionStorage.getItem(DATE_KEY); } catch { /* no storage */ }
+  if (/^\d{4}-\d\d-\d\d$/.test(date || "") && !isNaN(Date.parse(date)) && date >= ptToday()) S.date = date;
+  S.tab = one("tab", "drops", "saved") || "hard";
+  S.sort = one("sort", "next", "name") || "hard";
+  S.q = (p.get("q") || "").trim().toLowerCase();
+  if (p.get("nights") === "week") S.day = "wd";
+  if (p.get("seat") === "any") S.mode = "any";
+  const m = /^(\d+)-(\d+)$/.exec(p.get("score") || "");
+  if (m && +m[1] >= 1 && +m[1] <= +m[2] && +m[2] <= 10) { S.lo = +m[1]; S.hi = +m[2]; }
+  S.conf = one("sure", "medium", "high");
+  for (const n of p.get("price") || "") if ("1234".includes(n)) S.prices.add(Number(n));
+  for (const c of p.getAll("cuisine")) S.cuisines.add(c);
+  for (const x of p.getAll("on")) S.platforms.add(x);
+  S.today = p.get("opens") === "today";
+  S.openOnly = !!S.date && p.get("open") === "1";
+})();
 let DATA = null, map = null, mapReady = false, mapFailed = false, lastShown = [], hovered = null;
 const evidence = new Map(); // slug → {state, data}
 
@@ -1063,7 +1124,7 @@ function ringHtml(v) {
   const p = progressInfo(v);
   return `<span class="ring" style="--f:${Math.round(p.frac * 100)}" role="img" aria-label="No score yet${p.frac ? `: ${esc(p.text)}` : ""}"></span>`;
 }
-const subLine = (v) => [v.place, v.kind].filter(Boolean).join(", ");
+const subLine = (v) => (v.city ? [townName(v.city), v.kind] : [v.place, v.kind]).filter(Boolean).join(", "); // in another city, which one says more than where in it
 const CONF_N = { low: 1, medium: 2, high: 3 };
 const CONF_WORD = { low: "Low", medium: "Medium", high: "High" };
 function confHtml(vw) {
@@ -1123,9 +1184,11 @@ function timelineHtml(v, vw) {
 }
 
 // ---------------------------------------------------------------- filtering
+/** For comparing words: no accents, no apostrophes, lower case ("Ámpelos" is found by "ampelos", "L'Oursin" by "loursin"). */
+const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f'’`]/g, "").toLowerCase();
 function matches(v) {
   if (S.savedOnly) {
-    if (!S.saved.has(v.slug)) return false;
+    if (!isSaved(v)) return false;
   } else {
     const vw = view(v);
     if (vw.score == null) { if (S.lo > 1 || S.hi < 10 || S.conf) return false; }
@@ -1138,8 +1201,8 @@ function matches(v) {
   if (S.date && S.openOnly && !["open", "maybe"].includes(dateStatus(v, S.date).kind)) return false;
   if (S.today && !opensToday(v)) return false;
   if (S.q) {
-    const hay = `${v.name} ${v.neighborhood || ""} ${v.cuisine || ""} ${v.kind || ""} ${v.platform}`.toLowerCase();
-    if (!S.q.split(/\s+/).every((w) => hay.includes(w))) return false;
+    const hay = plain(`${v.name} ${v.neighborhood || ""} ${v.cuisine || ""} ${v.kind || ""} ${v.platform}`);
+    if (!plain(S.q).split(/\s+/).every((w) => hay.includes(w))) return false;
   }
   return true;
 }
@@ -1209,20 +1272,21 @@ const icon = (p, fill) => `<svg width="20" height="20" viewBox="0 0 24 24" fill=
  *   sub: that line (HTML; otherwise what to do, or where it is), right: instead of the score, acts: with buttons to save and to be reminded.
  */
 function rowHtml(x, { sub, right, known = false, slim = false, dim = false, acts = false } = {}) {
-  const { v, vw, hard } = x, saved = S.saved.has(v.slug);
+  const { v, vw, hard } = x, saved = isSaved(v), town = v.city ? ` data-city="${esc(v.city)}"` : "";
   sub ??= !known && hard ? `<b>Likely hard</b>${esc(subLine(v))}` : (vw.score == null && esc(subLine(v) || hard?.text || "")) || actHtml(v, vw); // in its own section the heading says it
   right ??= vw.score != null ? markHtml(vw) : ringHtml(v);
   const bell = acts && (x.d ?? sureDrop(v));
-  return `<li${acts ? ' class="has-acts"' : ""}><button type="button" class="row${slim || vw.score == null ? " slim" : ""}${dim ? " dim" : ""}" data-slug="${esc(v.slug)}">
+  const [tag, to] = v.city ? ["a", `href="${esc(cityHref(v.city, v.slug))}"`] : ["button", `type="button" data-slug="${esc(v.slug)}"`]; // another city's opens there
+  return `<li${acts ? ' class="has-acts"' : ""}><${tag} ${to} class="row${slim || vw.score == null ? " slim" : ""}${dim ? " dim" : ""}">
     <span><span class="nm">${esc(v.name)}${saved && !acts ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</span>
-    ${right}</button>${!acts ? "" : `<button type="button" class="ib" data-star="${esc(v.slug)}" aria-pressed="${saved}" aria-label="${saved ? "Remove from saved" : "Save"}: ${esc(v.name)}" title="${saved ? "Saved" : "Save"}">${icon(ICON.star, saved)}</button>${
-      bell ? `<button type="button" class="ib" data-bell="${esc(v.slug)}" aria-haspopup="dialog" aria-label="Remind me: ${esc(v.name)}" title="Remind me">${icon(ICON.bell)}</button>` : ""}`}</li>`;
+    ${right}</${tag}>${!acts ? "" : `<button type="button" class="ib" data-star="${esc(v.slug)}"${town} aria-pressed="${saved}" aria-label="${saved ? "Remove from saved" : "Save"}: ${esc(v.name)}" title="${saved ? "Saved" : "Save"}">${icon(ICON.star, saved)}</button>${
+      bell ? `<button type="button" class="ib" data-bell="${esc(v.slug)}"${town} aria-haspopup="dialog" aria-label="Remind me: ${esc(v.name)}" title="Remind me">${icon(ICON.bell)}</button>` : ""}`}</li>`;
 }
 /** The hardest restaurant, a size up (its timeline is in the card). */
 function firstHtml(x) {
   const { v, vw } = x;
   return `<ul class="list lead-list"><li><button type="button" class="row first" data-slug="${esc(v.slug)}">
-    <span><span class="nm">${esc(v.name)}${S.saved.has(v.slug) ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span><span class="sub">${actHtml(v, vw)}</span></span>${markHtml(vw, "mid")}</button></li></ul>`;
+    <span><span class="nm">${esc(v.name)}${isSaved(v) ? '<span class="star" role="img" aria-label="Saved">★</span>' : ""}</span><span class="sub">${actHtml(v, vw)}</span></span>${markHtml(vw, "mid")}</button></li></ul>`;
 }
 const dinner = (d) => (d.date ? `Dinner ${prettyDate(d.date)}` : "Many new dates");
 /** A row under a release time: which dinner it's for. */
@@ -1258,6 +1322,7 @@ function answersHtml(xs, acts = false) {
     const say = kind === "maybe" ? w.text : kind === "notyet" ? `${w.text}${x.v.release.block ? "" : `${/today/.test(w.text) ? "" : `, ${clock(x.v.release.time)}`}${sure(x.v.release) ? "" : " (approx.)"}`}` : "";
     return rowHtml(x, { sub: `${say ? `<b>${esc(say)}</b>` : ""}${esc(subLine(x.v))}`, right: soon ? cdHtml(x.v, x.d) : undefined, slim: true, dim: kind === "gone", acts });
   };
+  listed = [by.open, by.notyet, by.gone, by.unknown].flat();
   let html = "";
   for (const [k, title] of ANSWERS) {
     const g = by[k]; if (!g.length) continue;
@@ -1266,7 +1331,7 @@ function answersHtml(xs, acts = false) {
       (cut.length < g.length ? `<button type="button" class="sec-b" data-fold="a-${k}" aria-expanded="false">${g.length - cut.length} more${CHEV}</button>` : "");
   }
   if (!by.unknown.length) return html;
-  const open = S.open.pending ?? (!!S.q || !html);
+  const open = S.open.pending ?? (!!S.q || acts || !html); // Saved (acts): your own list is never folded
   return `${html}<div class="${html ? "more" : ""}"><button type="button" class="sec-b" data-fold="pending" aria-expanded="${open}">Can't say yet<small>${by.unknown.length}</small>${CHEV}</button>${open ? `<ul class="list">${by.unknown.map((x) => rowHtml(x, { acts })).join("")}</ul>` : ""}</div>`;
 }
 /** What this city covers, at the end of the list. */
@@ -1279,7 +1344,7 @@ function coverage() {
 function dropRows(shown) {
   // Where nothing is known to be hard yet (a new city), every known release counts.
   const any = !DATA.venues.some((v) => { const vw = view(v); return vw.score >= 3 || (vw.score == null && looksHard(v)); });
-  return shown.filter((x) => any || S.saved.has(x.v.slug) || x.vw.score >= 3 || x.hard)
+  return shown.filter((x) => any || isSaved(x.v) || x.vw.score >= 3 || x.hard)
     .map((x) => ({ ...x, d: sureDrop(x.v) })).filter((x) => x.d)
     .sort((a, b) => a.d.mins - b.d.mins || b.vw.sortKey - a.vw.sortKey || (b.hard?.k || 0) - (a.hard?.k || 0));
 }
@@ -1295,8 +1360,11 @@ function sections(shown) {
     pendingOpen: S.open.pending ?? (auto && !S.date) };
 }
 
+/** The list in the order it's shown, folded parts included: what next and previous on the card go through. */
+let listed = [], order = [];
 function renderList(shown) {
   const sec = sections(shown), { visible, top, easy, tough, pending } = sec;
+  listed = S.sort === "hard" ? [top, tough, easy, pending].flat() : visible;
   const total = DATA.venues.length, narrowed = S.q || filterCount() || visible.length < shown.length;
   // A count only when something narrows the list; what the cuisine or price filter can't judge is said there.
   const unknown = [];
@@ -1319,22 +1387,28 @@ function renderList(shown) {
   const clear = `<button class="btn ghost" type="button" data-empty="clear">${S.q && !filterCount() ? "Clear search" : "Clear filters"}</button>`;
   let html = "";
   if (S.tab === "drops") {
-    const xs = dropRows(shown);
+    const xs = listed = dropRows(shown);
     html = xs.length ? `<h2 class="${S.date ? "sec-h" : "sr"}">${S.date ? `Tables for ${esc(prettyDate(S.date))}` : "New tables open"}</h2>${dropsHtml(xs)}`
       : none(S.date ? `No known drops left for ${esc(prettyDate(S.date))}.` : "No known drop times yet for the hard ones here.", S.q || filterCount() ? clear : "");
   } else if (S.tab === "saved") {
     // What needs you next comes first: releases by the clock, then the ones to book ahead.
-    const all = visible.map((x) => ({ ...x, d: sureDrop(x.v) })), part = (title, xs, opts) => (xs.length ? `<h2 class="sec-h">${title}</h2><ul class="list">${xs.map((x) => rowHtml(x, { acts: true, ...opts(x) })).join("")}</ul>` : "");
+    // Every city's, in one list: this one's from the page, the others' looked up when this tab is first opened.
+    const far = savedElsewhere(), mine = far.venues.length ? sorted([...visible.map((x) => x.v), ...far.venues.filter(matches)]) : visible;
+    const all = mine.map((x) => ({ ...x, d: sureDrop(x.v) })), part = (title, xs, opts) => (xs.length ? `<h2 class="sec-h">${title}</h2><ul class="list">${xs.map((x) => rowHtml(x, { acts: true, ...opts(x) })).join("")}</ul>` : "");
     const next = all.filter((x) => x.d && !(x.vw.score <= 5 && x.vw.score != null)).sort((a, b) => a.d.mins - b.d.mins), book = all.filter((x) => x.vw.score != null && x.vw.score <= 5);
     const rest = all.filter((x) => !next.includes(x) && !book.includes(x));
-    if (S.date && all.length) html = answersHtml(visible, true);
+    listed = [...next, ...book, ...rest];
+    if (S.date && all.length) html = answersHtml(mine, true);
     else if (all.length) html = part("Opening next", next, (x) => ({ sub: `<b>${esc(dinner(x.d))}</b>${esc(subLine(x.v))}`, right: cdHtml(x.v, x.d), slim: true }))
       + part("Book ahead", book, (x) => ({ sub: x.vw.score === 1 ? `<b>Easy, a few days ahead</b>${esc(subLine(x.v))}` : undefined })) + part("Opening time not known yet", rest, () => ({}));
-    else if (S.saved.size) html = none("No saved restaurant matches.", S.q || filterCount() ? clear : "");
-    else {
+    else if (far.loading) html = "";
+    else if (savedCount() && !far.failed.length) html = none("No saved restaurant matches.", S.q || filterCount() ? clear : "");
+    else if (!savedCount()) {
       const ideas = sorted(DATA.venues).filter((x) => x.hard || x.vw.score >= 2).map((x) => ({ ...x, d: sureDrop(x.v) })).sort((a, b) => !!b.d - !!a.d).slice(0, 4);
-      html = `<h2 class="sec-h">Keep an eye on the ones you want</h2><p class="lead-p">Tap ☆ and they're listed here, with what opens next on top.</p>${ideas.length ? `<h3 class="sec-h">Start with one of these</h3><ul class="list">${ideas.map((x) => rowHtml(x, { acts: true, slim: true })).join("")}</ul>` : ""}`;
+      html = `<h2 class="sec-h">Keep an eye on the ones you want</h2><p class="lead-p">Tap ☆ and they're listed here, with what opens next on top. All cities share one list.</p>${ideas.length ? `<h3 class="sec-h">Start with one of these</h3><ul class="list">${ideas.map((x) => rowHtml(x, { acts: true, slim: true })).join("")}</ul>` : ""}`;
     }
+    if (far.loading) html += `<p class="foot" role="status">Loading your saved restaurants in ${esc(far.loading)}…</p>`;
+    if (far.failed.length) html += `<div class="empty"><p>Couldn't load your saved restaurants in ${esc(far.failed.map(townName).join(" and "))}.</p><button class="btn ghost" type="button" data-empty="retry">Try again</button></div>`;
   } else if (S.date && visible.length) {
     html = answersHtml(visible);
   } else if (S.sort !== "hard" && visible.length) {
@@ -1364,12 +1438,59 @@ function renderList(shown) {
     if (!visible.length) {
       html = !total ? none("No restaurants here yet. Check back soon.")
         : shown.length ? none("None in this part of the map.", `<button class="btn ghost" type="button" data-empty="inview">Show all ${shown.length}</button>`)
-        : none(S.q ? `Nothing matches “${esc(S.q)}”.` : "Nothing matches.", clear);
+        : none(S.q ? `Nothing ${filterCount() ? "" : `in ${esc(TOWN)} `}matches “${esc(S.q)}”.` : "Nothing matches.", clear);
     }
-    html += coverage();
+    html += (S.q ? awayHtml() : "") + coverage();
   }
   $("results").innerHTML = html;
+  if (!S.sel || !order.includes(S.sel)) order = [...new Set(listed.filter((x) => !x.v.city).map((x) => x.v.slug))]; // stays put while a card is open
+  syncStep();
 }
+
+// ---------------------------------------------------------------- the other cities
+/** A city's page (the Worker's own copy uses ?city=), with the chosen date and, if given, a restaurant open. */
+function cityHref(id, slug) {
+  const p = new URLSearchParams(), own = /\/rezscore\//.test(location.pathname);
+  if (!own) p.set("city", id);
+  if (S.date) p.set("date", S.date);
+  return `${own ? `../${id}/` : location.pathname}${String(p) ? `?${p}` : ""}${slug ? `#${encodeURIComponent(slug)}` : ""}`;
+}
+// Names: every restaurant in every city, [slug, name, score]; fetched once, when the search is first used.
+let NAMES = null, namesAsked = false;
+function loadNames() {
+  if (namesAsked) return;
+  namesAsked = true;
+  fetch(`${API_BASE}/api/names`).then((r) => (r.ok ? r.json() : Promise.reject())).then(({ names }) => {
+    NAMES = Object.entries(names).filter(([c]) => c !== CITY).flatMap(([city, list]) => list.map(([slug, name, label]) => ({ city, slug, name, label })));
+    if (S.q && DATA) { renderList(matching()); suggest(); }
+  }).catch(() => { namesAsked = false; }); // next time
+}
+/** How well a name fits what's typed: 3 starts with it, 2 a word does, 1 it's in there, 0 not. */
+function fits(name, q) {
+  const n = plain(name);
+  return n.startsWith(q) ? 3 : n.includes(` ${q}`) ? 2 : n.includes(q) ? 1 : 0;
+}
+const byName = (xs, q, max) => xs.map((x) => [fits(x.name, q), x]).filter(([f]) => f).sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name)).slice(0, max).map(([, x]) => x);
+const awayMatches = (max) => { const q = plain(S.q.trim()); return q.length < 2 || !NAMES ? [] : byName(NAMES, q, max); };
+const awayMark = (x) => (x.label != null ? markHtml({ score: num(x.label), label: x.label }, "sm") : '<span class="ring" style="--f:0" role="img" aria-label="No score yet"></span>');
+function awayHtml() {
+  const xs = awayMatches(6);
+  return xs.length ? `<h2 class="sec-h">In other cities</h2><ul class="list">${xs.map((x) => `<li><a class="row slim" href="${esc(cityHref(x.city, x.slug))}"><span><span class="nm">${esc(x.name)}</span><span class="sub">${esc(townName(x.city))}</span></span>${awayMark(x)}</a></li>`).join("")}</ul>` : "";
+}
+// Saved restaurants elsewhere: their city's scores, fetched only when the Saved tab is open and that city has some.
+const FAR = {}; // city → "loading" | "failed" | [venues]
+function savedElsewhere() {
+  const need = Object.keys(SAVED).filter((c) => c !== CITY && SAVED[c].size);
+  for (const c of need) if (!FAR[c]) {
+    FAR[c] = "loading";
+    getScores(API_BASE, c).then((d) => { FAR[c] = tidyVenues(d).map((v) => ({ ...v, city: c })); }).catch(() => { FAR[c] = "failed"; })
+      .finally(() => { if (S.tab === "saved") render({ keepMapView: true, card: false }); });
+  }
+  return { venues: need.flatMap((c) => (Array.isArray(FAR[c]) ? FAR[c].filter(isSaved) : [])),
+    loading: need.filter((c) => FAR[c] === "loading").map(townName).join(" and "), failed: need.filter((c) => FAR[c] === "failed") };
+}
+/** A restaurant by slug, here or (from the Saved tab) in another city. */
+const venueOf = (slug, city) => (city ? [].concat(FAR[city] || []) : DATA.venues).find((v) => v.slug === slug);
 
 // ---------------------------------------------------------------- map
 // MapLibre on OpenFreeMap's tiles (no key), drawn like the home page's little maps: white land, teal water, pale
@@ -1677,9 +1798,10 @@ function reminder(v, d) {
 }
 
 // ---------------------------------------------------------------- restaurant card
-function toggleSave(slug) {
-  if (S.saved.has(slug)) S.saved.delete(slug); else S.saved.add(slug);
-  storeSaved();
+function toggleSave(slug, city = CITY) {
+  const set = SAVED[city];
+  if (set.has(slug)) set.delete(slug); else set.add(slug);
+  storeSaved(city);
   render({ keepMapView: true });
 }
 
@@ -1712,7 +1834,7 @@ function renderDetail() {
   document.body.classList.toggle("card", !!v);
   if (!v) { if (shownSlug || !box.hidden) closeCard(box); shownSlug = null; return; }
   box.style.transform = box.style.transition = "";
-  if (shownSlug !== v.slug) box.classList.remove("tall");
+  if (shownSlug !== v.slug && !stepping) box.classList.remove("tall");
   const vw = view(v), hard = vw.score == null ? looksHard(v) : null;
   const [head, line] = verdict(v, vw, hard);
   // Behind "Why this score?": one fact a line.
@@ -1728,7 +1850,7 @@ function renderDetail() {
     PRICE(v.price) ? fact("Price", PRICE(v.price)) : "",
     (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : "",
     pi && nextText(pi.next) ? fact("Next check", esc(nextText(pi.next).replace(/^Next look: |\.$/g, "").replace(/^./, (c) => c.toUpperCase()))) : ""].join("");
-  const saved = S.saved.has(v.slug), d = dropFor(v);
+  const saved = isSaved(v), d = dropFor(v);
   const scroll = shownSlug === v.slug ? box.scrollTop : 0;
   // What the list doesn't show: when tables open next, and how nights and seating areas differ.
   const other = S.day === "fs" ? "wd" : "fs", vo = view(v, other), sm = (l) => markHtml({ score: num(l), label: l }, "sm");
@@ -1746,8 +1868,9 @@ function renderDetail() {
       <button class="${wait ? "btn main" : "nx-b"}" type="button" id="detail-cal" aria-haspopup="dialog">${icon(ICON.bell)}Remind me</button></div>` : "";
   box.innerHTML = `
     <div class="d-bar" id="d-bar"><span class="grab" aria-hidden="true"></span>
-      <button class="ctl quiet" type="button" id="detail-close" aria-label="Close and go back to the list" style="width:auto;border-color:transparent;padding:0 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg><span>Back</span></button></div>
-    <div class="d-body">
+      <button class="ctl quiet" type="button" id="detail-close" aria-label="Close and go back to the list" style="width:auto;border-color:transparent;padding:0 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg><span>Back</span></button>
+      <div class="d-step"><button class="ctl round" type="button" id="d-prev" data-step="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></button><button class="ctl round" type="button" id="d-next" data-step="1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button></div></div>
+    <div class="d-body${stepping && shownSlug ? (stepping > 0 ? " next" : " prev") : ""}">
       <div class="d-head"><div><h2 id="detail-title" tabindex="-1">${esc(v.name)}</h2>${subLine(v) ? `<div class="where">${esc(subLine(v))}</div>` : ""}</div>${vw.score != null ? markHtml(vw, "big") : ""}</div>
       <p class="verdict">${esc(glue(head))}</p>${line && !(d && vw.score >= 6 && !S.date) ? `<p class="v2">${esc(glue(line))}</p>` : ""}
       ${next}
@@ -1763,7 +1886,7 @@ function renderDetail() {
         <ul class="facts">${facts}</ul><div class="evidence" id="evidence">${evidenceHtml(v)}</div></details>
     </div>`;
   box.hidden = false;
-  if (shownSlug !== v.slug) { box.classList.remove("in"); void box.offsetWidth; box.classList.add("in"); }
+  if (shownSlug !== v.slug) { box.classList.remove("in"); if (!stepping) { void box.offsetWidth; box.classList.add("in"); } }
   shownSlug = v.slug;
   box.scrollTop = scroll;
   if (S.open.why) loadEvidence(v);
@@ -1773,8 +1896,62 @@ function renderDetail() {
   $("detail-cal")?.addEventListener("click", (e) => openRemind(v, e.currentTarget));
   $("detail-zoom")?.addEventListener("click", () => focusPin(v, 14));
   $("why").ontoggle = (e) => { S.open.why = e.target.open; if (S.open.why) { loadEvidence(v); box.classList.add("tall"); } };
+  for (const b of box.querySelectorAll("[data-step]")) b.onclick = () => { step(Number(b.dataset.step)); const to = $(b.id); (to.disabled ? $("detail-title") : to).focus({ preventScroll: true }); };
   dragToClose($("d-bar"), box);
+  swipeCard(box);
   setCover();
+}
+/** The next (1) or previous (-1) restaurant in the list the card was opened from. */
+let stepping = 0;
+function step(by) {
+  const i = order.indexOf(S.sel), to = i < 0 ? null : order[i + by];
+  if (!to) return false;
+  stepping = by;
+  try { select(to); } finally { stepping = 0; }
+  return true;
+}
+function syncStep() {
+  const i = order.indexOf(S.sel);
+  for (const [id, by, word] of [["d-prev", -1, "Previous"], ["d-next", 1, "Next"]]) {
+    const b = $(id), to = i < 0 ? null : order[i + by]; if (!b) continue;
+    const name = to && DATA.venues.find((v) => v.slug === to)?.name;
+    b.disabled = !name; b.setAttribute("aria-label", name ? `${word}: ${name}` : word); b.title = name ? `${word}: ${name}` : "";
+    b.parentElement.hidden = order.length < 2;
+  }
+}
+/** Phones: swipe the card left or right for the next or previous one. It follows the finger, and gives way less where there's no more. */
+function swipeCard(box) {
+  if (box.swipeReady) return;
+  box.swipeReady = true;
+  let x0 = null, y0 = 0, dx = 0, t0 = 0, on = false;
+  const body = () => box.querySelector(".d-body");
+  box.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    x0 = phone() && e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 ? t.clientX : null; // the edges are the browser's own back and forward
+    y0 = t.clientY; dx = 0; on = false; t0 = performance.now();
+  }, { passive: true });
+  box.addEventListener("touchmove", (e) => {
+    if (x0 == null) return;
+    const t = e.touches[0]; dx = t.clientX - x0;
+    if (!on) {
+      if (Math.abs(dx) <= 10) { if (Math.abs(t.clientY - y0) >= 6) x0 = null; return; } // up or down: scrolling or closing
+      if (Math.abs(dx) < 1.3 * Math.abs(t.clientY - y0)) { x0 = null; return; }
+      on = true;
+    }
+    if (e.cancelable) e.preventDefault();
+    const more = order[order.indexOf(S.sel) + (dx < 0 ? 1 : -1)];
+    body().style.transform = `translateX(${dx * (more ? 0.8 : 0.2)}px)`; body().style.opacity = more ? 1 - Math.min(0.6, Math.abs(dx) / 400) : 1;
+  }, { passive: false });
+  const end = () => {
+    if (x0 == null || !on) { x0 = null; return; }
+    x0 = null;
+    const far = Math.abs(dx) > 90 || (Math.abs(dx) > 30 && Math.abs(dx) / (performance.now() - t0) > 0.45);
+    if (far && step(dx < 0 ? 1 : -1)) return;
+    const b = body(), from = b.style.transform;
+    b.style.transform = b.style.opacity = "";
+    if (!reduceMotion) b.animate?.([{ transform: from }, { transform: "none" }], { duration: 200, easing: "ease-out" });
+  };
+  box.addEventListener("touchend", end); box.addEventListener("touchcancel", end);
 }
 /** Phones: pull the card down to close it, from its top bar or from anywhere once it's scrolled to the top. */
 function dragToClose(bar, box) {
@@ -1893,7 +2070,6 @@ function select(slug, { from = "list" } = {}) {
   S.sel = slug;
   if (slug) hideIntro();
   if (slug !== back) S.open.why = false;
-  history.replaceState(null, "", slug ? `#${encodeURIComponent(slug)}` : location.pathname + location.search);
   render({ keepMapView: true });
   const v = DATA.venues.find((x) => x.slug === slug);
   if (v) {
@@ -1904,9 +2080,56 @@ function select(slug, { from = "list" } = {}) {
     setCover(); setHover(null);
     if (camera && mapReady) map.easeTo({ ...camera, duration: reduceMotion ? 0 : 600 });
     camera = null;
-    document.querySelector(`.row[data-slug="${CSS.escape(back)}"]`)?.focus({ preventScroll: true });
+    const row = document.querySelector(`.row[data-slug="${CSS.escape(back)}"]`), side = $("side");
+    row?.focus({ preventScroll: true });
+    // After going through several, the list is where the last one is.
+    if (row && (!phone() || S.sheet === "full")) {
+      const r = row.getBoundingClientRect(), b = side.getBoundingClientRect(), head = side.querySelector(".side-h").offsetHeight;
+      if (r.top < b.top + head || r.bottom > b.bottom - 60) side.scrollTop += r.top - b.top - head - 80;
+    }
   }
 }
+
+// ---------------------------------------------------------------- the address and the Back button
+/** This view as an address. Anything in it that isn't ours stays. */
+function viewUrl(sel = S.sel) {
+  const p = new URLSearchParams(location.search), put = (k, v) => (v ? p.set(k, v) : p.delete(k)), all = (k, set) => { p.delete(k); for (const x of [...set].sort()) p.append(k, x); };
+  put("date", S.date); put("tab", S.tab === "hard" ? "" : S.tab); put("sort", S.sort === "hard" ? "" : S.sort); put("q", S.q);
+  put("nights", S.day === "wd" && !S.date ? "week" : ""); put("seat", S.mode === "any" ? "any" : ""); put("score", S.lo !== 1 || S.hi !== 10 ? `${S.lo}-${S.hi}` : "");
+  put("sure", S.conf); put("price", [...S.prices].sort().join("")); all("cuisine", S.cuisines); all("on", S.platforms);
+  put("opens", S.today ? "today" : ""); put("open", S.openOnly ? "1" : "");
+  return `${location.pathname}${String(p) ? `?${p}` : ""}${sel ? `#${encodeURIComponent(sel)}` : ""}`;
+}
+/**
+ * An open restaurant is one step in the browser's history, so Back closes it; everything else only updates the address.
+ * Called after every change: brings the history in line with what's on screen.
+ */
+let leaving = false;
+function syncUrl() {
+  const v = S.sel && DATA.venues.find((x) => x.slug === S.sel);
+  document.title = v ? `${v.name}, RezScore ${TOWN}` : TITLE;
+  if (leaving) return; // a step back is under way: settled when it arrives
+  const url = viewUrl(), step = !!history.state?.card;
+  try {
+    if (S.sel && !step) { history.replaceState(null, "", viewUrl(null)); history.pushState({ card: true }, "", url); }
+    else if (!S.sel && step) { leaving = true; history.back(); }
+    else if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", url);
+  } catch { /* some browsers limit how often: the next change catches up */ }
+}
+addEventListener("popstate", () => {
+  if (!DATA) return;
+  if (leaving) { leaving = false; return syncUrl(); }
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  let slug = ""; try { slug = decodeURIComponent(location.hash.slice(1)); } catch { /* not one of ours */ }
+  const to = DATA.venues.some((v) => v.slug === slug) ? slug : null;
+  if (to !== S.sel) select(to); else syncUrl();
+});
+// Back from another city can show this page as it was left: what was saved meanwhile has to be added.
+addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  for (const c of Object.keys(SAVED)) { SAVED[c].clear(); for (const x of loadSaved(c)) SAVED[c].add(x); }
+  if (DATA) render({ keepMapView: true });
+});
 
 // ---------------------------------------------------------------- render
 function render({ keepMapView = false, card = true } = {}) {
@@ -1918,6 +2141,7 @@ function render({ keepMapView = false, card = true } = {}) {
   updateFilterButton(shown.length);
   syncFilters();
   if (!keepMapView) fitToResults(shown);
+  syncUrl();
 }
 
 // ---------------------------------------------------------------- pop-ups
@@ -1984,7 +2208,7 @@ $("cal-grid").addEventListener("keydown", (e) => {
   renderCal(d);
 });
 /** The next ten weekends, plus the chosen date if it's another day. Holiday weekends share one button until it's opened. */
-function renderStrip() {
+function renderStrip(glide = false) { // glide only for a date just picked: while a page is arriving, a smooth scroll gets lost
   const today = ptToday(), days = [];
   for (let d = today, end = addDays(today, 70); d < end; d = addDays(d, 1)) if ([5, 6].includes(dowOf(d))) days.push(d);
   if (S.date && !days.includes(S.date)) { days.push(S.date); days.sort(); }
@@ -2001,7 +2225,7 @@ function renderStrip() {
   box.scrollLeft = x;
   // The chosen day stays in sight, with its neighbors.
   const on = box.querySelector('[aria-pressed="true"]'), left = on.offsetLeft - box.offsetLeft;
-  if (left < x + 60 || left + on.offsetWidth > x + box.clientWidth - 60) box.scrollTo({ left: S.date ? left - (box.clientWidth - on.offsetWidth) / 2 : 0, behavior: reduceMotion ? "auto" : "smooth" });
+  if (left < x + 60 || left + on.offsetWidth > x + box.clientWidth - 60) box.scrollTo({ left: S.date ? left - (box.clientWidth - on.offsetWidth) / 2 : 0, behavior: glide && !reduceMotion ? "smooth" : "auto" });
 }
 $("strip").addEventListener("click", (e) => {
   const b = e.target.closest("button");
@@ -2017,7 +2241,8 @@ $("strip").addEventListener("keydown", (e) => {
 });
 function setDate(date) {
   S.date = date || "";
-  renderStrip();
+  try { if (S.date) sessionStorage.setItem(DATE_KEY, S.date); else sessionStorage.removeItem(DATE_KEY); } catch { /* no storage: for this page only */ }
+  renderStrip(!!DATA);
   const nights = $("nights");
   if (S.date) { S.day = dayGroup(S.date); pressGroup("day", S.day); nights.setAttribute("aria-disabled", "true"); }
   else { nights.removeAttribute("aria-disabled"); S.openOnly = false; }
@@ -2109,8 +2334,8 @@ function updateFilterButton(n) {
   $("filters-done").textContent = n === 1 ? "Show 1 restaurant" : `Show ${n} restaurants`;
   for (const b of document.querySelectorAll("[data-tab]")) {
     b.setAttribute("aria-pressed", String(b.dataset.tab === S.tab));
-    if (b.dataset.tab === "saved") b.innerHTML = `Saved${S.saved.size ? `<small>${S.saved.size}</small>` : ""}`;
   }
+  $("saved-n").hidden = !savedCount(); $("saved-n").textContent = savedCount();
 }
 function resetFilters() {
   if (!S.date) S.day = "fs";
@@ -2126,32 +2351,74 @@ for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => {
   S.tab = b.dataset.tab; if (S.sel) select(null); render({ keepMapView: S.tab !== "saved" }); $("side").scrollTop = 0; if (phone() && S.sheet === "peek") setSheet("half");
 };
 function setInView(on) { S.inView = on; render({ keepMapView: true }); }
-let qTimer = null;
-$("q").addEventListener("input", (e) => {
+// ---------------------------------------------------------------- search
+let qTimer = null, at = -1; // at: the suggestion picked with the arrow keys
+function search(q) {
   clearTimeout(qTimer);
-  qTimer = setTimeout(() => {
-    S.q = e.target.value.trim().toLowerCase();
-    if (!DATA) return;
-    if (S.q) { S.tab = "hard"; S.inView = false; } // a search looks everywhere, not just in the open tab or on this part of the map
-    if (S.sel) select(null); // the results are under the card
-    $("side").scrollTop = 0;
-    render();
-    $("q").focus();
-  }, 150);
+  S.q = q.trim().toLowerCase();
+  if (!DATA) return;
+  if (S.q) { S.tab = "hard"; S.inView = false; } // a search looks everywhere, not just in the open tab or on this part of the map
+  if (S.sel) select(null); // the results are under the card
+  $("side").scrollTop = 0;
+  render();
+}
+/** Wide screens: a short list under the search to jump straight to a restaurant. */
+function suggest() {
+  const box = $("sugg"), q = plain($("q").value.trim()), on = q && DATA && !phone() && document.activeElement === $("q");
+  const here = on ? byName(DATA.venues, q, 6) : [], away = on && q.length > 1 && NAMES ? byName(NAMES, q, here.length > 3 ? 2 : 4) : [];
+  at = Math.min(at, here.length + away.length - 1);
+  const opt = (i, tag, inner) => `<${tag} class="o${i === at ? " at" : ""}" role="option" id="sugg-${i}" aria-selected="${i === at}" ${inner}</${tag.split(" ")[0]}>`;
+  box.innerHTML = here.map((v, i) => { const vw = view(v); return opt(i, "div", `data-go="${esc(v.slug)}"><span><b>${esc(v.name)}</b><small>${esc(subLine(v))}</small></span>${vw.score != null ? markHtml(vw, "sm") : ringHtml(v)}`); }).join("")
+    + (away.length ? `<div class="h" role="presentation">In other cities</div>` : "")
+    + away.map((x, i) => opt(here.length + i, "a", `tabindex="-1" href="${esc(cityHref(x.city, x.slug))}"><span><b>${esc(x.name)}</b><small>${esc(townName(x.city))}</small></span>${awayMark(x)}`)).join("");
+  box.hidden = !(here.length + away.length);
+  $("q").setAttribute("aria-expanded", String(!box.hidden));
+  if (at >= 0 && !box.hidden) $("q").setAttribute("aria-activedescendant", `sugg-${at}`); else $("q").removeAttribute("aria-activedescendant");
+}
+/** Straight to a restaurant: the search has done its work, so it's cleared and the full list is behind the card. */
+function jump(slug) {
+  $("q").value = ""; $("q").blur();
+  search("");
+  select(slug);
+}
+$("q").addEventListener("input", (e) => {
+  at = -1; loadNames(); suggest();
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { search(e.target.value); $("q").focus(); }, 150);
 });
-$("q").addEventListener("focus", () => { if (phone() && !S.sel) setSheet("full"); }); // the results stay above the keyboard
+$("q").addEventListener("focus", () => { loadNames(); suggest(); if (phone() && !S.sel) setSheet("full"); }); // the results stay above the keyboard
+$("q").addEventListener("blur", () => { at = -1; suggest(); });
 $("q").addEventListener("keydown", (e) => {
+  const opts = $("sugg").hidden ? [] : [...$("sugg").querySelectorAll(".o")], move = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (move && opts.length) { e.preventDefault(); at = at < 0 && move < 0 ? opts.length - 1 : at + move >= opts.length ? -1 : Math.max(-1, at + move); suggest(); $(`sugg-${at}`)?.scrollIntoView({ block: "nearest" }); return; }
+  if (e.key === "Escape" && opts.length) { e.stopPropagation(); e.preventDefault(); $("sugg").hidden = true; $("q").setAttribute("aria-expanded", "false"); return; }
   if (e.key !== "Enter" || !DATA) return;
-  clearTimeout(qTimer); S.q = e.target.value.trim().toLowerCase();
-  const first = matching()[0];
-  if (S.q && first) { e.target.blur(); select(first.v.slug); }
+  clearTimeout(qTimer);
+  if (opts[at]) return opts[at].href ? opts[at].click() : jump(opts[at].dataset.go);
+  const first = opts.find((o) => o.dataset.go)?.dataset.go;
+  if (first) return jump(first);
+  S.q = e.target.value.trim().toLowerCase();
+  const hit = S.q && matching()[0];
+  if (hit) { e.target.blur(); select(hit.v.slug); }
 });
+$("sugg").addEventListener("mousedown", (e) => e.preventDefault()); // keeps the search focused, so the list is still there for the click
+$("sugg").addEventListener("click", (e) => { const o = e.target.closest("[data-go]"); if (o) jump(o.dataset.go); });
+// ---------------------------------------------------------------- city
+$("city-btn").onclick = (e) => {
+  const tick = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>';
+  $("city-list").innerHTML = TOWNS.map(([id, name]) => `<a href="${esc(cityHref(id))}"${id === CITY ? ' aria-current="page"' : ""}>${esc(name)}${id === CITY ? tick : ""}</a>`).join("")
+    + (/\/rezscore\//.test(location.pathname) ? '<a class="all" href="../">All cities on a map</a>' : "");
+  $("city-btn").setAttribute("aria-expanded", "true");
+  openPop($("cities"), e.currentTarget);
+};
+$("cities").addEventListener("close", () => $("city-btn").setAttribute("aria-expanded", "false"));
+$("city-list").addEventListener("click", (e) => { if (e.target.closest("[aria-current]")) { e.preventDefault(); $("cities").close(); } });
 $("side").addEventListener("click", (e) => {
   const act = e.target.closest("[data-star], [data-bell]");
-  if (act?.dataset.bell) return openRemind(DATA.venues.find((v) => v.slug === act.dataset.bell), act);
+  if (act?.dataset.bell) return openRemind(venueOf(act.dataset.bell, act.dataset.city), act);
   if (act) {
     const slug = act.dataset.star;
-    toggleSave(slug);
+    toggleSave(slug, act.dataset.city);
     return document.querySelector(`[data-star="${CSS.escape(slug)}"]`)?.focus({ preventScroll: true });
   }
   const row = e.target.closest("[data-slug]"), fold = e.target.closest("[data-fold]"), empty = e.target.closest("[data-empty]");
@@ -2163,17 +2430,25 @@ $("side").addEventListener("click", (e) => {
     document.querySelector(`[data-fold="${k}"]`)?.focus({ preventScroll: true });
   } else if (empty) {
     if (empty.dataset.empty === "inview") setInView(false);
+    else if (empty.dataset.empty === "retry") { for (const c in FAR) if (FAR[c] === "failed") delete FAR[c]; render({ keepMapView: true, card: false }); }
     else if (S.q && !filterCount()) { $("q").value = ""; S.q = ""; render({ keepMapView: true }); }
     else resetFilters();
   }
 });
 // Pointing at a row highlights its pin.
-$("results").addEventListener("mouseover", (e) => { const r = e.target.closest(".row"); setHover(r ? r.dataset.slug : null); });
+$("results").addEventListener("mouseover", (e) => { const r = e.target.closest(".row"); setHover(r?.dataset.slug || null); });
 $("results").addEventListener("mouseleave", () => setHover(null));
-$("results").addEventListener("focusin", (e) => { const r = e.target.closest(".row:focus-visible"); if (r) setHover(r.dataset.slug); });
+$("results").addEventListener("focusin", (e) => { const r = e.target.closest(".row:focus-visible"); if (r) setHover(r.dataset.slug || null); });
 document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || document.querySelector("dialog[open]")) return; if (S.sel) select(null); else hideIntro(); });
-matchMedia("(max-width: 899px)").addEventListener("change", () => { $("side").style.transform = ""; setCover(); if (DATA) render({ keepMapView: true }); });
-renderStrip();
+// ← → on the open card: the previous and next restaurant.
+document.addEventListener("keydown", (e) => {
+  const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!by || !S.sel || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || document.querySelector("dialog[open]") || e.target.closest?.("input, select, [role=slider], .maplibregl-map")) return;
+  if (step(by)) e.preventDefault();
+});
+matchMedia("(max-width: 899px)").addEventListener("change", () => { placeTabs(); $("side").style.transform = ""; setCover(); if (DATA) render({ keepMapView: true }); });
+$("q").value = S.q;
+if (S.date) setDate(S.date); else renderStrip();
 setCover();
 addEventListener("resize", () => setCover());
 // The longest hint that fits the box.
@@ -2191,7 +2466,7 @@ const INTRO_KEY = "rezscore-intro";
 const INTRO_SAY = ["a few days", "under a week", "1–2 weeks", "2–4 weeks", "4+ weeks", "within 2 hours", "within 30 minutes", "within 5 minutes", "within a minute", "within 15 seconds"];
 function introSeen() { try { localStorage.setItem(INTRO_KEY, "1"); } catch { /* private mode: shows again next time */ } }
 function showIntro(asked = false) {
-  const again = asked || location.hash === "#intro";
+  const again = asked || askIntro;
   let seen = false; try { seen = !!localStorage.getItem(INTRO_KEY); } catch { /* private mode */ }
   if ((S.sel && !asked) || (!again && (seen || !DATA.venues.some((v) => view(v, "fs").score != null)))) return;
   const box = $("intro"), bars = $("intro-bars"), [cool, hot] = box.querySelectorAll(".i-half div"), text = ["days to 4+ weeks", "2 hrs to 15 sec"];
@@ -2282,23 +2557,30 @@ function setupFilters() {
 setInterval(() => { if (DATA && !document.hidden && !document.querySelector("dialog[open]") && !$("results").contains(document.activeElement)) render({ keepMapView: true, card: false }); }, 60e3);
 
 // ---------------------------------------------------------------- load
-const getScores = (base) => fetch(`${base}/api/scores?city=${encodeURIComponent(CITY)}`).then((r) => {
+const getScores = (base, city = CITY) => fetch(`${base}/api/scores?city=${encodeURIComponent(city)}`).then((r) => {
   if (!r.ok) throw new Error(String(r.status));
   return r.json();
 });
+/** A city's restaurants with tidy cuisine and neighborhood names. */
+function tidyVenues(d) {
+  const short = (d.city || "").replace(/^Greater /, "");
+  for (const v of d.venues) { v.kind = tidyCuisine(v.cuisine); v.place = tidyPlace(v.neighborhood, short); }
+  return d.venues;
+}
+const TOWN = townName(CITY), TITLE = `RezScore ${TOWN} — How fast tables go, and when they drop`;
+$("city-name").textContent = TOWN;
 // If the map can't run (blocked, offline, no graphics support), the list still works and the map area says so.
 try { initMap(); } catch (e) { map = null; mapOff(); console.warn("map unavailable", e); }
 // The pins are drawn with the page's own number font, so it has to be there first (or 1.5 s, whichever comes sooner).
 Promise.race([document.fonts?.load('800 17px "Bricolage Grotesque"', "0123456789+").catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]).then(() => { fontIn = true; pinsIn(); });
 getScores(API_BASE).then((d) => {
-  const short = (d.city || "").replace(/^Greater /, "");
-  for (const v of d.venues) { v.kind = tidyCuisine(v.cuisine); v.place = tidyPlace(v.neighborhood, short); }
+  tidyVenues(d);
   DATA = d;
-  $("city-name").textContent = d.city || "";
-  if (short) document.title = `RezScore ${short} — How fast tables go, and when they drop`;
+  // Filters from the address that this city doesn't have would hide everything.
+  for (const [set, k] of [[S.cuisines, "kind"], [S.platforms, "platform"], [S.prices, "price"]]) for (const x of [...set]) if (!d.venues.some((v) => v[k] === x)) set.delete(x);
   setupFilters();
   renderStrip();
-  const hash = decodeURIComponent(location.hash.slice(1));
+  let hash = ""; try { hash = decodeURIComponent(location.hash.slice(1)); } catch { /* not one of ours */ }
   if (hash && d.venues.some((v) => v.slug === hash)) select(hash); else render();
   setTimeout(() => showIntro(), 700); // once the page has settled
   if (map && !VIEW && d.center) map.jumpTo({ center: [d.center.lon, d.center.lat] });
