@@ -100,7 +100,6 @@
 
     footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; color: var(--muted); font-size: .86rem; }
     footer [hidden] { display: none; } footer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--ink); text-underline-offset: 3px; }
-    footer i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 
     @media (max-width: 900px) {
       body { padding: 12px 16px 18px; gap: 12px; }
@@ -181,8 +180,7 @@
   </main>
 
   <footer id="key">
-    <span class="live" hidden>Each dot is a restaurant, colored by its score</span>
-    <span class="live" hidden><i style="background:var(--none)"></i>Not scored yet</span>
+    <span class="live" hidden>Gray dots aren’t scored yet</span>
     <a href="seattle/#how">How scores work</a>
   </footer>
 

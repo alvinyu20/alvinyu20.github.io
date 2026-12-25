@@ -173,6 +173,7 @@
     .sec-h { font-family: var(--display); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; padding: 18px 20px 4px; }
     .sec-h small { font-family: var(--body); font-weight: 500; font-size: 0.86rem; color: var(--muted); letter-spacing: 0; margin-left: 2px; }
     .lead-p { margin: 0; padding: 0 20px 6px; color: var(--muted); font-size: 0.92rem; }
+    .lead-p.start { padding-top: 18px; }
     .sec-h + .none { margin: 0; padding: 0 20px 8px; color: var(--muted); font-size: 0.9rem; }
     /* The quiet groups: one line each, until opened. */
     .sec-b { display: flex; align-items: center; width: calc(100% - 20px); margin: 0 10px; border: 0; border-radius: 12px; background: none; text-align: left; padding: 13px 10px; font-weight: 600; color: var(--muted); }
@@ -279,7 +280,6 @@
     .cmp li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 36px; font-weight: 600; font-size: 0.94rem; }
     .cmp li > small { font-weight: 500; font-size: 0.86rem; color: var(--muted); }
     .cmp li.gap { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-    .cmp .same { font-weight: 500; color: var(--muted); }
     .meas { display: flex; justify-content: space-between; margin-top: 20px; font-size: 0.88rem; color: var(--muted); } .meas b { font-weight: 600; color: var(--ink); }
     .v2 { margin: 8px 0 0; color: var(--muted); font-size: 0.98rem; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--btn); background: var(--btn); color: var(--btn-ink); text-decoration: none; font-weight: 700; padding: 0 18px; border-radius: 12px; font-size: 0.94rem; }
@@ -290,7 +290,6 @@
     .acts { display: flex; gap: 6px; margin-top: 8px; }
     .acts > * { flex: 1; display: grid; justify-items: center; gap: 5px; border: 0; border-radius: 12px; background: none; padding: 11px 4px 9px; font-size: 0.82rem; font-weight: 600; color: var(--muted); text-decoration: none; }
     .acts > *:hover, .acts > [aria-expanded="true"] { background: var(--soft); color: var(--ink); }
-    .actions { margin-top: 18px; }
     .cal-links { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
     .cal-links .btn { font-size: 0.86rem; padding: 0 10px; }
 
@@ -303,7 +302,6 @@
     .tl-line { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--c) var(--a), var(--tick) var(--b)); }
     .tl-line i { position: absolute; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); }
     .tl-line .t { width: 2px; height: 14px; border-radius: 1px; background: var(--muted); }
-    .tl-line .d { left: 6px; width: 12px; height: 12px; background: var(--c); }
     .tl-line .n { width: 16px; height: 16px; background: var(--panel); border: 4px solid var(--ink); box-shadow: 0 0 0 2px var(--panel); }
     .tl-ax { height: 18px; margin-top: 9px; }
     .tl-ax .g { color: var(--ink); font-weight: 600; }
@@ -401,10 +399,6 @@
     #cities .all { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; color: var(--muted); font-weight: 500; }
     #remind { width: 340px; padding: 14px 16px 16px; } #remind p { margin: 6px 0 14px; color: var(--muted); font-size: 0.94rem; } #remind p b { color: var(--ink); }
     #cal { width: 336px; padding: 14px 16px 16px; overflow-y: auto; }
-    .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 14px; }
-    .quick button { border: 0; border-radius: 11px; background: var(--soft); padding: 8px 12px; text-align: left; font-weight: 600; font-size: 0.9rem; line-height: 1.3; }
-    .quick button:hover { background: var(--line); }
-    .quick small { display: block; font-weight: 500; color: var(--muted); font-size: 0.8rem; }
     .cal-m { display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
     .cal-g { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 4px; text-align: center; }
     .cal-g span { font-size: 0.76rem; color: var(--muted); padding: 6px 0; }
@@ -474,9 +468,6 @@
     .confs li { display: grid; grid-template-columns: 34px 64px 1fr; align-items: baseline; gap: 8px; }
     .confs .conf { transform: translateY(-2px); }
     .confs li > span:last-child { color: var(--muted); }
-    .defs { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 0; }
-    .defs dt { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
-    .defs dd { margin: 0; }
     .how-list { padding-left: 18px; margin: 0; display: grid; gap: 4px; }
     .dlg details { border-top: 1px solid var(--line); margin-top: 18px; }
     .dlg details + details { margin-top: 0; }
@@ -580,8 +571,6 @@
     @media (max-width: 560px) {
       .dlg { padding: 0 16px 16px; }
       .halves { grid-template-columns: 1fr; }
-      .defs { grid-template-columns: 1fr; gap: 2px; }
-      .defs dd { margin-bottom: 8px; }
       .confs li { grid-template-columns: 34px 1fr; }
       .confs li > span:last-child { grid-column: 2; margin-top: -4px; }
     }
@@ -710,7 +699,6 @@
 
   <dialog class="pop" id="cal" aria-labelledby="cal-title">
     <div class="pop-h"><h2 id="cal-title" tabindex="-1">When are you going?</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
-    <div class="quick" id="cal-quick"></div>
     <div class="cal-m"><button class="x" type="button" id="cal-prev" aria-label="Previous month">‹</button><span id="cal-month" aria-live="polite"></span><button class="x" type="button" id="cal-next" aria-label="Next month">›</button></div>
     <div class="cal-g" id="cal-grid"></div>
     <p class="cal-n" id="cal-note"><i></i>Holiday period: tables can go faster than the scores say.</p>
@@ -794,27 +782,19 @@
       </ul>
       <p class="note">Evidence older than 4 weeks drops a level. When a score changes, the restaurant's card shows what it was before.</p>
       </details>
-      <details><summary>What you'll see on the page</summary>
-      <dl class="defs">
-        <dt>Your date</dt><dd>Pick one and the list says what's still open, what opens later, and what's likely gone.</dd>
-        <dt>The timeline</dt><dd>Runs from the day tables open to dinner. The color lasts as long as tables usually do. Pick a date to see where today falls.</dd>
-        <dt>Fri &amp; Sat, Weeknights</dt><dd>Scored separately. Weeknights are Tue &amp; Wed (other weeknights if it's closed both). A restaurant gets its harder night.</dd>
-        <dt>Best seat, Any seat</dt><dd>Best seat rates the hardest area to get (dining room, bar, counter, patio). Any seat counts every table.</dd>
-        <dt>Likely hard</dt><dd>No score yet, but every table was gone a week or more ahead, or none has been seen at 6:00–7:30 (a few may simply not seat then). The score comes once it's fully measured.</dd>
-        <dt>Not scored yet</dt><dd>Not enough evidence for a number yet. The ring fills as checks come in. The card shows what's decided and which looks are still needed.</dd>
-      </dl>
-      </details>
       <details><summary>How it's measured</summary>
       <ul class="how-list">
         <li>Each night is checked a few days, 1, 2 and 4 weeks ahead, and on release day when it's still gone 4 weeks out.</li>
         <li>Fast restaurants are timed at the minute their tables are released.</li>
         <li>Looks count for 6 weeks and release timings for 60 days, so scores keep up with changes.</li>
+        <li>Fri &amp; Sat and weeknights (Tue &amp; Wed, or others if it's closed then) are scored separately. The harder night counts.</li>
+        <li>Best seat rates the hardest area to get, like a dining room or bar. Any seat counts every table.</li>
+        <li>Likely hard means no score yet, but every table was gone a week or more ahead, or none was seen at 6:00–7:30. A few may not seat then.</li>
         <li>Holiday weeks are left out, so they can be harder than the score says.</li>
       </ul>
       </details>
 
       <footer>Covers Resy, OpenTable, Tock and SevenRooms. RezScore only reads public availability: it never books, holds or resells reservations, and isn't affiliated with any reservation platform. Map © OpenFreeMap, data © OpenStreetMap contributors.</footer>
-      <div class="actions"><button class="btn" type="button" id="how-close">Got it</button></div>
     </div>
   </dialog>
 
@@ -1193,42 +1173,35 @@ function historyText(vw) {
 const CHEV = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
 // ---------------------------------------------------------------- the booking timeline
-const GONE_IN = { "10": "15 seconds", "9": "a minute", "8": "5 minutes", "7": "30 minutes", "6": "2 hours" };
 const LEAD_SAY = { 5: "Usually gone 4 weeks before dinner.", 4: "Tables usually go 2–4 weeks before dinner.", 3: "Tables usually go 1–2 weeks before dinner.",
   2: "Tables usually go 3–7 days before dinner.", 1: "Usually still open 3 days before dinner." };
 const GONE_BY = { 5: "Gone 4 weeks out", 4: "Gone 2 weeks out", 3: "Gone 1 week out", 2: "Gone 3 days out" };
 /**
  * From the day tables open (left) to dinner (right): one line in the score's color that fades out as tables go,
- * straight from the score's own cutoffs, with today marked for the chosen date. Days are spaced by square root,
+ * straight from the score's own cutoffs, with today marked. Only once a date is chosen, and not for 6-10 (Alvin, Dec 24). Days are spaced by square root,
  * so the last week stays readable next to a 60-day window. Spans only: it also sits inside a list row (a button).
  */
 function timelineHtml(v, vw) {
-  if (vw.score == null) return "";
+  if (vw.score == null || vw.score >= 6 || !S.date) return ""; // without a date it repeats the headline; gone on release day is a dot at the left edge
   const r = v.release, W = r ? r.daysOut : null, s = vw.score;
-  const say = s >= 6 ? (GONE_IN[vw.label] ? `Gone within ${GONE_IN[vw.label]} of opening.` : "Gone the same day tables open.") : LEAD_SAY[s];
+  const say = LEAD_SAY[s];
   const D = Math.max(W ?? { 1: 21, 2: 21, 3: 28, 4: 42 }[s] ?? 42, 2);
   const pos = (d) => 100 * (1 - Math.sqrt(Math.min(D, Math.max(0, d)) / D));
   const at = (x, cls, text) => `<b class="${cls}" style="left:${x.toFixed(1)}%">${text}</b>`;
-  let a = 0, b = 3, line = '<i class="d"></i>', start = W ? `Opens ${W} days out` : "Tables open", mid = "";
-  if (s < 6) {
-    const [goneBy, openFrom] = LEAD[s];
-    a = pos(openFrom); b = pos(goneBy); line = "";
-    start = W ? `${W} days out` : "Opens";
-    if (GONE_BY[s]) {
-      line = `<i class="t" style="left:${b.toFixed(1)}%"></i>`;
-      // One label under the point where tables are gone. Near either end it leans inward; close to the left end it takes the first label's place.
-      mid = at(b, b < 44 ? "l g" : b > 62 ? "r g" : "g", GONE_BY[s]);
-      if (b < 30) start = "";
-    }
+  const [goneBy, openFrom] = LEAD[s], a = pos(openFrom), b = pos(goneBy);
+  let line = "", start = W ? `${W} days out` : "Opens", mid = "";
+  if (GONE_BY[s]) {
+    line = `<i class="t" style="left:${b.toFixed(1)}%"></i>`;
+    // One label under the point where tables are gone. Near either end it leans inward; close to the left end it takes the first label's place.
+    mid = at(b, b < 44 ? "l g" : b > 62 ? "r g" : "g", GONE_BY[s]);
+    if (b < 30) start = "";
   }
   let now = "";
-  if (S.date) {
-    const ahead = daysBetween(ptToday(), S.date);
-    if (ahead >= 0) {
-      const early = dateStatus(v, S.date).kind === "notyet", x = early ? 0 : pos(ahead);
-      now = `<span class="tl-now">${at(x, x < 18 ? "l" : x > 82 ? "r" : "", early ? "Not open yet" : ahead === 0 ? "Today" : `Today, ${ahead} day${ahead === 1 ? "" : "s"} before`)}</span>`;
-      if (!early) line += `<i class="n" style="left:clamp(8px, ${x.toFixed(1)}%, calc(100% - 8px))"></i>`;
-    }
+  const ahead = daysBetween(ptToday(), S.date);
+  if (ahead >= 0) {
+    const early = dateStatus(v, S.date).kind === "notyet", x = early ? 0 : pos(ahead);
+    now = `<span class="tl-now">${at(x, x < 18 ? "l" : x > 82 ? "r" : "", early ? "Not open yet" : ahead === 0 ? "Today" : `Today, ${ahead} day${ahead === 1 ? "" : "s"} before`)}</span>`;
+    if (!early) line += `<i class="n" style="left:clamp(8px, ${x.toFixed(1)}%, calc(100% - 8px))"></i>`;
   }
   return `<span class="tl" role="img" aria-label="${esc(`${W ? `Tables open ${W} days ahead. ` : ""}${say}`)}" style="--c:var(--s${s});--a:${a.toFixed(1)}%;--b:${b.toFixed(1)}%">${now}
     <span class="tl-line">${line}</span>
@@ -1466,7 +1439,7 @@ function renderList(shown) {
     else if (savedCount() && !far.failed.length) html = none("No saved restaurant matches.", S.q || filterCount() ? clear : "");
     else if (!savedCount()) {
       const ideas = sorted(DATA.venues).filter((x) => x.hard || x.vw.score >= HARD).map((x) => ({ ...x, d: sureDrop(x.v) })).sort((a, b) => !!b.d - !!a.d).slice(0, 4);
-      html = `<h2 class="sec-h">Keep an eye on the ones you want</h2><p class="lead-p">Tap ☆ and they're listed here, with what opens next on top. All cities share one list.</p>${ideas.length ? `<h3 class="sec-h">Start with one of these</h3><ul class="list">${ideas.map((x) => rowHtml(x, { acts: true, slim: true })).join("")}</ul>` : ""}`;
+      html = `<h2 class="sr">Saved</h2><p class="lead-p start">Tap ☆ on a restaurant to keep it here.</p>${ideas.length ? `<h3 class="sec-h">Start with one of these</h3><ul class="list">${ideas.map((x) => rowHtml(x, { acts: true, slim: true, known: true })).join("")}</ul>` : ""}`;
     }
     if (far.loading) html += `<p class="foot" role="status">Loading your saved restaurants in ${esc(far.loading)}…</p>`;
     if (far.failed.length) html += `<div class="empty"><p>Couldn't load your saved restaurants in ${esc(far.failed.map(townName).join(" and "))}.</p><button class="btn ghost" type="button" data-empty="retry">Try again</button></div>`;
@@ -1913,15 +1886,15 @@ function renderDetail() {
   const vw = view(v), hard = vw.score == null ? looksHard(v) : null;
   const [head, line] = verdict(v, vw, hard);
   // Behind "Why this score?": one fact a line.
-  const nights = S.day === "fs" ? "Fri & Sat" : vw.days ? vw.days.map((d) => DOW[d]).join(" & ") : "Tue & Wed";
+  const nights = vw.days ? vw.days.map((d) => DOW[d]).join(" & ") : "Tue & Wed";
   const fact = (k, val) => `<li><span>${esc(k)}</span><span>${val}</span></li>`;
   const pi = vw.score == null ? progressInfo(v) : null, r = v.release;
   const areas = vw.areas && Object.keys(vw.areas).length > 1 ? Object.entries(vw.areas).sort((a, b) => num(b[1]) - num(a[1])) : [];
-  const facts = [fact("Measured for", `Two, 6:00–7:30 PM, ${esc(nights)}`),
+  const facts = [S.day === "wd" ? fact("Nights", esc(nights)) : "",
     vw.conf ? fact("Confidence", `<span title="${esc(vw.conf.why)}">${confHtml(vw)}${CONF_WORD[vw.conf.level]}</span>`) : "",
     vw.inferred ? fact("Weeknights", "Assumed from Fri & Sat") : "",
     historyText(vw) ? fact("Before", esc(`${vw.history[0].old}, until ${shortDate(vw.history[0].at)}`)) : "",
-    fact("New tables", r?.block ? esc(blockWhen(r)) : r ? esc(`${r.daysOut} days ahead, ${clock(r.time)}${approx(r)}`) : "Time not known yet"),
+    r ? fact("New tables", esc(r.block ? blockWhen(r) : `${r.daysOut} days ahead, ${clock(r.time)}${approx(r)}`)) : "",
     PRICE(v.price) ? fact("Price", PRICE(v.price)) : "",
     (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(bookOn(a.url, S.date))}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : "",
     pi && nextText(pi.next) ? fact("Next check", esc(nextText(pi.next).replace(/^Next look: |\.$/g, "").replace(/^./, (c) => c.toUpperCase()))) : ""].join("");
@@ -1930,11 +1903,11 @@ function renderDetail() {
   // What the list doesn't show: when tables open next, and how nights and seating areas differ.
   const other = S.day === "fs" ? "wd" : "fs", vo = view(v, other), sm = (l) => markHtml({ score: num(l), label: l }, "sm");
   const name = { fs: "Fri & Sat", wd: "Weeknights" };
-  // Only what differs gets a row; what's the same everywhere is said once.
+  // Only what differs gets a row.
   const sameNight = vw.score != null && vo.label === vw.label, sameArea = areas.length > 0 && areas.every(([, l]) => l === areas[0][1]);
-  const cmp = [vw.score != null || vo.score != null ? (sameNight ? [`<li class="same">The same every night${sameArea ? " and in every seating area" : ""}</li>`]
+  const cmp = [vw.score != null || vo.score != null ? (sameNight ? []
       : ["fs", "wd"].map((k) => { const x = k === S.day ? vw : vo; return `<li><span>${esc(name[k])}</span>${x.score != null ? sm(x.label) : "<small>Not scored yet</small>"}</li>`; })) : [],
-    sameArea ? (sameNight ? [] : [`<li class="same">The same in every seating area</li>`]) : areas.map(([a, l], i) => `<li${i ? "" : ' class="gap"'}><span>${esc(a)}</span>${sm(l)}</li>`)].flat().join("");
+    sameArea ? [] : areas.map(([a, l], i) => `<li${i ? "" : ' class="gap"'}><span>${esc(a)}</span>${sm(l)}</li>`)].flat().join("");
   // The main button is the next step: a reminder while tables aren't out, a look for cancellations once they're gone, else the booking page.
   const st = S.date ? dateStatus(v, S.date).kind : null, on = esc(v.platform || "Resy");
   const wait = !!d && (S.date ? st === "notyet" : sure(r) && (vw.score >= 6 || !!hard));
@@ -1955,8 +1928,7 @@ function renderDetail() {
       <a class="btn main${wait ? " ghost" : ""}" id="detail-book" href="${href(v.bookUrl)}" target="_blank" rel="noopener">${wait ? `See it on ${on}` : st === "gone" ? `Look for a cancellation on ${on}` : night ? `Book ${esc(glue(shortDate(night)))} on ${on}` : `Book on ${on}`}</a>
       <div class="acts">
         <button type="button" id="detail-date" aria-haspopup="dialog">${icon('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')}${S.date ? "Change date" : "Pick a date"}</button>
-        <button type="button" id="detail-save" aria-pressed="${saved}">${icon(ICON.star, saved)}${saved ? "Saved" : "Save"}</button>
-        ${v.lat == null || !map || mapFailed || phone() ? "" : `<button type="button" id="detail-zoom">${icon('<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>')}Map</button>`}</div>
+        <button type="button" id="detail-save" aria-pressed="${saved}">${icon(ICON.star, saved)}${saved ? "Saved" : "Save"}</button></div>
       ${cmp ? `<ul class="cmp">${cmp}</ul>` : ""}
       ${timelineHtml(v, vw)}
       <details class="why" id="why"${S.open.why ? " open" : ""}><summary>${vw.score != null ? "Why this score?" : "What's been checked"}${CHEV}</summary>
@@ -1971,7 +1943,6 @@ function renderDetail() {
   $("detail-save").onclick = () => { toggleSave(v.slug); $("detail-save").focus(); };
   $("detail-date").onclick = (e) => openCal(e.currentTarget);
   $("detail-cal")?.addEventListener("click", (e) => openRemind(v, e.currentTarget));
-  $("detail-zoom")?.addEventListener("click", () => focusPin(v, 14));
   $("why").ontoggle = (e) => { S.open.why = e.target.open; if (S.open.why) { loadEvidence(v); box.classList.add("tall"); fence(); } };
   for (const b of box.querySelectorAll("[data-step]")) b.onclick = () => { step(Number(b.dataset.step)); const to = $(b.id); (to.disabled ? $("detail-title") : to).focus({ preventScroll: true }); };
   dragToClose($("d-bar"), box);
@@ -2261,10 +2232,7 @@ function openCal(from) {
   openPop($("cal"), from);
 }
 function renderCal(focus = null) {
-  const today = ptToday(), next = (dw, from) => { let d = from; while (dowOf(d) !== dw) d = addDays(d, 1); return d; };
-  const fri = next(5, today), sat = next(6, today);
-  const quick = [[fri === today ? "Tonight" : "This Friday", fri], [sat === today ? "Tonight" : "This Saturday", sat], ["Next Friday", addDays(fri, 7)], ["Next Saturday", addDays(sat, 7)]];
-  $("cal-quick").innerHTML = quick.map(([t, d]) => `<button type="button" data-date="${d}">${t}<small>${esc(shortDate(d))}</small></button>`).join("");
+  const today = ptToday();
   const first = `${calMonth}-01`, [y, m] = calMonth.split("-").map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
   $("cal-month").textContent = new Date(`${first}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
   $("cal-prev").disabled = calMonth <= today.slice(0, 7);
@@ -2550,18 +2518,19 @@ new ResizeObserver(([e]) => { const w = e.contentRect.width; $("q").placeholder 
 const how = $("how");
 $("how-open").onclick = () => { hideIntro(); how.showModal(); };
 if (location.hash === "#how") how.showModal(); // the home page links here
-$("how-close").onclick = $("how-x").onclick = () => how.close();
+$("how-x").onclick = () => how.close();
 for (const el of document.querySelectorAll("#how .sc")) el.parentElement.insertAdjacentHTML("beforeend", `<em>${WORD[num(el.dataset.s)]}</em>`);
 for (const el of document.querySelectorAll("#how .sc")) el.outerHTML = markHtml({ score: num(el.dataset.s), label: el.dataset.s }, "sm");
 
 // First visit: the picture of the scale, once per browser. Only where there are scores to read. Opening a restaurant,
 // "How scores work" or the ✕ puts it away; the color key brings it back (so does #intro in the address).
-const INTRO_KEY = "rezscore-intro";
+const INTRO_KEY = "rezscore-intro", FROM_HOME = document.referrer.startsWith(location.origin) && /\/rezscore\/$/.test(new URL(document.referrer).pathname);
 const INTRO_SAY = ["a few days", "under a week", "1–2 weeks", "2–4 weeks", "4+ weeks", "within 2 hours", "within 30 minutes", "within 5 minutes", "within a minute", "within 15 seconds"];
 function introSeen() { try { localStorage.setItem(INTRO_KEY, "1"); } catch { /* private mode: shows again next time */ } }
 function showIntro(asked = false) {
   const again = asked || askIntro;
   let seen = false; try { seen = !!localStorage.getItem(INTRO_KEY); } catch { /* private mode */ }
+  if (!again && !seen && FROM_HOME) return introSeen(); // the home page just showed the same bars
   if (how.open || (S.sel && !asked) || (!again && (seen || !DATA.venues.some((v) => view(v, "fs").score != null)))) return;
   const box = $("intro"), bars = $("intro-bars"), [cool, hot] = box.querySelectorAll(".i-half div"), text = ["days to 4+ weeks", "2 hrs to 15 sec"];
   bars.innerHTML = INTRO_SAY.map((_, i) => `<span style="--n:${i + 1};--c:var(--s${i + 1})"><i></i>${i + 1}</span>`).join("");
