@@ -1892,6 +1892,7 @@ function renderDetail() {
   const areas = vw.areas && Object.keys(vw.areas).length > 1 ? Object.entries(vw.areas).sort((a, b) => num(b[1]) - num(a[1])) : [];
   const facts = [S.day === "wd" ? fact("Nights", esc(nights)) : "",
     vw.conf ? fact("Confidence", `<span title="${esc(vw.conf.why)}">${confHtml(vw)}${CONF_WORD[vw.conf.level]}</span>`) : "",
+    v.groups?.[S.day]?.ownTimes ? fact("Times", "Its own dinner times (none at 6:00–7:30)") : "",
     vw.inferred ? fact("Weeknights", "Assumed from Fri & Sat") : "",
     historyText(vw) ? fact("Before", esc(`${vw.history[0].old}, until ${shortDate(vw.history[0].at)}`)) : "",
     r ? fact("New tables", esc(r.block ? blockWhen(r) : `${r.daysOut} days ahead, ${clock(r.time)}${approx(r)}`)) : "",
