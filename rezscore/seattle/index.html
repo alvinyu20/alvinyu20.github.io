@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>RezScore Seattle — How fast tables go, and when they drop</title>
+  <title>RezScore Seattle — Know when to book restaurants that sell out fast</title>
   <meta name="description" content="A map of how hard it is to get a restaurant reservation, and exactly when your date's tables are released.">
   <link rel="icon" href="../img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
@@ -11,12 +11,12 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RezScore">
   <meta property="og:title" content="RezScore Seattle">
-  <meta property="og:description" content="How hard it is to get a table, and when your date's tables are released.">
+  <meta property="og:description" content="See how hard restaurants are to book, from 1 to 10, and when new tables open.">
   <meta property="og:url" content="https://alvinyu20.github.io/rezscore/seattle/">
-  <meta property="og:image" content="https://alvinyu20.github.io/rezscore/img/link-seattle.png">
+  <meta property="og:image" content="https://alvinyu20.github.io/rezscore/img/link-seattle.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Map of restaurants in Seattle">
+  <meta property="og:image:alt" content="Seattle. Know when to book restaurants that sell out fast. Scores run from 1, usually open, to 10, gone in seconds.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffffff">
   <script>
@@ -160,7 +160,7 @@
     .tabs button:hover { color: var(--ink); }
     .tabs button[aria-pressed="true"] { color: var(--ink); }
     .tabs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px; border-radius: 2px 2px 0 0; background: var(--ink); }
-    .tabs svg, .tabs .short { display: none; }
+    .tabs svg { display: none; }
     .tabs small { font-weight: 600; font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
     .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 20px 0; font-size: 0.86rem; color: var(--muted); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -522,7 +522,7 @@
       /* Within the thumb's reach: at the bottom of the screen, over the list and the map (an open restaurant covers it). */
       .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; gap: 0; height: calc(var(--nav) + env(safe-area-inset-bottom)); padding: 0 10px env(safe-area-inset-bottom); background: var(--panel); border-top: 1px solid var(--line); }
       .tabs button { flex: 1; display: grid; grid-template-columns: auto auto; place-content: center; justify-items: center; gap: 3px 0; padding: 4px 0 0; font-size: 0.76rem; line-height: 1; }
-      .tabs svg { display: block; grid-column: 1 / -1; } .tabs .long { display: none; } .tabs .short { display: inline; } .tabs small { font-size: 0.76rem; }
+      .tabs svg { display: block; grid-column: 1 / -1; } .tabs small { font-size: 0.76rem; }
       .tabs button[aria-pressed="true"]::after { display: none; } .tabs button[aria-pressed="true"] { font-weight: 700; } .tabs button[aria-pressed="true"] svg { stroke-width: 2.6; }
       .for2 { padding-top: 18px; } .strip { padding: 4px 20px 8px; } .strip button { height: 48px; } .strip .g { margin-top: 3px; }
       .sugg { display: none; }
@@ -630,7 +630,7 @@
         <div class="strip" id="strip" role="toolbar" aria-label="When are you going?"></div>
         <div class="tabs" id="tabs" role="group" aria-label="Show">
           <button type="button" data-tab="hard" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-5M12 19V9.500M19 19V5"/></svg><span>Hardest</span></button>
-          <button type="button" data-tab="drops" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg><span class="long">Dropping soon</span><span class="short">Drops</span></button>
+          <button type="button" data-tab="drops" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg><span>New tables</span></button>
           <button type="button" data-tab="saved" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.800l-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z"/></svg><span>Saved</span><small id="saved-n" hidden></small></button>
         </div>
       </div>
@@ -1048,6 +1048,7 @@ function advice(v, vw) {
 
 // ---------------------------------------------------------------- your date
 // Lead scores: tables are usually gone by `goneBy` days ahead and usually still there from `openFrom` days.
+const HARD = 3; // scores from here on are "hardest"; 1 and 2 are easy to book (Dec 24)
 const HARD_FROM = { 4: 28, 3: 14, 2: 7 }; // looksHard's k → gone when looked at this many days ahead
 const LEAD = { 1: [0, 3], 2: [3, 7], 3: [7, 14], 4: [14, 28], 5: [28, Infinity] };
 const dayGroup = (date) => ([5, 6].includes(dowOf(date)) ? "fs" : "wd");
@@ -1123,7 +1124,7 @@ function bookFor(v, vw) {
 }
 /** How much of the hard list (scores 2+, or gone a week or more ahead so far) is likely gone for a date: [gone, all]. */
 function hardGone(date) {
-  const day = dayGroup(date), hard = DATA.venues.filter((v) => { const vw = view(v, day); return vw.score != null ? vw.score >= 2 : HARD_FROM[looksHard(v, day)?.k]; });
+  const day = dayGroup(date), hard = DATA.venues.filter((v) => { const vw = view(v, day); return vw.score != null ? vw.score >= HARD : HARD_FROM[looksHard(v, day)?.k]; });
   return [hard.filter((v) => dateStatus(v, date).kind === "gone").length, hard.length];
 }
 const dayWord = (d) => (d === ptToday() ? "today" : d === addDays(ptToday(), 1) ? "tomorrow" : prettyDate(d));
@@ -1172,7 +1173,8 @@ function markHtml(vw, size = "") {
 /** No score yet: a small ring, filled by how much of the measuring is done (nothing until some is). */
 function ringHtml(v) {
   const p = progressInfo(v);
-  return `<span class="ring" style="--f:${Math.round(p.frac * 100)}" role="img" aria-label="No score yet${p.frac ? `: ${esc(p.text)}` : ""}"></span>`;
+  if (!p.frac) return ""; // an empty ring looks like an unticked button
+  return `<span class="ring" style="--f:${Math.round(p.frac * 100)}" role="img" aria-label="No score yet: ${esc(p.text)}"></span>`;
 }
 const subLine = (v) => (v.city ? [townName(v.city), v.kind] : [v.place, v.kind]).filter(Boolean).join(", "); // in another city, which one says more than where in it
 const CONF_N = { low: 1, medium: 2, high: 3 };
@@ -1306,11 +1308,18 @@ setInterval(() => {
 }, 1000);
 
 const TABLES_GO = { 5: "Tables usually go 4+ weeks ahead.", 4: "Tables usually go 2–4 weeks ahead.", 3: "Tables usually go 1–2 weeks ahead.", 2: "Tables usually go 3–7 days ahead." };
+/** The night tables usually last until: everything before it is likely gone. Null when holidays, which nobody measured, sit in between. */
+function goneBefore(v, vw) {
+  const to = bookFor(v, vw), nights = S.day === "fs" ? [5, 6] : vw.days || [2, 3];
+  if (!to) return null;
+  for (let d = addDays(ptToday(), vw.score === 5 ? 28 : LEAD[vw.score][1]); d < to; d = addDays(d, 1)) if (nights.includes(dowOf(d)) && isHoliday(d)) return null;
+  return to;
+}
 /** What to do about it, in one line: which nights to book, or when to be online. HTML. */
 function actHtml(v, vw) {
-  const bold = (t) => `<b>${esc(t)}</b>`, d = vw.score >= 6 ? sureDrop(v) : null, from = bookFor(v, vw);
+  const bold = (t) => `<b>${esc(t)}</b>`, d = vw.score >= 6 ? sureDrop(v) : null, from = goneBefore(v, vw);
   if (d) return `${bold(WHEN[vw.label])}${esc(glue(`opens ${d.day === ptToday() ? "" : `${dayWord(d.day)}, `}${clock(v.release.time)}`))}`;
-  return (from ? bold(`Book for ${shortDate(from)} or later`) : WHEN[vw.label] ? bold(WHEN[vw.label]) : "") + esc(subLine(v));
+  return (from ? bold(`Likely gone before ${shortDate(from)}`) : WHEN[vw.label] ? bold(WHEN[vw.label]) : "") + esc(subLine(v));
 }
 const ICON = {
   star: '<path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.800l-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z"/>',
@@ -1323,9 +1332,9 @@ const icon = (p, fill) => `<svg width="20" height="20" viewBox="0 0 24 24" fill=
  */
 function rowHtml(x, { sub, right, known = false, slim = false, dim = false, acts = false } = {}) {
   const { v, vw, hard } = x, saved = isSaved(v), town = v.city ? ` data-city="${esc(v.city)}"` : "";
-  sub ??= !known && hard ? `<b>Likely hard</b>${esc(subLine(v))}` : (vw.score == null && esc(subLine(v) || hard?.text || "")) || actHtml(v, vw); // in its own section the heading says it
+  sub ??= !known && hard ? `<b>Likely hard</b>${esc(subLine(v))}` : (vw.score == null && esc(subLine(v) || (hard && hard.k !== 3.5 ? hard.text : ""))) || actHtml(v, vw); // in its own section the heading says it
   right ??= vw.score != null ? markHtml(vw) : ringHtml(v);
-  sub = sub?.replace("</b>", "</b> "); // read as separate words
+  sub = sub ? sub.replace("</b>", "</b> ") : v.platform ? `Books on ${esc(v.platform)}` : ""; // words apart for screen readers; no row is only a name
   const bell = acts && (x.d ?? sureDrop(v));
   const [tag, to] = v.city ? ["a", `href="${esc(cityHref(v.city, v.slug))}"`] : ["button", `type="button" data-slug="${esc(v.slug)}"`]; // another city's opens there
   return `<li${acts ? ' class="has-acts"' : ""}><${tag} ${to} class="row${slim || vw.score == null ? " slim" : ""}${dim ? " dim" : ""}">
@@ -1404,7 +1413,7 @@ const TOUGH_FIRST = 8, BARS_FROM = 25; // fewer hard restaurants than this and a
 /** The list's sections, and whether the two long quiet ones are open. */
 function sections(shown) {
   const visible = shown.filter((x) => inMapView(x.v));
-  const top = visible.filter((x) => x.vw.score >= 2), easy = visible.filter((x) => x.vw.score === 1);
+  const top = visible.filter((x) => x.vw.score >= HARD), easy = visible.filter((x) => x.vw.score != null && x.vw.score < HARD);
   const tough = visible.filter((x) => x.hard), pending = visible.filter((x) => x.vw.score == null && !x.hard);
   const auto = !!S.q || S.sort !== "hard" || !!S.date; // a search, another order or a date shows everything it finds
   return { visible, top, easy, tough, pending, easyOpen: S.open.easy ?? (auto || (!(top.length + tough.length) && easy.length <= 12)),
@@ -1416,14 +1425,15 @@ let listed = [], order = [];
 function renderList(shown) {
   const sec = sections(shown), { visible, top, easy, tough, pending } = sec;
   listed = S.sort === "hard" ? [top, tough, easy, pending].flat() : visible;
-  const total = DATA.venues.length, narrowed = S.q || filterCount() || visible.length < shown.length;
+  const total = DATA.venues.length, done = DATA.venues.filter((v) => view(v).score != null).length, narrowed = S.q || filterCount() || visible.length < shown.length;
   // A count only when something narrows the list; what the cuisine or price filter can't judge is said there.
   const unknown = [];
   if (S.cuisines.size) unknown.push(`${DATA.venues.filter((v) => !v.kind).length} have no cuisine listed`);
   if (S.prices.size) unknown.push(`${DATA.venues.filter((v) => !v.price).length} have no price listed`);
   const [gone, all] = S.date && !narrowed ? hardGone(S.date) : [0, 0];
   $("summary").textContent = S.tab === "hard" && narrowed && visible.length ? `${visible.length} of ${total}${unknown.length ? `. ${unknown.join(", ")}` : ""}`
-    : S.tab === "hard" && all >= 5 ? `${gone} of the ${all} hardest are likely gone` : "";
+    : S.tab === "hard" && all >= 5 ? `${gone} of the ${all} hardest are likely gone`
+    : S.tab === "hard" && S.sort === "hard" && !S.date && !narrowed && done && done < total * 0.9 ? `${done} of ${total} scored so far` : "";
   const on = applied(shown.length > visible.length);
   $("applied").innerHTML = on.map((a, i) => `<button type="button" data-off="${i}" aria-label="Remove filter: ${esc(a.text)}">${esc(a.text)}<span aria-hidden="true">✕</span></button>`).join("");
   $("tools").hidden = !$("summary").textContent && !on.length;
@@ -1440,7 +1450,7 @@ function renderList(shown) {
   if (S.tab === "drops") {
     const xs = listed = dropRows(shown);
     html = xs.length ? `<h2 class="${S.date ? "sec-h" : "sr"}">${S.date ? `Tables for ${esc(prettyDate(S.date))}` : "New tables open"}</h2>${dropsHtml(xs)}`
-      : none(S.date ? `No known drops left for ${esc(prettyDate(S.date))}.` : "No known drop times yet for the hard ones here.", S.q || filterCount() ? clear : "");
+      : none(S.date ? `No known opening time for ${esc(prettyDate(S.date))}.` : "No known opening times yet for the hard ones here.", S.q || filterCount() ? clear : "");
   } else if (S.tab === "saved") {
     // What needs you next comes first: releases by the clock, then the ones to book ahead.
     // Every city's, in one list: this one's from the page, the others' looked up when this tab is first opened.
@@ -1455,7 +1465,7 @@ function renderList(shown) {
     else if (far.loading) html = "";
     else if (savedCount() && !far.failed.length) html = none("No saved restaurant matches.", S.q || filterCount() ? clear : "");
     else if (!savedCount()) {
-      const ideas = sorted(DATA.venues).filter((x) => x.hard || x.vw.score >= 2).map((x) => ({ ...x, d: sureDrop(x.v) })).sort((a, b) => !!b.d - !!a.d).slice(0, 4);
+      const ideas = sorted(DATA.venues).filter((x) => x.hard || x.vw.score >= HARD).map((x) => ({ ...x, d: sureDrop(x.v) })).sort((a, b) => !!b.d - !!a.d).slice(0, 4);
       html = `<h2 class="sec-h">Keep an eye on the ones you want</h2><p class="lead-p">Tap ☆ and they're listed here, with what opens next on top. All cities share one list.</p>${ideas.length ? `<h3 class="sec-h">Start with one of these</h3><ul class="list">${ideas.map((x) => rowHtml(x, { acts: true, slim: true })).join("")}</ul>` : ""}`;
     }
     if (far.loading) html += `<p class="foot" role="status">Loading your saved restaurants in ${esc(far.loading)}…</p>`;
@@ -1471,18 +1481,20 @@ function renderList(shown) {
     html += coverage();
   } else {
     if (top.length) html += `<h2 class="sr">Hardest to book</h2>${S.q ? `<div style="height:10px"></div>${listHtml(top)}` : firstHtml(top[0]) + (top.length > 1 ? listHtml(top.slice(1)) : "")}`;
+    // No scores in this city yet: said first, then what there is.
+    const early = !done && pending.length + tough.length > 0 && !narrowed;
+    if (early) html += `<h2 class="sec-h">Scores are on the way</h2><p class="lead-p">${total} restaurants are being measured.</p>`;
     if (tough.length) {
       const cut = S.open.tough || S.q || tough.length <= TOUGH_FIRST + 2 ? tough : tough.slice(0, TOUGH_FIRST);
       html += `<h2 class="sec-h">Likely hard <small>score coming</small></h2>${listHtml(cut, { known: true })}` +
         (cut.length < tough.length ? `<button type="button" class="sec-b" data-fold="tough" aria-expanded="false">${tough.length - cut.length} more${CHEV}</button>` : "");
     }
-    // Nothing hard here yet: lead with what there is, the next known releases and the restaurants closest to a score.
-    if (!html && pending.length && !narrowed) {
+    // Then the next known releases and the restaurants closest to a score.
+    if (early) {
       const drops = dropRows(shown).slice(0, 6), close = pending.filter((x) => x.f > 0).slice(0, 6);
-      html += `<h2 class="sec-h">Scores are on the way</h2><p class="lead-p">${pending.length} restaurants are being measured.</p>`;
       if (drops.length) html += `<h3 class="sec-h">New tables open</h3><div class="mini">${dropsHtml(drops)}</div>`;
       if (close.length) html += `<h3 class="sec-h">Closest to a score</h3>${listHtml(close)}`;
-      if (!drops.length && !close.length && !easy.length && S.open.pending == null) sec.pendingOpen = true; // nothing else to show
+      if (!drops.length && !close.length && !tough.length && S.open.pending == null) sec.pendingOpen = true; // nothing else to show
     }
     const quiet = (easy.length ? fold("easy", sec.easyOpen, "Easy to book", easy) : "") + (pending.length ? fold("pending", sec.pendingOpen, "Not scored yet", pending) : "");
     if (quiet) html += `<div class="${html ? "more" : ""}">${quiet}</div>`;
@@ -1523,7 +1535,7 @@ function fits(name, q) {
 }
 const byName = (xs, q, max) => xs.map((x) => [fits(x.full || x.name, q), x]).filter(([f]) => f).sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name)).slice(0, max).map(([, x]) => x);
 const awayMatches = (max) => { const q = plain(S.q.trim()); return q.length < 2 || !NAMES ? [] : byName(NAMES, q, max); };
-const awayMark = (x) => (x.label != null ? markHtml({ score: num(x.label), label: x.label }, "sm") : '<span class="ring" style="--f:0" role="img" aria-label="No score yet"></span>');
+const awayMark = (x) => (x.label != null ? markHtml({ score: num(x.label), label: x.label }, "sm") : "");
 function awayHtml() {
   const xs = awayMatches(6);
   return xs.length ? `<h2 class="sec-h">In other cities</h2><ul class="list">${xs.map((x) => `<li><a class="row slim" href="${esc(cityHref(x.city, x.slug))}"><span><span class="nm"><span class="t">${esc(x.name)}</span></span><span class="sub">${esc(townName(x.city))}</span></span>${awayMark(x)}</a></li>`).join("")}</ul>` : "";
@@ -2537,6 +2549,7 @@ new ResizeObserver(([e]) => { const w = e.contentRect.width; $("q").placeholder 
 
 const how = $("how");
 $("how-open").onclick = () => { hideIntro(); how.showModal(); };
+if (location.hash === "#how") how.showModal(); // the home page links here
 $("how-close").onclick = $("how-x").onclick = () => how.close();
 for (const el of document.querySelectorAll("#how .sc")) el.parentElement.insertAdjacentHTML("beforeend", `<em>${WORD[num(el.dataset.s)]}</em>`);
 for (const el of document.querySelectorAll("#how .sc")) el.outerHTML = markHtml({ score: num(el.dataset.s), label: el.dataset.s }, "sm");
@@ -2549,7 +2562,7 @@ function introSeen() { try { localStorage.setItem(INTRO_KEY, "1"); } catch { /* 
 function showIntro(asked = false) {
   const again = asked || askIntro;
   let seen = false; try { seen = !!localStorage.getItem(INTRO_KEY); } catch { /* private mode */ }
-  if ((S.sel && !asked) || (!again && (seen || !DATA.venues.some((v) => view(v, "fs").score != null)))) return;
+  if (how.open || (S.sel && !asked) || (!again && (seen || !DATA.venues.some((v) => view(v, "fs").score != null)))) return;
   const box = $("intro"), bars = $("intro-bars"), [cool, hot] = box.querySelectorAll(".i-half div"), text = ["days to 4+ weeks", "2 hrs to 15 sec"];
   bars.innerHTML = INTRO_SAY.map((_, i) => `<span style="--n:${i + 1};--c:var(--s${i + 1})"><i></i>${i + 1}</span>`).join("");
   // One bar: its own words under its half. None (0): both halves in general.
@@ -2649,7 +2662,7 @@ function tidyVenues(d) {
   tidyNames(d.venues, short);
   return d.venues;
 }
-const TOWN = townName(CITY), TITLE = `RezScore ${TOWN} — How fast tables go, and when they drop`;
+const TOWN = townName(CITY), TITLE = `RezScore ${TOWN} — Know when to book restaurants that sell out fast`;
 $("city-name").textContent = TOWN;
 // If the map can't run (blocked, offline, no graphics support), the list still works and the map area says so.
 try { initMap(); } catch (e) { map = null; mapOff(); console.warn("map unavailable", e); }
