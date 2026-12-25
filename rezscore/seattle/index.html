@@ -1008,6 +1008,7 @@ const NTH = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : { 1: "st", 2: "n
 function blockWhen(r) {
   const at = r.time ? `, ${sure(r) ? "" : "around "}${r.time.replace(":00", "")}` : "";
   if (r.dom) return `On the ${r.dom.map(NTH).join(" and ")} of the month${at}`;
+  if (r.nth) return `On the ${{ 1: "first", 2: "second", 3: "third", 4: "fourth", "-1": "last", "-2": "second-to-last" }[r.nth[1]]} ${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][r.nth[0]]} of the month${at}`;
   return r.every === 7 ? `About a week at a time${at}` : "Many dates at once";
 }
 
@@ -1370,7 +1371,7 @@ function answersHtml(xs, acts = false) {
 /** What this city covers, at the end of the list. */
 function coverage() {
   if ((DATA.platforms || []).includes("OpenTable")) return "";
-  return `<p class="foot">Covers Resy and SevenRooms${(DATA.partial || []).includes("OpenTable") ? ", plus some OpenTable favorites" : ""}. More to come.</p>`;
+  return `<p class="foot">Covers Resy and SevenRooms${(DATA.partial || []).length ? `, plus the hardest ones on ${DATA.partial.join(" and ")}` : ""}. More to come.</p>`;
 }
 
 /** The next releases of saved and hard restaurants (for the chosen date, if there is one), soonest first. */
