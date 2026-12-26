@@ -768,10 +768,10 @@ function sorted(list) {
     .sort((a, b) => b.vw.sortKey - a.vw.sortKey || (b.hard?.k || 0) - (a.hard?.k || 0) || (a.vw.score == null ? b.f - a.f : 0) || a.v.name.localeCompare(b.v.name));
 }
 const matching = () => sorted(DATA.venues.filter(matches));
-/** Likely hard ones: those with a next step first. Monthly openings, then daily ones, each by the clock; then the rest, hardest looking first. */
-function byNextStep(xs) {
-  const key = (x) => { const d = knownDrop(x.v); return !d ? [2, 0] : [x.v.release.block ? 0 : 1, d.mins]; };
-  return xs.map((x) => [key(x), x]).sort(([a], [b]) => a[0] - b[0] || a[1] - b[1]).map(([, x]) => x);
+/** Likely hard ones: strongest evidence first; where that's equal, those with a next step (monthly openings, then daily ones, by the clock). */
+function byEvidence(xs) {
+  const key = (x) => { const d = knownDrop(x.v); return [-(x.hard?.k || 0), !d ? 2 : x.v.release.block ? 0 : 1, d?.mins || 0]; };
+  return xs.map((x) => [key(x), x]).sort(([a], [b]) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).map(([, x]) => x);
 }
 
 // ---------------------------------------------------------------- the lists
@@ -791,7 +791,7 @@ const TOUGH_FIRST = 8;
 function rankingHtml() {
   const xs = matching(), total = xs.length;
   const fast = xs.filter((x) => x.vw.score >= 6), slow = xs.filter((x) => x.vw.score >= HARD && x.vw.score < 6), easy = xs.filter((x) => x.vw.score != null && x.vw.score < HARD);
-  const tough = byNextStep(xs.filter((x) => x.hard)), rest = xs.filter((x) => x.vw.score == null && !x.hard);
+  const tough = byEvidence(xs.filter((x) => x.hard)), rest = xs.filter((x) => x.vw.score == null && !x.hard);
   if (!total) return `<div class="empty"><p>No restaurants here yet. Check back soon.</p></div>`;
   const fold = (key, open, title, list) => `<button type="button" class="fold" data-fold="${key}" aria-expanded="${open}">${title} <small>${list.length}</small>${CHEV}</button>${open ? listHtml(list) : ""}`;
   // With a date the ranking keeps its order: only each row's next step changes.
@@ -827,14 +827,14 @@ function mineHtml() {
   const far = savedElsewhere(), xs = sorted([...DATA.venues.filter(isSaved), ...far.venues]);
   let html = "";
   if (xs.length) {
-    const soon = S.date ? [] : byNextStep(xs.filter((x) => knownDrop(x.v) && !(x.vw.score != null && x.vw.score <= 5))).sort((a, b) => knownDrop(a.v).mins - knownDrop(b.v).mins);
+    const soon = S.date ? [] : xs.filter((x) => knownDrop(x.v) && !(x.vw.score != null && x.vw.score <= 5)).sort((a, b) => knownDrop(a.v).mins - knownDrop(b.v).mins);
     html = `<h2 class="sr">Restaurants</h2>${listHtml([...soon, ...xs.filter((x) => !soon.includes(x))])}`;
   } else if (!savedCount()) html = `<p class="lead-p">Tap Remind me on a restaurant and it stays here, with its next step.</p>${secHtml("Start with one of these", ideas())}`;
   if (far.loading) html += `<p class="lead-p" role="status">Loading your restaurants in ${esc(far.loading)}…</p>`;
   if (far.failed.length) html += `<div class="empty"><p>Couldn't load your restaurants in ${esc(far.failed.map(townName).join(" and "))}.</p><button class="btn ghost" type="button" data-empty="retry">Try again</button></div>`;
   return html;
 }
-const ideas = () => { const xs = sorted(DATA.venues); return [...xs.filter((x) => x.vw.score >= HARD), ...byNextStep(xs.filter((x) => x.hard))].slice(0, 4); };
+const ideas = () => { const xs = sorted(DATA.venues); return [...xs.filter((x) => x.vw.score >= HARD), ...byEvidence(xs.filter((x) => x.hard))].slice(0, 4); };
 
 /** While something is typed: whatever matches, best first, then the other cities'. */
 function foundHtml() {
