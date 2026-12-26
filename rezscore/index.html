@@ -116,29 +116,7 @@
     }
     @media (max-width: 900px) and (min-width: 600px) { circle { r: 8px; } circle.on { r: 11px; } .tag-t { font-size: 28px; } }
     @media (prefers-reduced-motion: reduce) { .city .map::after { transition: none; } }
-
-    /* Opening a city: its little map grows into the city page's map, and shrinks back on the way home. Browsers without page transitions just load the page. */
-    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
-    ::view-transition-group(city-map) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3,.7,.1,1); }
-    ::view-transition-image-pair(city-map) { overflow: clip; }
-    ::view-transition-old(city-map), ::view-transition-new(city-map) { width: 100%; height: 100%; object-fit: cover; animation-duration: .4s; }
   </style>
-  <!-- The way back needs the maps in place before the first paint. -->
-  <link rel="expect" href="#key" blocking="render">
-  <script>
-    // The map that grows or shrinks between the two pages is the one of the city being opened or left.
-    (function () {
-      var mark = function (url, transition) {
-        var id = url && (new URL(url).pathname.match(/\/rezscore\/([a-z-]+)\//) || [])[1];
-        var map = id && document.querySelector('.city[data-city="' + id + '"] .map');
-        if (!map || !transition) return;
-        map.style.viewTransitionName = "city-map";
-        transition.finished.finally(function () { map.style.viewTransitionName = ""; });
-      };
-      addEventListener("pageswap", function (e) { mark(e.activation && e.activation.entry.url, e.viewTransition); });
-      addEventListener("pagereveal", function (e) { mark(window.navigation && navigation.activation && navigation.activation.from && navigation.activation.from.url, e.viewTransition); });
-    })();
-  </script>
 </head>
 <body>
   <header>
@@ -193,15 +171,6 @@
       try { localStorage.setItem("rezscore-theme", t); } catch (e) { /* private mode: for this visit */ }
       paint(t);
     };
-
-    // The city page shows this drawing, dots included, until its own map is ready.
-    for (const el of document.querySelectorAll(".city, .cta")) el.addEventListener("click", (e) => {
-      if (!e.target.closest("a")) return;
-      const a = el.dataset.for ? document.querySelector(`.city[data-city="${el.dataset.for}"]`) : el; // the main button opens a city too
-      const svg = a.querySelector("svg").cloneNode(true);
-      svg.querySelector(".tag-t")?.remove(); // the city page writes its own names
-      try { sessionStorage.setItem("rezscore-still", JSON.stringify({ city: a.dataset.city, svg: svg.outerHTML })); } catch (e) { /* no storage: the page just opens */ }
-    });
 
     const NS = "http://www.w3.org/2000/svg";
     const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
