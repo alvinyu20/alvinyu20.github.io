@@ -33,7 +33,7 @@
   <style>
     :root {
       color-scheme: light;
-      --panel: #ffffff; --raise: #ffffff; --ink: #17232a; --muted: #586870; --line: #e1e6e4; --soft: #eef2f0; --tick: #d5dedb; --edge: #84939a;
+      --paper: #eff3f1; --card: 0 1px 2px rgba(23,35,42,.05), 0 6px 20px rgba(23,35,42,.05); --night: #17232a; --panel: #ffffff; --raise: #ffffff; --ink: #17232a; --muted: #586870; --line: #e1e6e4; --soft: #eef2f0; --tick: #d5dedb; --edge: #84939a;
       --land: #ffffff; --water: #c3d6d6; --road: #dde3e1; /* the map, same as the home page's */
       --btn: #17232a; --btn-ink: #ffffff; --focus: #1d6fd1; --shadow: 0 12px 40px rgba(23,35,42,.18), 0 1px 3px rgba(23,35,42,.12);
       /* The scores are the only color on the page. One scale from easy (green) over gold to gone in seconds (dark red); from 4 on each
@@ -46,7 +46,7 @@
     }
     [data-theme="dark"] {
       color-scheme: dark;
-      --panel: #151f24; --raise: #1c282e; --ink: #e9efed; --muted: #9dadb2; --line: #2b3a41; --soft: #212e34; --tick: #37474f; --edge: #72858c;
+      --paper: #10191d; --card: 0 0 0 1px #202d33; --night: #22343c; --panel: #18242a; --raise: #1c282e; --ink: #e9efed; --muted: #9dadb2; --line: #2b3a41; --soft: #212e34; --tick: #37474f; --edge: #72858c;
       --land: #1b272d; --water: #0a3b46; --road: #2f4048;
       --btn: #e9efed; --btn-ink: #17232a; --focus: #7db4f5; --shadow: 0 16px 48px rgba(0,0,0,.55), 0 0 0 1px #26343a;
       --s1: #3b8a64; --s2: #5e9850; --s3: #919c42; --s4: #c89e3b; --s5: #e68f3a;
@@ -55,7 +55,7 @@
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html { scroll-padding: 12px 0 calc(var(--tabs) + 12px); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
-    body { margin: 0; min-height: 100dvh; background: var(--panel); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.4;
+    body { margin: 0; min-height: 100dvh; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.4;
       -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
     button, input { font: inherit; color: inherit; }
     button { cursor: pointer; }
@@ -135,7 +135,7 @@
     @keyframes sk { to { opacity: .45; } }
 
     /* ---------- a restaurant */
-    .detail, .scale { padding: 28px; border-radius: 24px; background: var(--soft); --tick: color-mix(in srgb, var(--muted) 26%, var(--soft)); --line: color-mix(in srgb, var(--muted) 22%, var(--soft)); }
+    .detail, .scale { padding: 28px; border-radius: 24px; }
     .detail, .scale { position: sticky; top: 20px; } .detail { max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
     .d-back { display: none; } .d-x { float: right; margin: -14px -14px 0 8px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; display: grid; place-items: center; color: var(--muted); } .d-x:hover { color: var(--ink); }
     .d-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -214,7 +214,7 @@
       .page { display: block; padding: 12px var(--gut) 28px; } .page h1 { font-size: clamp(1.5rem, 7.3vw, 2rem); }
       .scale { display: none; }
       .row::before { inset: 3px -10px; }
-      .detail { position: static; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: none; --tick: #d5dedb; --line: #e1e6e4; } [data-theme="dark"] .detail { --tick: #37474f; --line: #2b3a41; }
+      .detail { position: static; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: none; }
       .d-x { display: none; } .d-back { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; margin: 0 0 10px -6px; padding: 0 10px 0 0; border: 0; background: none; font-weight: 600; }
       .get { margin-top: 20px; padding: 20px; border-radius: 20px; background: var(--soft); } .d-head :is(h1, h2) { font-size: 2.3rem; } .night { margin-top: 26px; }
       body.card { padding-bottom: 0; } body.card :is(.top, .side, .map-wrap, .tabs) { display: none; } body.card .page { padding-top: 4px; }
@@ -226,10 +226,49 @@
     }
     @media (max-width: 560px) { .halves { grid-template-columns: 1fr; } .confs li { grid-template-columns: 34px 1fr; } .confs li > span:last-child { grid-column: 2; margin-top: -6px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+    /* ---------- some life (Dec 25, late): the city behind the title, lists on cards, rows warmed by their own score, countdowns */
+    body { position: relative; } .top, .page { position: relative; z-index: 1; } .top { z-index: 2; } .top, .page, .side { pointer-events: none; } .top > *, .page > *:not(.side), .side > * { pointer-events: auto; }
+    .art { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 330px; overflow: hidden; cursor: pointer; -webkit-mask: linear-gradient(#000 45%, transparent), linear-gradient(90deg, rgba(0,0,0,.0) 22%, #000 62%); -webkit-mask-composite: source-in; mask: linear-gradient(#000 45%, transparent), linear-gradient(90deg, rgba(0,0,0,.0) 22%, #000 62%); mask-composite: intersect; }
+    body[data-tab="map"] .art { display: none; }
+    .art svg, .d-art svg { display: block; width: 100%; height: 100%; } .water { fill: var(--water); } .road { fill: none; stroke: color-mix(in srgb, var(--muted) 24%, var(--paper)); }
+    .art circle, .d-art circle { stroke: none; } :is(.art, .d-art) circle.s { fill: var(--c); } :is(.art, .d-art) circle.h { fill: var(--paper); stroke: var(--muted); stroke-width: 2; vector-effect: non-scaling-stroke; } :is(.art, .d-art) circle.p { fill: var(--muted); opacity: .38; } .d-art circle.me { fill: var(--c, var(--panel)); stroke: var(--ink); stroke-width: 3; vector-effect: non-scaling-stroke; }
+    .when { background: var(--panel); box-shadow: var(--card); } .search input { background: var(--panel); }
+    .list { background: var(--panel); border-radius: 20px; box-shadow: var(--card); overflow: hidden; } .sec-h + .list { margin-top: 10px; } .results > .list:first-child { margin-top: 16px; }
+    .list li:last-child { border-bottom: 0; } .row { padding: 10px 18px; min-height: 72px; } .row::before { inset: 0; border-radius: 0; } .row:focus-visible { outline-offset: -4px; border-radius: 18px; }
+    .tint { --muted: #43525a; --tick: rgba(255,255,255,.85); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 26%, var(--panel)), color-mix(in srgb, var(--c) 7%, var(--panel)) 85%); } [data-theme="dark"] .tint { --muted: #c3ced1; --tick: rgba(255,255,255,.16); }
+    .list .tint { border-bottom-color: color-mix(in srgb, var(--c) 22%, var(--panel)); } .tint .mark circle:first-child { stroke: var(--tick); } .tint .mark .h { stroke: color-mix(in srgb, var(--c) 45%, var(--tick)) !important; }
+    .tint .row:hover::before, .tint .row[aria-current]::before { background: color-mix(in srgb, var(--c) 16%, transparent); }
+    .first .row { min-height: 124px; gap: 18px; padding: 16px 18px; } .first .slot { width: 84px; } .first .nm { font-family: var(--display); font-size: 1.6rem; line-height: 1.08; letter-spacing: -0.03em; } .first .sub { margin-top: 5px; } .first .next b { font-size: 1.06rem; }
+    .folds { border: 0; display: grid; gap: 10px; } .fold { min-height: 58px; padding: 0 18px; border: 0; border-radius: 18px; background: var(--panel); box-shadow: var(--card); } .list + .fold { margin-top: 10px; }
+    .cd { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .cd i { font-style: normal; display: inline-block; min-width: .58em; text-align: center; }
+    .ticker { width: 100%; min-height: 66px; margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 18px; border: 0; border-radius: 18px; background: var(--night); color: #fff; text-align: left; } .ticker .who { flex: 1; min-width: 0; } .ticker small { display: block; font-size: 0.88rem; color: #b9c6ca; } .ticker b { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ticker .cd { font-size: 1.45rem; } .ticker svg { color: #b9c6ca; }
+    .ticker:hover { background: color-mix(in srgb, var(--night) 90%, #fff); }
+    .moment { margin-top: 14px; border-radius: 22px; background: var(--panel); box-shadow: var(--card); overflow: hidden; } .moment h2 { margin: 0; padding: 16px 18px 8px; display: flex; align-items: baseline; gap: 9px; font-family: var(--display); font-size: 1.6rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; } .moment h2 small { font-family: var(--body); font-size: 0.96rem; font-weight: 400; letter-spacing: 0; color: var(--muted); } .moment h2 .cd { margin-left: auto; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .moment .list { margin: 0; border-radius: 0; box-shadow: none; background: none; } .moment .row { min-height: 64px; }
+    .moment.now { background: var(--night); color: #fff; --ink: #fff; --muted: #b9c6ca; --line: rgba(255,255,255,.14); --tick: rgba(255,255,255,.2); --soft: rgba(255,255,255,.12); } .moment.now h2 .cd { font-size: 1.6rem; } .moment.now .tint { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 50%, transparent), transparent 80%); --muted: #dbe3e5; --tick: rgba(255,255,255,.25); border-bottom-color: var(--line); }
+    .detail, .scale { background: var(--panel); box-shadow: var(--card); --tick: #d5dedb; --line: #e1e6e4; } [data-theme="dark"] :is(.detail, .scale) { --tick: #37474f; --line: #2b3a41; }
+    .d-art { height: 132px; margin: -28px -28px 18px; background: var(--paper); overflow: hidden; } .d-x { position: relative; z-index: 2; background: var(--panel); box-shadow: var(--card); margin: -16px -16px 0 8px; }
+    .get { padding: 20px; margin-top: 20px; border-radius: 20px; background: var(--soft); } .get.tint { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 28%, var(--panel)), color-mix(in srgb, var(--c) 9%, var(--panel)) 75%); }
+    .get .left { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 0; } .get .left span:first-child { color: var(--muted); } .get .left .cd { font-size: 1.5rem; color: var(--ink) !important; } .get .btn.ghost { background: var(--panel); }
+    .page h1, .lead-p, .sec-h, .brand, .tab { text-shadow: 0 0 5px var(--paper), 0 0 5px var(--paper), 0 0 10px var(--paper); } /* readable over the drawing, like names on a map */
+    .page h1 button { text-shadow: inherit; } .mark.none { opacity: .7; } .detail .d-x { position: absolute; right: 12px; top: 12px; margin: 0; float: none; } .d-art[hidden] + .d-head { padding-right: 40px; }
+    @media (min-width: 900px) { .get .do { font-size: 1.55rem; } }
+    @media (min-width: 900px) { .list.two { display: grid; grid-template-columns: 1fr 1fr; } .list.two li:nth-child(odd) { border-right: 1px solid var(--line); } .list.two li:nth-last-child(2):nth-child(odd) { border-bottom: 0; } .list.two .next { max-width: 50%; } }
+    @media (min-width: 900px) and (max-width: 1080px) { .list.two { grid-template-columns: 1fr; } .list.two li:nth-child(n) { border-right: 0; } .list.two li:nth-last-child(2) { border-bottom: 1px solid var(--line); } }
+    @media (max-width: 899px) {
+      .art { height: 250px; -webkit-mask: linear-gradient(#000 40%, transparent), linear-gradient(90deg, rgba(0,0,0,.25), #000 60%); -webkit-mask-composite: source-in; mask: linear-gradient(#000 40%, transparent), linear-gradient(90deg, rgba(0,0,0,.25), #000 60%); mask-composite: intersect; }
+      body.card .art { display: none; } :root { --gut: 16px; } .top { gap: 8px; padding-right: var(--gut); } #map-btn, .icon-b { background: var(--panel); border-radius: 14px; box-shadow: var(--card); text-shadow: none; } #map-btn { padding: 0 14px; } #map-btn[aria-current] { background: var(--btn); color: var(--btn-ink); box-shadow: none; } .tabs .tab { text-shadow: none; }
+      .first .row { display: grid; grid-template-columns: 72px 1fr; row-gap: 6px; } .first .next { grid-column: 2; max-width: none; text-align: left; } .first .next small { display: inline; font-size: 0.96rem; } .first .slot { grid-row: 1; } .d-art[hidden] + .d-head { padding-right: 0; } .page { padding-top: 26px; } .row { padding: 10px 16px; } .tint .row { padding-left: 12px; } .first .row { padding: 14px 16px 14px 12px; gap: 12px; min-height: 112px; } .first .mark.big { --d: 72px; font-size: 1.85rem; } .first .slot { width: 72px; } .first .nm { font-size: 1.45rem; }
+      .detail { background: none; box-shadow: none; } .d-art { height: 170px; margin: -56px calc(-1 * var(--gut)) 14px; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); } .d-back { position: relative; z-index: 2; margin: 4px 0 4px; padding: 0 14px 0 8px; min-height: 44px; border-radius: 14px; background: var(--panel); box-shadow: var(--card); } .d-art[hidden] + .d-head { margin-top: 12px; }
+      .get { background: var(--panel); box-shadow: var(--card); } .field { border-color: var(--edge); } .tabs { background: var(--panel); }
+      body.searching .page { padding-top: 12px; } body[data-tab="map"] .top { background: none; }
+    }
   </style>
 </head>
 <body data-tab="hard">
   <a class="skip" id="skip" href="#results">Skip to restaurants</a>
+  <div class="art" id="art" aria-hidden="true"></div>
   <header class="top" id="top">
     <p class="brand"><a href="../">Rez<span>Score</span></a></p>
     <nav class="tabs" id="tabs" aria-label="Views">
@@ -253,6 +292,7 @@
         <button type="button" id="date-x" aria-label="Clear the date" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="notice" id="notice" role="status"></div>
+      <div id="ticker"></div>
       <div class="results" id="results"><div class="sk"><span class="sr">Loading scores</span><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="foot"><p id="cover"></p><div><button class="link" type="button" data-how>How scores work</button><button class="link" type="button" id="theme"></button></div></div>
       <div class="map-wrap" id="map-wrap" hidden>
@@ -683,11 +723,56 @@ function historyText(vw) {
 }
 const CHEV = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
+// ---------------------------------------------------------------- the city, drawn
+// The home page's little maps (water and freeways traced from US Census data; copied from there, keep them the same). c: center and half the
+// height in km; the drawing is 1000 by 1000 units, 500 to that half.
+const DRAWN = {
+  "seattle": { c: [47.625, -122.275, 20.0],
+    water: "M418 419l-14 2-5 6-7 11-1 5-2 3-5-2-6-5-9-4-3 0-3 2-4-1 13 13 7 15 0 26 2 4 3-3 2 3 1 0 5-4 1-6 4 0 3-4-3-6 3 1 2-1-7-8 1-16 4-4 1-5 3-4 2-5 4-8 4 0 10 13-1 11 13 0 1-2-2-6 3-3-10-6-2-4-4-2zM829 416l-7 6-7 1 1 11 4 8 4 4 2 7 15 11 3 6 7 6 2 5 0 13-4 10-7 9-9 7-4 5-15 12-7 17 2 10 4 8-4 16 1 28-4 9 2 9 8 9 8 3 10 0 4 5 6-3 5 5 6-2 5 6 5 11 2 16 4 7 3 2 3-3 4 0 3-3 6-1 3-3 1-8 3-3 6-1 4 3 2 0 3-8-4-7-15-3-3-2-7-12-4-2-5-6-3-10-8-3-4-4-8-22 0-3 5-9 5-6 3-7-1-8 5-4 17-25 2-15-6-17 1-5 0-16-4-10-11-12-7-4 0-5-13-19-6-14-2-1zM382 333l-2 1-1 7-2 3-7 2-4 10 7 14 9-3 8-10 3-6 5-3 0-6-8-2zM512 132l-18 21-5 3-4 4-1 18-4 10 8 17 4 28 2 4 10 53 2 16 17 18 15 0 12 6 4 6 1 8-16 29-11 11-12 5-4 19-12 14-2 14-2 0-5-6-6-11-10-3-10 5-4 5-3 7-7 5 4 2 7-2 12 2 2 2-2 6 8 0 4 3 8-1 4 6 0 19-1 7-8 13-3 7 0 4 4 4 0 14-5 31-7 25-1 8 3 12-4 15 8 8 8 26 4 0 10 9 4 0 4 7 0 8 7 5 8 25 4 1 5-8-2-19 2-2 8 1 8 20-2 9-6 5-13 2 0 11-8 12-1 10-3 8 2 11 5 6 0 8-2 3-3 1 0 7 13 5 8 12 25 12 35 27 13 1 19-13 0-5-6-17-11-13-1-4 13-26 1-8 16-20-2-38 5-5 1-6 9-17-10-24 7-4 3-6 1-9-2-1-8 0-6-2-6-7-5-2-3-6-5-17-7-11 0-15-6-5-3-10 0-5 2-5 7 1 6 4 1-3-2-3-23-17-4 5 0 12-4 3-10-17-9 1-7-3-4-4-4-13 0-18 2-14 0-29 3-7 2-1 11 17 3 1-2-9 1-19 4-7 2 0 2 4 2 25 2 4 6-4 2-19 8-13 4-1 3 3 1 7 4 3 7 0 5-5-6-18 1-8-2-10 1-6-1-7 4-8 0-6-14-17-8-27 0-9 4-15 7-3 3-8-4-5-13-2-11 10-1 3-5 5-9 0-14-6-7-4-3-10-22-28-2-12-5-10 1-6-8-30-3-6 3-4 6-21 7-10 0-7 4-3 1 3 10-6-10 2-2-4 4-4-1-2-5 3-6 1-7-2zM555 580l7 1 3 5 5 4 4-1 4-3 6 0 6-4 4 8 1 16 7 4 4 0 6 7 17 5 9 10-6 18-5 4 0 10-4 6 1 21-2 7 2 39-8 16-11 14-13 13-4-1-19-15-9-12-2-9 4-11 7-4 5-20 4-5 1-7 3-5 0-16-5-19-14-14-7-6-3-6-10-8-5-21 1-11 2-2 8 2zM106-20l0 21-18 19-2 5-6-1-2-4-3-1-9 4-4 5 3 4 1-4 4 3 4 11 7 7 6 1 10 9 7 2 6 4 1 5-1 8 6 12 2 8 9 8-1 2 2-2 3 2 1 7-1 9 3 9-7 11 3 6-2 8-10 6-20 6-13-4-17 4-17-1-11-8-16-1-44 0 0 106 21 0 21 14 0 6-2 4-4 1-2-4-5 4 1 3 3-2-1 4-2-1-2 1-3-2-5 3-20 0 0 4 21 0 8 4 8-6 9-2 3-3-2-9 4-16 3 0 8 7 3-1 2-5 4-3 5-1 4 4 9 24 2 11-5 20 3 7-7 12 0 28 3 11 15 13 0 3-4 5-11 7-21 10 0 6 7 1 11 12 4 12 8 9 24 15-1 3-5 7-3 7-1 9 4 8 0 2-6-2-4-6-9-8-9 4-12 10-3 0-1-3-5 1-4-2-9 7-8-14-9 2-5-2-2-6-2 3 4 8 5 3 7-1 5 10 3 3 5 0 12 4 8 1 3 2 6-3 8 1 5-5 3 2 4 18-2 15 1 23-17 0-16 3-4-3 0 3 10 6 13 1 12 9 21 8 8 2 8 7 0 2-11 5-9 1-10 4-6 7-10 6-17 4-12-1-7-3-16-36-6-12-10-11-22 0 0 77 20 0 18 10-2 3-10 3-6 10-20 0 0 24 20 0 3 12 0 12-3 8-20 0 0 45 26 1 4-2 4 4 4 0 11-6 5 0 7 4 3 14 7-5 20 3 3 2 4 9 7 6 2 5-15 18-2 9-15 23-11 10-2 18-8 20-10 6-6 8-1 8 1 7-3 8 6 17-6 5-5 14 2 9 0 22 41 0 0-22-2-7 3-5 0-10 6-4-1-6 3-5-1-5 9-7 2-8 4-3 4-6 2-10-1-7 11-7 14-5 8-10 2-35 6-27-1-10 5-5 20 7 18 11 2 3 0 3-8 10-6 11 2 11-1 4 0 8 3 6 20 17 4 13 3 5 14 10 6 6-9 17-6 10-4 10 6 13 1 29 145 0-1-22-8-5-26-7-3-2 20-14 7-8-3-25 1-7 5-13 6-9 3-11-6-16-21-25-20-16-14-23-4-11-5-6 8-10 2-10-2-5-11-14 9-13-7-28 2-13-11-28-10-18-1-7-8-9-11-8-1-3 22-10 11-8 17-19 6-10 8-7 9 7 1 9 16 18 4 2 6-5 9 2 3 13 0 15 7 3 13 13 1 6 3 6-3 8 0 9 4 6 7 2 2 2 4 10-2 6 4 3 3 9 25 27 27 22 3 10 1 10 3 5 3 16 6 2 5-1 7 2-6-5-8-2-3-12 4-5-4 0-7-18-3-5-18-15-2-4-2-1-12-12-7-6-1-2 4-1-1-1-5 0-5-4 2-8-3 2-2-3-6-21 2-4-6-2-6-22 2-13 4-11 0-11 4-3-4-6 0-30 9-25-3-3 1-4-5-7 0-3-6-4-2-5-5-1-7-8-4-1-4-6-23-23-16-8-1-15-2 1 0 15-3-1-1-14-1 14-2 2-2-18-1 0-2 4-16 2-18-9-18-15-8-12 0-14-4-9-18-19-12-8 1-2 20-8 14-14 9-4 5-1 3 5 2 10 11 2 13 8 7-2 5 2 6 4 4 6 1 9 8 0 3-4 3 1 3-3 8 5 0 4 2 2 15 6-25-23-12-1-6-7-2-1-10-10-8 0-8 4-12-6-10-21-6-7 1-3 7-7 4-13 5-3-1-6-4-10 4-12 24-14 20-18 1-11 6-10 0-15 6-18-5-25-12-30 2-17 3-6-1-6-4-7-8-7-2-7-10-13-2-16-5-9 1-9 8-7 2-15-3-18-5-13 1-27zM68 724l6-1 12-4 10 2 19 11 0 2-7 4-4 8 3 14-2 4-9 1-15-9-2-10-12-20zM364 679l2 7 4 3-1 2-4 1-3-4 0-7zM366 596l1 2 1 47-2 8-2 2-9-5-11-11 0-21 2-5-2-3 1-4 12-2 4-5z",
+    road: "M591-29l-1 25 2 10 11 13 35 26 9 10 10 24 4 22 10 26M435-27l-2 23-8 16-2 14-1 20-4 34-7 17-3 18-10 19-2 8 1 29 8 23 2 10-1 37-9 21-1 14 2 41 13 21 2 8-3 57 1 46M740 63l-9 7-4 7-7 35-6 12-7 4-8 2-28-3M671 127l-6 21-1 31-4 45 3 12 14 36 1 16-3 26-11 64 1 82-3 9M805 381l-27 1-6 2-5 5-8 17-2 12 6 26-1 12-6 9-20 17-8 4-8 1-26-2-16-5-14-1M411 449l20 0 31-6 22 2 102 23 8-2 20-13 14-4 12 3 15 14 7 3M411 449l-3 24-9 21-1 27-4 21 4 10 14 20 4 11M662 469l2 10M664 479l-3 14 0 46 3 9 11 21 2 28 8 26M416 583l-6 7M416 583l9 1 10 10 6 1 96 3 17-6 6-1 23 13 30 22 13 4 8-1 13-4 15 1 23-3M388 590l-5 6-5 14 1 40M388 590l12 0M400 590l10 0M410 590l4 9 2 25-4 49 1 12 8 17 16 17 20 28 20 58 15 29 25 36 0 10-11 11M685 623l3 1M688 624l23 0 47 4 16 5 40 21 38 29 61 35 16 4 8 4 12 10 12 17 6 5 8-1 21-12 31-1M688 624l-1 11-6 17-4 6-11 11-4 12-11 23-2 10 1 28-6 19-1 47 2 23 9 33 0 10-5 13-15 22-1 13-3 6-7 5-17 4M387 728l0 20 5 14M392 762l-3 6 2 14 13 41 2 9-1 38-10 60M392 762l11 6 15 21 29 31 13 30 6 3 10 1 6 3 3 5 4 14 9 10 8 5M506 891l-1 14 7 25 0 15M395 930l34 0 30 17 18 3 7-2 12-5 16 2M395 930l-3 7 0 7 20 54 0 30M606 937l-31 2-34 13-15-2-6 1M606 937l1 16 4 28-2 47M512 945l3 4 5 2M520 951l0 21-7 29 0 27" },
+  "los-angeles": { c: [34.035, -118.36, 36.0],
+    water: "M605 916l3 8-4 6 4 3 2 8-2 2 0 5-4 7 1 7 3 10 3 3 3 11-3 1 0 7-3 1-1-4 1-3 3-2-1-2-6-1-3-4-3 2 3 10-4 3 3 4 0 22 277 0-1-21-25-25-7-3 0-3 5-1-1-3-9-4-3 0 0 4-3 0-10-6-9-2 2-8-2-5 8-5-5-7-5 1 2 5-5 0-3 3 6 6-1 2-2 0-13-8-1-2 3-2-2-4-2 0 0 4-2 1-20-9-35-8-12 1-7 4-6-3-2 2-6-3-4 1 9 10 11 5-2 5 4 13-2 5 4 3 0 3-2 1-10 0-2-1-2-4-7-2 0-4 10-2 2-3-5-3-3 2-7-2-2-8-6 3-1 5-4-2 1-6 2-3-2-11-6 0 1 8-2 2-3 0-4-6-24 9 5 11 13 2 15-4-1 2-10 4-7 1-15-3-3-9-5-3-4 5 3 13 3 1 5-1 1 6 6-1 3 12-16 6 5 10-1 3-13-2-4-11 0-5 2-6-7 0 1-5-3-5-2-2-3 2 6 19-1 4-3 0-3-8-1-9-4-3 0-10 5-11 7-7-5-3-4 2-3-4 0-5 4-10-7-1zM-20 506l0 514 586 0 0-22-6-3-6 1-4-5-12-5-16-8-11-3-6-9-9-7-9 1-2-2-4 2-3-6-9-2-19 9-6-7-10 0-3-8 0-11-5-7-1-7-4-1-1-4-2-1 2-7-7-4 7-15 7-7 12-6 0-9 6-6 10-3 2-3 3-20 0-30-2-7-3-4-1-6-5-5-5-22-48-112-19-34 0-3 12-8 0-10 4-4 1-6-2-3-10-2-4 1-3 3 3 14 6 1 0 3-5 5-7 3 0-5-5-9-16-19-20-30-8-5-17-20-16-13-28-14-13 1-17-5-18 6-16-3-10 1-8 4-18-2-18 2-10-3-8 1-21-2-10 2-3 2 0 4-4 1-1 3-14-2-19 4-10-2-26-3-10 1-7 2z",
+    road: "M312-30l-1 24 3 23-5 16M253-29l-1 26 4 8 29 19 24 9M309 33l9 19 16 11M334 63l11-7 7-2 26-1 7 2 32 29 13 15 6 11M334 63l3 10 21 26 5 12M436 110l20 14 23 5 24 3 19 4 14 13 9 13 6 11 5 5 20 11 25 2 25 7 56 36M436 110l-27 24-14 8M363 111l6 2 4 3 11 16 3 9M363 111l-4 8-4 23M-28 117l123 1 17 5 12 11 16 6 5-1 14-10 18-4 8 0 19 6 45 1 23-4 15-5 30 1 9 3 16 13 13 2M387 141l-32 1M387 141l8 1M355 142l-2 119 8 25-4 13M395 142l5 11 36 42M436 195l11 1 17 6 13 2 25 9 13 14 15 21 23 19 11 12 18 23 2 9M436 195l-1 13 9 38 2 17 10 17 13 16 4 17M682 234l21 0 9 4 8 6 6 9 6 12 17 12 7 8 2 7 0 18 3 9M682 234l-3 16 2 19-8 29 0 18-3 8M357 299l-25-2-19-8-28-1-17-3-32 1-25 7-27-3-70 30-9 2-18-2-15 1-18 13-10 4-15 1-14-6-13-2-31 0M357 299l4 8M361 307l9 0 26 6 27-2 17 0 14 3 19-1M361 307l-6 41-11 23 0 10 4 11 6 35 28 42 15 25 4 11M584 311l-49 6-17-2-25 1-9 3M584 311l18 7M473 313l11 6M602 318l19-6 23 0 8 2 18 10M602 318l7 34 6 20 11 12 13 5M484 319l9 18 23 17 10 14 7 15 6 5 14 7 23 28 10 6 23 8 21 10 12 11M761 319l76-1 20 7 18-2 32 0 14 2 24 16 9 3 74-1M761 319l-1 7M670 324l1 4M760 326l-28 9-7-2-17-8-20 4-17-1M671 328l-4 14 1 17-1 5-5 5-18 12-5 8M1027 367l-24 1-8 3-5 5-11 26-13 19-5 23 1 7M765 369l-12 0-8 3-18 11-11 9-11 4-4 5-8 15-12 7-6 6M639 389l1 13M640 402l8 4 23 23M671 429l-14 18-15 11M671 429l4 0M675 429l4 6 4 15 2 19M1028 446l-30 1-36 4M755 451l-7 7M755 451l25-8 108-2 20 6 21 1 16 5 13 2M962 451l-4 4M958 455l-1 11-8 16-4 5-11 8-4 6M642 458l-27 25-5 12M642 458l14 11 25 4M748 458l-8 1-18 8-12 0-16 3-9-1M748 458l2 13-6 14 0 12M685 469l-4 4M681 473l-3 26 0 8M610 495l-51 1-57 5-25-4-6 1-11 7-7 3-28-4-15 2M610 495l1 4M744 497l18 0 17 5 31 0 34-5 21-7 14-1 33 6 8 6M744 497l-4 4M611 499l12 4 25 13 30-9M611 499l-3 14-7 15-1 9 2 127M920 501l10 0M920 501l-5 8-23 18-5 11-11 12-7 24-10 17-13 33-9 12M740 501l-28 5-9 6M740 501l0 14-3 9M930 501l9 6 17 2 8 3 20 20 8 5 13 3 23-1M401 505l-46 12-22 17M401 505l9 1M410 506l5 14 41 62 23 17 6 6 2 6 1 39 2 9M678 507l25 5M703 512l4 6 5 3 25 3M737 524l5 9M742 533l10 2 12 11 35 43 9 21 29 26M742 533l-7 27 10 20 1 21-3 16-2 27-9 16 1 12-3 14M837 636l0 17M837 653l-5 5-3 5-3 23M837 653l9 7 8 17M490 659l20-2 18 10 8 2 30-1 24-5 12 1M490 659l-2 2M443 660l17-1 28 2M488 661l-2 27 1 22 4 6 22 20 13 19 7 4 29 10 25 1M602 664l26 1 48-3 42 21 12 3M602 664l-8 20-1 8 2 59M854 677l-19 8-9 1M854 677l33 31 54 36 25 18 6 10M730 686l0 4M826 686l-57 2-28 3-11-1M826 686l1 57M730 690l-9 19-6 28 1 6M827 743l-106 1 28 1 17-2 55 1-105-1M827 743l5 2M716 743l-7 8M832 745l44 0 27 19 24 11 32 1 7-1 6-3M832 745l8 41 14 30 2 10 0 31-8 18-5 6M595 751l37-3 62 1 15 2M595 751l-6 5-2 14M595 751l-1 19M709 751l-1 9-9 20-5 29-1 13M587 770l7 0M594 770l3 12M972 772l16 3 16 5 21-1M597 782l14 6 24 28 7 5 28 2 23-1M597 782l-5 30-1 46 9 21 2 24-3 12-10 14-1 9 6 3 12-1 18 0 24-11 7-5M693 822l4 3M697 825l11 3 17 11 21 3 18 8 23 7 25 2 23 19 8 3M697 825l-2 9-1 75-3 4-23 9-13 2M673 874l-2 12-3 6-12 8-2 4 1 20M843 881l3 20M846 901l59 1 12 2M917 904l13-2 19 0 15 4 18 2 15 7 30 0M917 904l3 8 5 6 41 41 29 25 10 4 23-1" },
+  "portland": { c: [45.53, -122.665, 17.0],
+    water: "M912 952l8 2 7 4 5 0 10-3 4 13 0 8 8 2 30-1-11-2-15 1-8-2-3-3-2-21-5-4-22 0zM874 940l-10-14-3-6 0-5-9-16-5-4-5-1-17 27-2 19-14 6 4 1 13-6 0-18 11-13 3-13 5-1 2 1 7 10 5 13 7 12 6 8zM498 887l-10 0-9-3-4 0-1-2 5-4-3-4-6 3-4-3-14 2-4 5-2-4-2 2-3-1-7 11-16 1-12 6-5 0-8 2-11 8-2 4 6 2 7-3 0 4 3-1 2 1 22-13 4 2 4 0 5-6 10-2 11-8 10-1 4 4 10-1 6 2 9 0zM978 427l0 6 2 1 8 0 12 6 20 0 0-10-32 0-8-4zM861 346l5 8 7 4 7 0 4 2 2-3 8-1-2-2-13-6-10-6zM366 266l6 2 18 15 16 6 12 1 27 14 14 6 8 0 9 5 8-1 8 5-8-7-7 2-9-6-8 0-13-6 1-3-4 1-5-1-20-11-6 0-5-5-9-1-10-4-3-3 4-4-1-14-11 13-7-4zM388 233l-3-5-9-8-4-2-14 2-8 3-3-3-3-1-6 4-7-3 7 7-1 2-13-3-1 4-5 2-6 6 9 5 6 0 5-5 2 2-2 7 4 5 19 6 6-1 5 1 4-2 3 3 3-4-1-3-3-4-7-2-3-4 4-4 3 4 6-2 8 11 4-7zM286 194l2 4 7 3-1 2 2 2 2 0-1-3 7 1 1 6 6 7 6 0 3 4 2-2-3-2 0-3 9-1 3-4 2 2-1 4 2 2 14-1 2-3-3-7-6-6-8-3-4 0-8 6-11-1-4 1-1-4-4-1-1-2 11-5 5 0 1-2-11 0-3 3-3-9-5-3-1 5 2 10-4 2-4-3zM359 67l1 10-1 5-3 1 0 3 7 9-1 6 2 0 1-5 2-1 4 6 1-4 4 2 7 1 4-3 3 3 0 3 5 1-1-6-6-6 1-2-1-4-2 0 0 5-4 4-2-1 2-4-4 0-3-4-1 3 2 5-5-2-3-14 2-5-2-2zM322 44l5 13 11 9 2 0 2-2-3-9 2-4 8 0 9 10 0-4-5-6 1-3 2-1 7 1 5 4 4 5 9 4 14-4 21-12 1-5 3-4 1-11 3-6 4-1 4 6 2 2 2-2-11-23 0-21-94 0 0 21-3 4-4 13-3 11zM141-20l0 20-1 5 6 1 8 7 5-1-1-7-10-5 0-20zM36-20l0 24-4 15 2 7 18 18 8 18 21 20 12 15 23 11 10 7 6 15 11 38 9 16 28 26 14 0 9 8 7 10 15 37 7 9 4 11 17 21 16 17 3 7 36 19 2 5 17 16-1 7 8 8 3-1 3 1 15 15 0 4 2 3 19 7 7 6 19 10 5 3 1 5 4-5 4 1 18 18 7 9 1 5 7 4 22 20 17 19 2 15-10 33 1 8 13 31-1 18-10 25 3 22 3 13 3 3-2 21 4 14 0 6 19 34 6 17 9 11 8 2 4 5-4 10-7 9 4 12 1 9-2 2-2-3-8 9-2 8-4 5 4 8 0 8-7 20 0 9 11 7 11 10 5 2 4 10 3 3 3 0-5-5 0-1 3-1 5 3-1 5 8 2 3 8 9 7 5 1 3 2-3 2 5 6 2 13 10 10 1 14 3 1 2 6 0 22 10 0 0-23-4-3-6-11-2-19-13-22-8-4-6 0-15-19-4-3-5 0-4-8-11-6-11-8-3-4 2-12 4-8 1-4-1-20 5-8 7-5 5-9-1-10-4-5-1-2 3-5 2 1 1 4 3-1 6-18-3-8-10-2-7-6-6-9-18-40 0-5-4-4-2-9 0-13 3-10 13-8 3-5 8-19 1-12-2-4-10-7-2-5-6-29-12-22-4-19 6-29 0-13-12-12-12-19-19-15-16-20-11-17-8-5-6-1-20-13-30-22-2-4 2-3 4 1 1-5 3-1 30 23 3-3-3-4-8-5-22-18-6-1-4 3-5 1-9-3-7-5-4-6-6-3 0-4-3-3-13-4 2-8-17-2-19-12-17-16-15-24-3-8 1-2 5 0 0-2-6-2-1-3-5-3 2-2 8 0 1-1-13-1-8-19 2-2 13 0 2-1-19-2-8-16-2-25 4-17 6-15 12-13 18-16 4 0 6 4-5-6 0-5 7-15 5-4 13 16 17 14 18 22 28 28 32 24 38 23 25 10 15 9 22 8 39 8 93 0 22 6 14 2 65 36 24 18 26 23 19 14 31 15 28 5 29 10 43 6 7 3 11 0 4-3 3-1 8 4 4-3 5 1 2 4 4-3 5 1 2 3 28-6 21 0 0-56-21 0-53-18-36-5-20-6-23-2-37-16-18-3-22-10-49-17-57-17-15-2-19-8-16-5-8-4-4 2-1-4-13 2-15-4-2 3-7-1-3 2-34 0-21-10-4-4-10-6-39-13-41-27-20-17-14-7-13-11-21-10-16-5-20-8-17-9-7-7-10-13-6-12-2-7-14-24 1-4 3 1-2-7-6-6-4-15-2-31-22 0 2 40 12 40 8 13 4 10 0 7-4 13-18 23-28 18-1 4-5 5-7 17-2 18 1 14-4 4-11-2-12-6-23-24-8-16-5-29-9-17-12-8-24-13-12-16-17-17-11-19-15-14-2-6 4-19 0-20zM517 631l7 6 0 10-5 9-14 15-1-2 0-5-4-8 7 6 6-5 0-17 3-8zM503 600l3 16 6 13-1 1-3-6-3-1-4 3 0 9-5 9 4 10-1 2-5-10 0-11 4-18 2-15zM917 388l24-3 45 2 3 2-5 2-2 3-7 4-9 1-6-3-33-4-7-2zM952 344l8 1 17 7 3 4 2-2 6 5-7 1-12-2zM739 298l2 0 12 8 21 12 4-1-6-7-1-8 13 8 13 2 41 13 98 24 11 4 17 13 4 7-64 7-38-7-20-7-21-3-21-9-34-27-14-8-2-7zM734 283l2-1 8 2 15 8 1 2-3 1-10-3-11-6zM704 280l2 0 23 16 10 5 8 7 4 8-4 0-6-5-8-3-21-18zM318 133l3-1 10 8 28 13 19 5 28 15 14 10 9 10 9 7-1 5 2 3 2 0 0-5 2-1 17 14 9 5 13 9 10 5 0 3-10 2 0 3 2 2 5 1 11-4 2 9 3 1 1-12 1-1 7 5 2 10 11 1 4-4 4 2 1 3-6 2-14 1-20-3-13-7-3 0-5-9-12 2-18-9-32-21-19-8-40-30-34-35z",
+    road: "M501-30l-1 63-6 26 13 48-1 39-2 10-18 41M667-27l-1 19 1 6 15 21 30 65M755 59l-6 5-33 20M712 84l-7 3-19 1-34 20-12 4-16 2M712 84l4 0M716 84l8 17 14 52 3 16 2 34 12 25 3 26M486 197l-7 6-17 41-7 33 1 10 12 39 0 112 7 18M486 197l16 8 16 4 67 0 8 1 26 9 51 11 78 23 10 1M758 254l4 7M762 261l13 2 32 10 87 34 37 11 21 4M762 261l-1 7 2 11 13 37 1 20-2 12-6 10-40 45-4 7 1 11 16 24M742 445l14-3 14 0 90 16 48 0 79 11 40-1M742 445l-6 30-8 19M475 456l-16 15-10 15 0 25 2 16-7 27 3 9 11 11 8 5 13 2M475 456l7 6 14 23 3 8 0 21M728 494l-18-1-23-10-10-2-10 5-26 18-10 3-9-3-15-11-24-8-5 2-12 10-31 4-25 12-11 1M728 494l0 118-2 22 2 58-2 12-12 22-3 13 1 20 15 65-3 12-16 29 0 8 6 24 0 15-20 73-8 17-2 25M499 514l-5 33 0 18-4 6-11 10M479 581l0 40-12 23 0 23 3 20-2 6-4 3-13-1-7 2-15 14-44 35-7 3-11 0-7 3-6 6-7 12-18 11-9 14-3 14 0 100-22 85-2 34" },
+  "san-diego": { c: [32.81, -117.185, 24.0],
+    water: "M996 878l-3 4 0 6-2 8 2 4 1 8-2 2 3 3 0 8 2 2-1 6-5 3 0 5-2 4 2 17 4 9 25-1 0-88zM920 735l-4-1-12 2-1-10-3-1-2 5 0 6-3 1-1 3-5-1-2 1 2 8-2 4-4 3-3 0-3-3-2 2-5-1-2 4-5 0-3 4-5-1-3 7-6 5 0 3 4 2 2 5 5 2 6 7 5 0 1-2-3-3-1-3 4-1 1-4 7 2 8-5 13-3 0-9 1-3 0-6 7-10 10 0 2-4zM984 222l-2 6 3 4 3 10-7-2-1 3 5 5 3-2 6 1 4 6-1 6 23 0 0-22-24 1-1-3-4-2 0-4-4-1 0-5zM-20-20l0 1040 621 0 0-22-3-25-10-50-22-44-20-35-20-28-10-9-22-15-20-8-28 1-21 7-6-8-2-16 1-10 4-10 16-18 6-4 18-5 18 0 10 4 1 3-3 4 0 7 0 3 8 0 9 3 7 5 13 4 11 6 4 10 0 8 2 6-1 6-3 3-1 7-3 4-2 0-8-8-4 1-2 3 16 13 6-1 12-11 2 0 6 5-1 4-10 8-1 12 2 4 5 1 3 9 11 8 3 9-4 2 0 3 10 2 12 28 0 2-4 4 2 2 4 11 4 1 1-4 4-2 0 6 2 1-1 7 2 1 4 0 2 10-3 2 3 3 0 3-8 10 0 11 4 4 14 8 3 5 10-1 1 2 0 6-12 10 0 22 46 0-1-31 3-3 1-11 5-1 1-2-4-7 0-5-5-2 2-3-1-14-11 1-1-7 3 0 1 4 3 0 1-1-3-9-2-2-6 0-5-8 0-3 3-4-2-6-2-3-11-5-1-9-5-5 0-4 5-3 0-2-8 0-6-20 8-3-2-24-4-2 0-2 6-5-8-9-12-18-4 0-4-5-1-4-9 2-3-7-6 0-5-6-8-4-5-6-8 0-9-8 0-2 2-2-2-3-3-2-3 3-2 0-4-2 1-3 3-1 0-2-6-4-6 0-6-8-4-1-1-7 2-3-3-1 0-2 5-1 1-5 0-10-3-5-7-1-4 3-6-2-4-4-4 3-12-1-2 1 1 3 11 1 2 3-17-2-33 2 1-3 26-2 2-3-4-3-22 2-5-2-2 3-4 13-3 0-9-6-6 1-1 6 1 4-2 0-2 3-6 0-6 5 0 7-4 9 2 13-6 11 0 19 3 7 3 1 1 4 2 0 0 2-7 7 4 21-2 11-4 5-8 2-3-5-1-15-8-23-2-13-5-8-4-16-2-41-3-19 4-5-2-7 0-7 3-11-1-16 5-8 1-19 7-2 1 2 4 1 0 2 5 0 64-9 29-3 2-2-2-2-23 1-68 9 2-6 2 0 2 3 11-2-2-5-5-4-8 0 1-4 2-3 6-1 2 3 2 0 1-7 4 1 2 5 9-2 16 5 4 4 9-5-1-2-8-1-4-9-4-4-2 0-1 2 4 5-1 4-7-4-9-1 0-2 8-8 1-8 4-5 7-19 6-7 3 2 3 6 0 4-8 6 1 5 5 7 0 3-4 1-4-3-2 3 8 8 7 3 2-1 0-5-5-10 1-9 4 0 1-3 0-5 2-3-4-5 2-12-2-4-10 0-1 3 8 1 1 3-9 3-5-1-4-6-5 2-13-1-4 10 1 12-6 13 1 2 4 0-2 13-3 4-5-1-5 2-1-6-4-4 2-4 4-1 4 2 2-4-5-5-7-22-4-2-10 0-4 4-1 7 1 3 6 0 0 6-4 2 0 14 3 6 2 1 3-2-2-5 4 0 1 3-1 7 5 1 0 3-5 10-2 0 0-9-3-2-2 1-1 14 3 6 3 0 0 2-13 2-1-52-4-25-6-19-11-16-6-1-2-1-6-12-4-4 0-6-6-2-8-8 2-12-5-12 2-24 4-5 0-6 10-8 16 5 12-11 9-21 8-34-4-17-3-46-8-25-2-28-5-32-11-39-5-41-5-12-6-36-5-11-2-23-14-33 0-21z",
+    road: "M707-30l-2 50-2 26-6 25 0 24-19 39-12 14M326-29l-1 24 3 17 6 12 17 18 6 10 6 42 18 58 10 60M666 148l-13 1-40 15-24 3-15-3-16-13-25-14-7-2-6 1-12 6-9 16-8 7-26 12-42 24-24 10-8 1M666 148l-3 14-17 33-11 41-2 22 0 40 4 13 11 24 3 17-3 15-15 31M391 212l0 10 4 14 5 9 14 17 7 14 4 13M425 289l-4 6-4 16-8 81-9 24 0 11 5 7M425 289l8 4 12 11 12 8 5 6 10 32 26 34 9 16 3 12M987 390l-23 6-21 20-8 12-2 19M633 398l-9 2-7 4-8 12-2 8M633 398l-4 26M510 412l-28 4-24-1-28 13-25 6M510 412l11 6M521 418l10 2 16 12 7 3 37-4M521 418l0 7 2 7 26 51 4 7 8 5M629 424l-4 2M629 424l39 2 14-1 20-7 26-20 14-2 54 10 9 7 10 18 7 6 12 2 13-2 7 1M607 424l-16 7M607 424l18 2M625 426l15 94 1 16-4 18 3 18M591 431l-2 9-21 46-7 9M405 434l1 23 2 7 34 47 13 26 1 14-2 25 9 40M854 438l18 0 20 8 41 1M854 438l0 21 4 22-9 25-2 40 2 13 4 12M933 447l4 29-3 18 1 21M561 495l1 26M935 515l-16 1-10 5-4 9-4 24-5 10-5 5-7 2-31 0M935 515l92 0M562 521l-8 7-11 37 2 19-1 21M562 521l5 6 2 15 3 7 18 19 10 19M640 572l-11 2-25 13M640 572l23-1 21-4 51 3 24 6 17 9 20-2 20 6 8-2 20-9 9-1M640 572l2 7-1 13 6 19 1 29-3 11-8 8M853 571l0 6M853 577l3 13 0 18-3 6-7 8-3 7M600 587l-30 13-26 5M600 587l4 0M604 587l17 54 9 12 7 6M544 605l-2 6M542 611l-29 6-30-3-20 2M542 611l14 26-1 23 3 23 0 15M463 616l-48 7-15 4M463 616l5 11 10 12 32 21 29 38 7 3 12-3M843 629l-9 5-10 12M843 629l12 7 35 14 33 1 11-2M824 646l-18-1-17 5-19 1-9 7-22 24-20 11-22 18-10 2-26-3M824 646l5 16 2 54 7 26-1 13-8 21M637 659l7 25M644 684l7 2 6 6 2 6 2 12M644 684l-9 17-2 12M558 698l7 1 4 5 5 20M661 710l-2 2M633 713l26-1M633 713l-5 5M659 712l3 12 13 21 1 32 17 25 9 25 6 22M628 718l-23 5-31 1M628 718l-4 40-3 10M574 724l-2 14 6 10 21 17 22 3M621 768l15 14 6 9 4 16-3 16 1 7 10 29 5 8M829 776l-10 6-14 12-30 29-18 11-23 7-15 10M829 776l7 7 8 12 5 4 8 0 15-4 5 1 6 3 4 7 5 28 4 6 14 12 3 6 4 18-1 72 3 9 10 20 1 9-2 42M708 849l-12 3-23 11-14 4M708 849l11 2M719 851l5 12 19 14 9 14 16 15 6 10 14 45 1 67M659 867l5 23 18 56 5 56 0 26" } };
+/**
+ * A piece of the city's drawing for a box: `at` = [x, y] in units, put at fx, fy of the box; k = pixels per unit, at least.
+ * Dots are restaurants: scores in their color, likely hard ones as rings. Decoration only: the map view is the one to use.
+ */
+function drawCity(box, at, { fx = 0.5, fy = 0.5, k = 0.6, from = 0, clear = null, dots = [] } = {}) {
+  const d = DRAWN[CITY], W = box.clientWidth, H = box.clientHeight;
+  if (!d || !W || !H) return void (box.innerHTML = "");
+  k = Math.max(k, (W * (1 - fx)) / Math.max(60, 995 - at[0]), (W * Math.max(0, fx - from)) / Math.max(60, at[0]), (H * fy) / Math.max(60, at[1]), (H * (1 - fy)) / Math.max(60, 995 - at[1]));
+  const x0 = at[0] - (W * fx) / k, y0 = at[1] - (H * fy) / k;
+  if (clear) dots = dots.filter(([, y, r]) => (y - y0) * k + r < clear[0] || (y - y0) * k - r > clear[1]); // none behind the title
+  box.innerHTML = `<svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${(W / k).toFixed(1)} ${(H / k).toFixed(1)}" preserveAspectRatio="none"><path class="water" d="${d.water}"/><path class="road" d="${d.road}" style="stroke-width:${(2.2 / k).toFixed(2)}"/>${
+    dots.map(([x, y, r, cls, c]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r / k).toFixed(2)}" class="${cls}"${c ? ` style="--c:var(--s${c})"` : ""}/>`).join("")}</svg>`;
+}
+const spot = (v) => { const { c: [lat, lon, half] } = DRAWN[CITY], u = 500 / half; return [500 + (v.lon - lon) * 111.32 * Math.cos((lat * Math.PI) / 180) * u, 500 - (v.lat - lat) * 111.2 * u]; };
+/** Every restaurant with a place, as dots; hardest last, so it's on top. */
+function cityDots(big = 1) {
+  if (!DATA || !DRAWN[CITY]) return [];
+  return sorted(DATA.venues).filter((x) => x.v.lat != null).reverse().map((x) => { const s = x.vw.score; return [...spot(x.v), (s >= HARD ? 8 : s != null ? 3.6 : x.hard ? 4.6 : 2) * big, s != null ? "s" : x.hard ? "h" : "p", s]; });
+}
+/** The band behind the title: the city, with its restaurants on the right where no words are. */
+function renderArt() {
+  const box = $("art"), d = DRAWN[CITY];
+  if (!d || S.tab === "map" || !box.offsetHeight) return;
+  const all = cityDots(), dots = phone() ? all.filter((o) => o[3] === "h" || o[4] >= HARD) : all, near = all.filter((o) => o[0] > 0 && o[0] < 1000 && o[1] > 0 && o[1] < 1000), mid = (i) => near.map((o) => o[i]).sort((a, b) => a - b)[near.length >> 1] ?? 500;
+  drawCity(box, [mid(0), mid(1)], phone() ? { fx: 0.72, fy: 0.46, k: 0.62, dots, clear: [$("title").offsetTop + $("page").offsetTop - 4, $("title").offsetTop + $("page").offsetTop + $("title").offsetHeight + 4] } : { fx: 0.72, fy: 0.46, k: 1, from: 0.35, dots });
+}
+
 // ---------------------------------------------------------------- what to do about it, in words
 const GONE = { "10": "within 15 seconds", "9": "within a minute", "8": "within 5 minutes", "7": "within 30 minutes", "6": "within 2 hours", "6+": "the same day" };
 const SPEED = { "10": "Gone within 15 sec", "9": "Gone within 1 min", "8": "Gone within 5 min", "7": "Gone within 30 min", "6": "Gone within 2 hours", "6+": "Gone the same day",
   "5": "Gone 4+ weeks ahead", "4": "Gone 2–4 weeks ahead", "3": "Gone 1–2 weeks ahead" };
 const TABLES_GO = { 5: "Tables usually go 4+ weeks ahead.", 4: "Tables usually go 2–4 weeks ahead.", 3: "Tables usually go 1–2 weeks ahead.", 2: "Tables usually go 3–7 days ahead.", 1: "Usually still open a few days before." };
+/** What the checks of a likely hard one have shown (looksHard's k). */
+const SO_FAR = { 4: "Gone 4+ weeks out", 3.5: "No table seen", 3: "Gone 2+ weeks out", 2: "Gone a week out" };
 /** Keeps "10:00 AM" and "Jan 21" on one line. */
 const glue = (s) => s.replace(/ (AM|PM)\b/g, "\u00a0$1").replace(/\b([A-Z][a-z]{2}) (\d{1,2})\b/g, "$1\u00a0$2");
 const longDate = (date) => new Date(date + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
@@ -705,6 +790,27 @@ function whenLong(v, d) {
   const day = tonight(d) ? "tonight" : d.day === ptToday() ? "today" : d.day === addDays(ptToday(), 1) ? "tomorrow" : `on ${longDate(d.day)}`;
   return `${day} ${sure(v.release) ? "at " : ""}${atHour(v, d)}`;
 }
+// ---- countdowns
+/** Time left: "2 days", "5h 12m", and to the second in the last hour. */
+function timeLeft(ms) {
+  if (ms <= 0) return "Now";
+  if (ms < 36e5) { const t = Math.ceil(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }
+  const m = Math.ceil(ms / 6e4), d = Math.round(m / 1440);
+  return m < 1440 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${d} day${d === 1 ? "" : "s"}`;
+}
+/** Each digit on its own; `old` = what stood there, so only a changed digit rolls in. */
+const cells = (t, old = t) => [...t].map((c, i) => (/\d/.test(c) ? `<i${old.length === t.length && old[i] !== c ? ' class="roll"' : ""}>${c}</i>` : c)).join("");
+function cdHtml(v, d) {
+  const until = ptEpoch(d.day, d.rm), t = timeLeft(until - Date.now());
+  return `<span class="cd" data-until="${until}" title="${esc(whenLong(v, d))}"><span class="sr">in ${esc(t)}</span><span aria-hidden="true"${t.includes(":") ? ' class="ss"' : ""} data-t="${esc(t)}">${cells(t)}</span></span>`;
+}
+setInterval(() => {
+  if (document.hidden) return;
+  for (const el of document.querySelectorAll("[data-until]")) {
+    const n = el.lastElementChild, t = timeLeft(Number(el.dataset.until) - Date.now());
+    if (n.dataset.t !== t) { n.innerHTML = cells(t, n.dataset.t); n.dataset.t = t; n.className = t.includes(":") ? "ss" : ""; }
+  }
+}, 1000);
 /** The next opening, only when it's known: stated or confirmed, or a restaurant that opens many dates at once (then it may say "around"). */
 const knownDrop = (v) => (v.release && (sure(v.release) || v.release.block) ? nextDrop(v) : null);
 
@@ -714,7 +820,7 @@ const knownDrop = (v) => (v.release && (sure(v.release) || v.release.block) ? ne
  */
 function rowWords(x) {
   const { v, vw, hard } = x, where = subLine(v) || (v.platform ? `Books on ${v.platform}` : ""), s = vw.score;
-  const next = () => { const d = knownDrop(v), n = v.release?.daysOut; return d ? { small: "Next tables", big: whenShort(v, d) } : n && !hard ? { small: "Tables open", big: `${n} days ahead` } : {}; };
+  const next = () => { const d = knownDrop(v), n = v.release?.daysOut; return d ? { small: "Next tables", big: whenShort(v, d) } : hard ? { small: "So far", big: SO_FAR[hard.k] } : n ? { small: "Tables open", big: `${n} days ahead` } : {}; };
   if (S.date) {
     const st = dateStatus(v, S.date).kind;
     if (st === "gone" || st === "past") return { sub: "Likely gone", big: "Try cancellations" };
@@ -775,16 +881,19 @@ function byEvidence(xs) {
 }
 
 // ---------------------------------------------------------------- the lists
+/** No score yet, in a list that has some: the ring with nothing in it, as on the map. */
+const NO_MARK = `<span class="mark none" aria-hidden="true">${dialHtml("0")}</span>`;
 /** Every list has this one row: score, name, how it goes, next step. */
-function rowHtml(x, { slot = false, words = rowWords(x) } = {}) {
-  const { v, vw } = x, right = words.small || words.big, mark = vw.score != null ? markHtml(vw) : "";
+function rowHtml(x, { slot = false, first = false, words = rowWords(x) } = {}) {
+  const { v, vw } = x, right = words.small || words.big, mark = vw.score != null ? markHtml(vw, first ? "big" : "") : "";
   const [tag, to] = v.city ? ["a", `href="${esc(cityHref(v.city, v.slug))}"`] : ["button", `type="button" data-slug="${esc(v.slug)}"${v.slug === S.sel ? ' aria-current="true"' : ""}`]; // another city's opens there
-  return `<li><${tag} ${to} class="row">${mark || slot ? `<span class="slot">${mark}</span>` : ""}
+  const tint = vw.score >= HARD ? ` class="tint${first ? " first" : ""}" style="--c:var(--s${vw.score})"` : "";
+  return `<li${tint}><${tag} ${to} class="row">${mark || slot ? `<span class="slot">${mark || NO_MARK}</span>` : ""}
     <span class="who"><span class="nm">${esc(v.name)}</span> ${words.sub ? `<span class="sub">${esc(words.sub)}</span>` : ""}</span>
     ${right ? `<span class="next">${words.small ? `<small>${esc(words.small)}</small> ` : ""}${words.big ? `<b>${esc(glue(words.big))}</b>` : ""}</span>` : ""}</${tag}></li>`;
 }
 /** Names line up: where any row has a score, the others leave its place free. */
-const listHtml = (xs, opts = {}) => { const slot = xs.some((x) => x.vw.score != null); return `<ul class="list">${xs.map((x) => rowHtml(x, { slot, ...opts })).join("")}</ul>`; };
+const listHtml = (xs, { lead = false, ...opts } = {}) => { const slot = xs.some((x) => x.vw.score != null); return `<ul class="list${xs.length > 3 && !xs.some((x) => x.vw.score >= HARD) ? " two" : ""}">${xs.map((x, i) => rowHtml(x, { slot, first: lead && i === 0, ...opts })).join("")}</ul>`; };
 const secHtml = (title, xs, opts) => (xs.length ? `<h2 class="sec-h">${esc(title)}</h2>${listHtml(xs, opts)}` : "");
 const TOUGH_FIRST = 8;
 
@@ -795,7 +904,7 @@ function rankingHtml() {
   if (!total) return `<div class="empty"><p>No restaurants here yet. Check back soon.</p></div>`;
   const fold = (key, open, title, list) => `<button type="button" class="fold" data-fold="${key}" aria-expanded="${open}">${title} <small>${list.length}</small>${CHEV}</button>${open ? listHtml(list) : ""}`;
   // With a date the ranking keeps its order: only each row's next step changes.
-  let html = S.date ? (fast.length + slow.length ? `<h2 class="sr">Hardest first</h2>${listHtml([...fast, ...slow])}` : "") : secHtml("Gone the day tables open", fast) + secHtml("Book weeks ahead", slow);
+  let html = S.date ? (fast.length + slow.length ? `<h2 class="sr">Hardest first</h2>${listHtml([...fast, ...slow], { lead: true })}` : "") : secHtml("Gone the day tables open", fast, { lead: true }) + secHtml("Book weeks ahead", slow, { lead: !fast.length });
   if (!xs.some((x) => x.vw.score != null)) html += `<p class="lead-p">Scores are on the way: ${total} restaurants are being measured.</p>`;
   const cut = S.open.tough || tough.length <= TOUGH_FIRST + 2 ? tough : tough.slice(0, TOUGH_FIRST);
   html += secHtml("Likely hard, score coming", cut) + (cut.length < tough.length ? `<button type="button" class="fold" data-fold="tough" aria-expanded="false">${tough.length - cut.length} more${CHEV}</button>` : "");
@@ -813,12 +922,21 @@ function openings() {
     .sort((a, b) => a.d.mins - b.d.mins || b.vw.sortKey - a.vw.sortKey || (b.hard?.k || 0) - (a.hard?.k || 0));
 }
 function openingsHtml() {
-  const days = new Map(), xs = openings();
+  const at = new Map(), xs = openings();
   if (!xs.length) return `<div class="empty"><p>No known opening times yet for the hard ones here.</p></div>`;
-  for (const x of xs) { const k = tonight(x.d) ? "Tonight" : dayWord(x.d.day).replace(/^./, (c) => c.toUpperCase()); days.set(k, [...(days.get(k) || []), x]); }
+  for (const x of xs) { const k = `${x.d.day} ${x.d.rm} ${sure(x.v.release)}`; at.set(k, [...(at.get(k) || []), x]); }
   const slot = xs.some((x) => x.vw.score != null);
-  return [...days].map(([k, list]) => `<h2 class="sec-h">${esc(k)}</h2><ul class="list">${list.map((x) => rowHtml(x, { slot,
-    words: { sub: x.vw.score >= HARD ? SPEED[x.vw.label] : rowSub(x), small: x.d.date ? `For ${prettyDate(x.d.date)}` : "Many new dates", big: atHour(x.v, x.d).replace(/^./, (c) => c.toUpperCase()) } })).join("")}</ul>`).join("");
+  // One card a moment: the time, how long until then, and who. The next one stands out.
+  return [...at.values()].map((list, i) => { const { v, d } = list[0], t = atHour(v, d);
+    return `<section class="moment${i ? "" : " now"}"><h2><span class="t">${esc(glue(t.replace(/^./, (c) => c.toUpperCase())))}</span> <small>${tonight(d) ? "tonight" : esc(glue(dayWord(d.day)))}</small>${sure(v.release) ? ` ${cdHtml(v, d)}` : ""}</h2><ul class="list">${list.map((x) => rowHtml(x, { slot,
+      words: { sub: x.vw.score >= HARD ? SPEED[x.vw.label] : rowSub(x), small: x.d.date ? "Tables for" : "", big: x.d.date ? prettyDate(x.d.date) : "Many new dates" } })).join("")}</ul></section>`; }).join("");
+}
+/** Over the ranking: the next opening, counting down. Opens the whole board. */
+function tickerHtml() {
+  const xs = openings().filter((x) => sure(x.v.release)), x = xs[0];
+  if (!x) return "";
+  const same = xs.filter((o) => o.d.day === x.d.day && o.d.rm === x.d.rm), names = same.slice(0, 2).map((o) => o.v.name).join(", ") + (same.length > 2 ? ` and ${same.length - 2} more` : "");
+  return `<button type="button" class="ticker" id="tick"><span class="who"><small>Opening ${esc(glue(whenLong(x.v, x.d)))}</small> <b>${esc(names)}</b></span> ${cdHtml(x.v, x.d)}${CHEV.replace("m6 9 6 6 6-6", "m9 6 6 6-6 6")}</button>`;
 }
 const rowSub = (x) => subLine(x.v) || `Books on ${x.v.platform}`;
 
@@ -864,6 +982,7 @@ function renderHead() {
 }
 function renderList() {
   $("results").innerHTML = S.tab === "map" ? "" : S.q ? foundHtml() : S.tab === "drops" ? openingsHtml() : S.tab === "saved" ? mineHtml() : rankingHtml();
+  $("ticker").innerHTML = S.tab === "hard" && !S.q && !S.date ? tickerHtml() : "";
   const total = DATA.venues.length, done = DATA.venues.filter((v) => view(v, "fs").score != null).length;
   $("cover").textContent = S.q || S.tab !== "hard" ? "" : [done && done < total * 0.9 ? `${done} of ${total} restaurants scored so far.` : "",
     (DATA.platforms || []).includes("OpenTable") ? "" : `Covers Resy and SevenRooms${(DATA.partial || []).length ? `, plus the hardest ones on ${DATA.partial.join(" and ")}` : ""}. More to come.`].filter(Boolean).join(" ");
@@ -932,8 +1051,8 @@ function pinsIn() {
   if (v) focusPin(v);
 }
 function initMap() {
-  // The whole city: center and half its height in km, the same as the home page's little maps (data-c there).
-  const VIEW = { "los-angeles": [34.035, -118.36, 36], portland: [45.53, -122.665, 17], "san-diego": [32.81, -117.185, 24], seattle: [47.625, -122.275, 20] }[CITY] || [DATA?.center?.lat ?? 47.6062, DATA?.center?.lon ?? -122.3321, 20];
+  // The whole city, as in the drawing.
+  const VIEW = DRAWN[CITY]?.c || [DATA?.center?.lat ?? 47.6062, DATA?.center?.lon ?? -122.3321, 20];
   const [lat, lon, half] = VIEW, dy = (half * 0.82) / 111.2, dx = (half * 0.6) / (111.32 * Math.cos((lat * Math.PI) / 180));
   map = new maplibregl.Map({ container: "map", style: mapStyle(), bounds: [[lon - dx, lat - dy], [lon + dx, lat + dy]], minZoom: 7, attributionControl: { compact: true } });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -1224,9 +1343,10 @@ function renderDetail() {
   // What the page doesn't say yet: other nights and seating areas, only where they differ.
   const fact = (k, val, cls = "") => `<li><span>${esc(k)}</span><span${cls ? ` class="${cls}"` : ""}>${val}</span></li>`, sm = (l) => markHtml({ score: num(l), label: l }, "sm");
   const other = S.day === "fs" ? "wd" : "fs", vo = view(v, other), areas = Object.entries(vw.areas || {}).sort((a, b) => num(b[1]) - num(a[1]));
+  const rm = r ? r.minute ?? parseClock(r.time) ?? 0 : 0;
   const facts = [vo.score != null && vo.label !== vw.label ? fact(other === "wd" ? "Weeknights" : "Fri & Sat", sm(vo.label)) : "",
     ...(areas.length > 1 && areas.some(([, l]) => l !== areas[0][1]) ? areas.map(([a, l]) => fact(a, sm(l))) : []),
-    r ? fact("New tables open", esc(glue(r.block ? blockWhen(r).replace(/^On t/, "T") : `${r.daysOut} days ahead, ${sure(r) ? "" : "around "}${r.minute === 0 ? "midnight" : hourOf(r.minute ?? parseClock(r.time) ?? 0)}`))) : "",
+    r ? fact("New tables open", esc(glue(r.block ? blockWhen(r).replace(/^On t/, "T") : `${r.daysOut} days ahead, ${sure(r) ? "" : "around "}${rm === 0 ? "midnight" : hourOf(rm)}`))) : "",
     PRICE(v.price) ? fact("Price", PRICE(v.price)) : "",
     (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(bookOn(a.url, p.night))}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : ""].join("");
   const pi = vw.score == null ? progressInfo(v) : null, nights = vw.days ? vw.days.map((d) => DOW[d]).join(" & ") : S.day === "fs" ? "Fri & Sat" : "Tue & Wed";
@@ -1240,15 +1360,25 @@ function renderDetail() {
   const [H, h] = phone() ? ["h1", "h2"] : ["h2", "h3"]; // phones: a page of its own
   box.innerHTML = `<button class="d-back" type="button" data-close-card>${BACK}${S.tab === "saved" ? "My list" : S.tab === "map" ? "Map" : S.tab === "drops" ? "Opening next" : S.q ? "Search" : `All of ${esc(TOWN)}`}</button>
     <button class="d-x" type="button" data-close-card aria-label="Close ${esc(v.name)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="d-art" id="d-art" aria-hidden="true"${v.lat == null || !DRAWN[CITY] ? " hidden" : ""}></div>
     <div class="d-head"><div><${H} id="detail-title" tabindex="-1">${esc(v.name)}</${H}>${subLine(v) ? `<p>${esc(subLine(v))}</p>` : ""}</div>${vw.score != null ? markHtml(vw, "big") : ""}</div>
-    <div class="get"><${h}>${esc(glue(p.label))}</${h}><p class="do" id="detail-do">${esc(glue(p.head))}</p><p>${esc(glue(p.line))}</p>${main}<div class="acts">${acts}</div></div>
+    <div class="get${vw.score >= HARD ? " tint" : ""}"${vw.score >= HARD ? ` style="--c:var(--s${vw.score})"` : ""}><${h}>${esc(glue(p.label))}</${h}><p class="do" id="detail-do">${esc(glue(p.head))}</p>${p.remind && sure(r) ? `<p class="left"><span>Opens in</span> ${cdHtml(v, p.remind)}</p>` : ""}<p>${esc(glue(p.line))}</p>${main}<div class="acts">${acts}</div></div>
     <div class="night"><${h}>${S.date ? "Another night?" : "Want a certain night?"}</${h}><div class="field"><button type="button" id="detail-date" aria-haspopup="dialog"><span>${S.date ? esc(glue(prettyDate(S.date))) : "Pick a night"}</span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></button>${S.date ? `<button type="button" id="detail-any" aria-label="Clear the date"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ""}</div></div>
     ${facts ? `<ul class="facts">${facts}</ul>` : '<div style="height:22px"></div>'}
     <details class="why" id="why"${S.open.why ? " open" : ""}><summary>How we know${CHEV}</summary><ul class="facts">${known}</ul><div class="evidence" id="evidence">${evidenceHtml(v)}</div></details>`;
+  renderSpot(v);
   box.scrollTop = scroll;
   shownSlug = v.slug;
   if (S.open.why) loadEvidence(v);
   $("why").ontoggle = (e) => { S.open.why = e.target.open; if (S.open.why) loadEvidence(v); };
+}
+/** Where it is: the drawing around it. */
+function renderSpot(v) {
+  const box = $("d-art");
+  if (!box || box.hidden) return;
+  const at = spot(v), s = view(v).score, away = at.some((n) => n < 30 || n > 970);
+  if (away) { box.hidden = true; return; } // outside the drawing
+  drawCity(box, at, { k: 1.5, dots: [...cityDots(0.7).filter((o) => o[3] !== "p"), [...at, 11, "me", s]] });
 }
 const BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg>';
 /** On your list or off it again. */
@@ -1326,7 +1456,7 @@ addEventListener("pageshow", (e) => {
 });
 
 // ---------------------------------------------------------------- render
-function render() { renderHead(); renderDetail(); renderList(); renderMap(); syncUrl(); }
+function render() { renderHead(); renderDetail(); renderList(); renderMap(); renderArt(); syncUrl(); }
 
 // ---------------------------------------------------------------- pop-ups
 /** Opens a pop-up under its button (phones: a sheet from the bottom, placed by the stylesheet). */
@@ -1446,6 +1576,7 @@ $("title").addEventListener("click", (e) => {
 $("cities").addEventListener("close", () => $("city-btn")?.setAttribute("aria-expanded", "false"));
 $("city-list").addEventListener("click", (e) => { if (e.target.closest("[aria-current]")) { e.preventDefault(); $("cities").close(); } });
 $("side").addEventListener("click", (e) => {
+  if (e.target.closest("#tick")) { setTab("drops"); return $("title").querySelector("button").focus({ preventScroll: true }); }
   const row = e.target.closest("[data-slug].row"), fold = e.target.closest("[data-fold]"), empty = e.target.closest("[data-empty]");
   if (row) select(row.dataset.slug);
   else if (fold) {
@@ -1458,6 +1589,9 @@ $("side").addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("dialog[open]") && S.sel) select(null); });
 matchMedia("(max-width: 899px)").addEventListener("change", () => { if (DATA) render(); });
+let artW = innerWidth; // drawn for the width it has (phones change only the height while scrolling)
+addEventListener("resize", () => { if (innerWidth === artW) return; artW = innerWidth; renderArt(); const v = DATA?.venues.find((x) => x.slug === S.sel); if (v) renderSpot(v); });
+$("art").onclick = () => setTab("map");
 
 const how = $("how");
 for (const b of document.querySelectorAll("[data-how]")) b.onclick = () => how.showModal();
@@ -1503,7 +1637,7 @@ function tidyVenues(d) {
 $("q").value = S.q;
 if (S.q) { showSearch(true); loadNames(); }
 if (S.date) try { sessionStorage.setItem(DATE_KEY, S.date); } catch { /* no storage: for this page only */ }
-renderHead();
+renderHead(); renderArt();
 getScores(API_BASE).then((d) => {
   tidyVenues(d);
   DATA = d;
