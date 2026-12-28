@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RezScore San Francisco — Know when to book restaurants that sell out fast</title>
+  <meta name="description" content="The hardest restaurant tables to book, ranked from 1 to 10, and when new ones open.">
+  <link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <!-- What a shared link shows. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RezScore">
+  <meta property="og:title" content="RezScore San Francisco">
+  <meta property="og:description" content="See how hard restaurants are to book, from 1 to 10, and when new tables open.">
+  <meta property="og:url" content="https://alvinyu20.github.io/rezscore/san-francisco/">
+  <meta property="og:image" content="https://alvinyu20.github.io/rezscore/img/link-san-francisco.png?v=2">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="San Francisco. Know when to book restaurants that sell out fast. Scores run from 1, usually open, to 10, gone in seconds.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    // Light or dark before the first paint: the visitor's choice, else the device's setting.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("rezscore-theme"); } catch (e) { /* private mode */ }
+      document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #eff3f1; --card: 0 1px 2px rgba(23,35,42,.05), 0 6px 20px rgba(23,35,42,.05); --night: #17232a; --panel: #ffffff; --raise: #ffffff; --ink: #17232a; --muted: #586870; --line: #e1e6e4; --soft: #eef2f0; --tick: #d5dedb; --edge: #84939a;
+      --land: #ffffff; --water: #c3d6d6; --road: #dde3e1; /* the map, same as the home page's */
+      --btn: #17232a; --btn-ink: #ffffff; --focus: #1d6fd1; --shadow: 0 12px 40px rgba(23,35,42,.18), 0 1px 3px rgba(23,35,42,.12);
+      /* The scores are the only color on the page. One scale from easy (green) over gold to gone in seconds (dark red); from 4 on each
+         step is darker than the one before (light theme), so the hard end also reads without telling red from green. */
+      --s1: #7cc39a; --s2: #98c77c; --s3: #c0c65c; --s4: #e2b944; --s5: #f0a03c;
+      --s6: #ec7f38; --s7: #de5d31; --s8: #c23a2c; --s9: #98212d; --s10: #600f2b;
+      --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+      --body: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --gut: 20px; --tabs: 0px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #10191d; --card: 0 0 0 1px #202d33; --night: #22343c; --panel: #18242a; --raise: #1c282e; --ink: #e9efed; --muted: #9dadb2; --line: #2b3a41; --soft: #212e34; --tick: #37474f; --edge: #72858c;
+      --land: #1b272d; --water: #0a3b46; --road: #2f4048;
+      --btn: #e9efed; --btn-ink: #17232a; --focus: #7db4f5; --shadow: 0 16px 48px rgba(0,0,0,.55), 0 0 0 1px #26343a;
+      --s1: #3b8a64; --s2: #5e9850; --s3: #919c42; --s4: #c89e3b; --s5: #e68f3a;
+      --s6: #f0773c; --s7: #f25c40; --s8: #f0423a; --s9: #f02b42; --s10: #ff1744;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-padding: 12px 0 calc(var(--tabs) + 12px); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+    body { margin: 0; min-height: 100dvh; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.4;
+      -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    svg { flex: none; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    [tabindex="-1"]:focus-visible { outline: none; } /* headings that only receive focus for screen readers */
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .skip { position: fixed; left: 12px; top: 10px; z-index: 40; display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 14px; background: var(--btn); color: var(--btn-ink); font-weight: 600; text-decoration: none; }
+    .skip:not(:focus) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); } /* shows when the Tab key reaches it */
+
+    /* ---------- the top: name, the three views, map, search */
+    .top { max-width: 1200px; margin: 0 auto; padding: 14px var(--gut) 0; display: flex; align-items: center; gap: 24px; }
+    .brand { margin: 0; font-family: var(--display); font-weight: 500; font-size: 1.62rem; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
+    .brand span { font-weight: 800; }
+    .brand a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+    .tabs { display: flex; gap: 4px; }
+    .tab { min-height: 44px; padding: 0 12px; border: 0; background: none; font-weight: 500; color: var(--muted); white-space: nowrap; }
+    .tab:hover { color: var(--ink); }
+    .tab[aria-current] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px 0 var(--ink); }
+    .tab::after { content: attr(data-t); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; } /* bold takes no extra room */
+    #map-btn { margin-left: -20px; }
+    .search { position: relative; margin-left: auto; width: 270px; min-width: 0; }
+    .search svg { position: absolute; left: 14px; top: 12px; color: var(--muted); pointer-events: none; }
+    .search input { width: 100%; height: 44px; padding: 0 12px 0 42px; border: 1px solid var(--edge); border-radius: 14px; background: none; }
+    .search input::placeholder { color: var(--muted); opacity: 1; }
+    .icon-b { display: none; width: 44px; height: 44px; border: 0; padding: 0; background: none; border-radius: 12px; place-items: center; }
+
+    /* ---------- the page: the list, and the open restaurant beside it */
+    .page { max-width: 1200px; margin: 0 auto; padding: 30px var(--gut) 40px; display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 60px; align-items: start; }
+    .page h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-height: 1.05; letter-spacing: -0.04em; text-wrap: balance; }
+    .page h1 button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -4px -6px -4px -4px; padding: 0 6px 0 4px; border: 0; border-radius: 10px; background: none; font: inherit; letter-spacing: inherit; white-space: nowrap; }
+    .page h1 button:hover { background: var(--soft); }
+    .page h1 svg { width: .62em; height: .62em; color: var(--muted); margin-top: .1em; }
+    .when { display: flex; align-items: center; margin-top: 16px; border-radius: 14px; background: var(--soft); }
+    .when button { border: 0; background: none; min-height: 52px; border-radius: 14px; }
+    #date-btn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; text-align: left; }
+    #date-btn > span { color: var(--muted); } #date-btn b { font-weight: 700; color: var(--ink); margin-left: 3px; white-space: nowrap; }
+    .when button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+    #date-x { flex: none; width: 52px; display: grid; place-items: center; }
+    .when.on { background: var(--btn); color: var(--btn-ink); } .when.on #date-btn > span, .when.on #date-btn b { color: inherit; } .when.on #date-btn svg { display: none; }
+    .when.on button:hover { background: color-mix(in srgb, var(--btn-ink) 12%, transparent); }
+    .notice div { margin-top: 12px; color: var(--muted); font-size: 0.94rem; }
+
+    .sec-h { margin: 26px 0 0; font-size: 0.94rem; font-weight: 600; color: var(--muted); }
+    .lead-p { margin: 10px 0 0; color: var(--muted); max-width: 60ch; }
+    .list { list-style: none; margin: 0; padding: 0; }
+    .results > .list:first-child, .results > .sr:first-child + .list { margin-top: 10px; }
+    .list li { border-bottom: 1px solid var(--line); }
+    .row { position: relative; width: 100%; min-height: 78px; display: flex; align-items: center; gap: 14px; padding: 10px 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: none; }
+    .row::before { content: ""; position: absolute; z-index: -1; inset: 3px -14px; border-radius: 16px; background: transparent; } /* behind the text, a little wider than it */
+    .list { position: relative; z-index: 0; }
+    @media (hover: hover) { .row:hover::before { background: color-mix(in srgb, var(--soft) 60%, transparent); } }
+    .row.hl::before { background: var(--soft); } .row[aria-current]::before { background: var(--soft); }
+    .row:focus-visible { outline-offset: -2px; border-radius: 12px; }
+    .row .who { flex: 1; min-width: 0; }
+    .row .nm { display: block; font-weight: 700; font-size: 1.1rem; line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .row .sub { display: block; margin-top: 2px; color: var(--muted); font-size: 0.96rem; }
+    .row .next { flex: none; max-width: 46%; text-align: right; }
+    .row .next small { display: block; font-size: 0.86rem; color: var(--muted); }
+    .row .next b { font-weight: 700; font-size: 0.98rem; }
+    .row .slot { flex: none; width: 48px; display: grid; place-items: center; }
+
+    /* The score mark: ten steps in a ring around the number. The same everywhere: list, restaurant, map pins, how it works. */
+    .mark { --d: 48px; display: inline-grid; justify-items: center; align-items: center; flex: none; color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 1.14rem; line-height: 1; letter-spacing: -0.04em; }
+    .mark svg { grid-area: 1 / 1; width: var(--d); height: var(--d); transform: rotate(-90deg); } .mark .num { grid-area: 1 / 1; }
+    .mark circle { fill: none; stroke: var(--tick); stroke-width: 4.6; } .mark .f { stroke: var(--c); } .mark .h { stroke: color-mix(in srgb, var(--c) 35%, var(--tick)); }
+    .mark.big { --d: 84px; font-size: 2.1rem; } .mark.big circle { stroke-width: 4; } .mark.sm { --d: 34px; font-size: .92rem; }
+    .fold { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none; font-weight: 600; text-align: left; }
+    .fold small { font-size: 0.96rem; font-weight: 400; color: var(--muted); } .fold svg { margin-left: auto; color: var(--muted); transition: transform .15s; } .fold[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .folds { margin-top: 26px; border-top: 1px solid var(--line); } .folds:first-child { margin-top: 16px; }
+    .empty { padding: 26px 0; } .empty p { margin: 0 0 14px; max-width: 52ch; }
+    .foot { margin-top: 26px; color: var(--muted); font-size: 0.92rem; } .foot p { margin: 0; } .foot div { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 4px; }
+    .link { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+    .link:hover { text-decoration-thickness: 2px; }
+    .sk i { display: block; height: 18px; margin: 30px 0; border-radius: 6px; background: var(--soft); width: 60%; animation: sk 1.1s ease-in-out infinite alternate; } .sk i:nth-child(even) { width: 44%; }
+    @keyframes sk { to { opacity: .45; } }
+
+    /* ---------- a restaurant */
+    .detail, .scale { padding: 28px; border-radius: 24px; }
+    .detail, .scale { position: sticky; top: 20px; } .detail { max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
+    .d-back { display: none; } .d-x { float: right; margin: -14px -14px 0 8px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; display: grid; place-items: center; color: var(--muted); } .d-x:hover { color: var(--ink); }
+    .d-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .d-head :is(h1, h2) { margin: 0; font-family: var(--display); font-weight: 700; font-size: 2.1rem; line-height: 1.02; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+    .d-head p { margin: 7px 0 0; color: var(--muted); }
+    .get { margin-top: 24px; }
+    .get :is(h2, h3) { margin: 0 0 4px; font-size: 0.94rem; font-weight: 600; color: var(--muted); }
+    .get .do { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.72rem; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+    .get p { margin: 8px 0 0; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 1px solid var(--btn); border-radius: 14px; background: var(--btn); color: var(--btn-ink); font-weight: 600; text-decoration: none; text-align: center; }
+    .btn:hover { opacity: .92; } .btn.main { min-height: 52px; margin-top: 18px; width: 100%; } .btn.ghost { background: none; color: var(--ink); border-color: var(--edge); }
+    .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; margin-top: 4px; } .acts .link { display: inline-flex; align-items: center; min-height: 46px; }
+    .night { margin-top: 20px; } .night :is(h2, h3) { margin: 0 0 10px; font-size: 1.06rem; font-weight: 700; }
+    .field { display: flex; border: 1px solid var(--edge); border-radius: 14px; background: var(--panel); }
+    .field button { min-height: 50px; border: 0; background: none; border-radius: 13px; font-weight: 600; } .field #detail-date { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; } .field #detail-any { width: 50px; display: grid; place-items: center; }
+    .facts { list-style: none; margin: 22px 0 0; padding: 0; } .facts li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 50px; padding: 6px 0; border-top: 1px solid var(--line); } .facts li > :last-child { font-weight: 600; text-align: right; }
+    .facts .c2 { font-weight: 400 !important; color: var(--muted); }
+    .why { border-top: 1px solid var(--line); } .why > summary { display: flex; align-items: center; justify-content: space-between; min-height: 54px; cursor: pointer; list-style: none; } .why > summary::-webkit-details-marker { display: none; }
+    .why > summary svg { color: var(--muted); transition: transform .15s; } .why[open] > summary svg { transform: rotate(180deg); }
+    .why .facts { margin: 0; font-size: 0.96rem; } .why .facts li { min-height: 42px; }
+    .conf { display: inline-block; width: 44px; height: 4px; border-radius: 2px; overflow: hidden; margin-right: 8px; vertical-align: 3px; background: color-mix(in srgb, var(--muted) 26%, transparent); } .conf i { display: block; min-width: 2px; height: 100%; border-radius: 2px; background: var(--muted); }
+    .sure { display: block; margin-top: 3px; color: var(--muted); font-size: 0.86rem; } .d-head .sure { margin-top: 9px; font-size: 0.94rem; } .cw { display: inline-block; } .conf + .cw::first-letter { text-transform: uppercase; }
+    .mark.guess .f { stroke: color-mix(in srgb, var(--c) 50%, var(--tick)); } /* a prediction: the same ring, paler */
+    .evidence :is(h3, h4) { margin: 16px 0 2px; font-size: 0.92rem; font-weight: 600; color: var(--muted); } .evidence ul { list-style: none; margin: 0; padding: 0; } .evidence .lc { color: var(--muted); font-size: 0.9rem; margin: 12px 0 0; }
+    .evidence li { display: grid; grid-template-columns: 10px 96px 1fr auto; gap: 8px; align-items: center; font-size: 0.94rem; min-height: 34px; } .evidence li b { font-weight: 600; } .evidence li span:nth-child(2) { color: var(--muted); }
+    .evidence li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--tick); } .evidence li.was-open::before { background: var(--ink); } .evidence li.was-gone::before { background: none; box-shadow: inset 0 0 0 1.5px var(--muted); }
+    .evidence details summary { cursor: pointer; font-weight: 600; font-size: 0.94rem; padding: 11px 0; color: var(--muted); }
+    /* Nothing open yet: what the numbers mean. */
+    .scale h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.03em; }
+    .bars { display: grid; grid-template-columns: repeat(10, 1fr); align-items: end; gap: 3px; margin: 22px 0 8px; } .bars i { height: calc(10px + var(--n) * 6px); border-radius: 4px; background: var(--c); } .bars span { font-style: normal; text-align: center; font-size: 0.86rem; font-weight: 700; }
+    .scale dl { margin: 18px 0 8px; display: grid; gap: 12px; } .scale dt { font-weight: 700; } .scale dd { margin: 1px 0 0; }
+    body.card .scale { display: none; }
+
+    /* ---------- the map: a view of its own */
+    .map-wrap { position: relative; border-radius: 20px; overflow: hidden; background: var(--land); border: 1px solid var(--line); height: calc(100dvh - 170px); min-height: 380px; margin-top: 16px; }
+    #map { position: absolute; inset: 0; } .map-off { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; color: var(--muted); } .map-off b { color: var(--ink); font-size: 1.15rem; }
+    .pin-row { position: absolute; left: 12px; right: 12px; bottom: 34px; z-index: 3; padding: 0 16px; border-radius: 18px; background: var(--raise); box-shadow: var(--shadow); } .pin-row li { border: 0; }
+    .legend { position: absolute; left: 12px; top: 12px; z-index: 2; padding: 10px 14px; border-radius: 14px; background: var(--raise); box-shadow: 0 2px 10px rgba(23,35,42,.16); font-size: 0.86rem; font-weight: 600; } .legend .ends { display: flex; justify-content: space-between; gap: 34px; margin-bottom: 5px; }
+    .legend .ramp { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; min-width: 170px; } .legend .ramp i { height: 6px; border-radius: 1px; } .legend .u { margin-top: 6px; font-weight: 400; color: var(--muted); } .legend .u i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--muted); vertical-align: -1px; margin-right: 6px; }
+    .maplibregl-popup.tip .maplibregl-popup-content { font: 600 0.9rem var(--body); border-radius: 8px; padding: 5px 10px; background: var(--raise); color: var(--ink); box-shadow: var(--shadow); } .maplibregl-popup.tip .maplibregl-popup-tip { display: none; }
+    .maplibregl-ctrl-group { border-radius: 14px !important; overflow: hidden; background: var(--raise) !important; } .maplibregl-ctrl-group button { width: 44px !important; height: 44px !important; }
+    .maplibregl-map :is(.maplibregl-ctrl-group button, .maplibregl-ctrl-attrib-button):focus-visible { box-shadow: none; outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 14px; } .maplibregl-canvas:focus-visible { outline-offset: -4px; }
+    [data-theme="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1) brightness(1.4); } [data-theme="dark"] .maplibregl-ctrl-group button + button { border-top-color: var(--line); } [data-theme="dark"] .maplibregl-ctrl-attrib { background: rgba(21,31,36,.8); color: var(--muted); } [data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(.8); }
+    .lift { pointer-events: none; } .lift img { display: block; width: 44px; height: 44px; transform: translateY(-4px) scale(1.2); filter: drop-shadow(0 6px 6px rgba(10,16,20,.28)); }
+    body[data-tab="map"] :is(.when, .notice, .results, .foot) { display: none; }
+
+    /* ---------- pop-ups */
+    dialog { border: 0; padding: 0; background: var(--raise); color: var(--ink); box-shadow: var(--shadow); } [data-theme="dark"] dialog { --soft: #28373f; --line: #34464f; }
+    dialog::backdrop { background: rgba(10,16,20,.4); }
+    dialog.pop { margin: 0; position: fixed; width: 340px; padding: 16px 18px 18px; border-radius: 20px; max-height: calc(100dvh - 40px); } dialog.pop::backdrop { background: transparent; }
+    .pop-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .pop-h h2 { margin: 0; font-family: var(--display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; }
+    .x { flex: none; width: 44px; height: 44px; margin-right: -8px; border: 0; border-radius: 12px; background: none; color: var(--muted); display: grid; place-items: center; font-size: 1.1rem; } .x:hover { background: var(--soft); color: var(--ink); }
+    #cities { width: 270px; } #city-list a { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 12px; margin: 0 -12px; border-radius: 12px; text-decoration: none; font-weight: 600; } #city-list a:hover { background: var(--soft); } #city-list a.all { font-weight: 400; color: var(--muted); }
+    .cal-sub { margin: 0 0 8px; color: var(--muted); font-size: 0.94rem; } .cal-m { display: flex; align-items: center; justify-content: space-between; font-weight: 700; } .cal-m .x { margin: 0 -8px; font-size: 1.5rem; }
+    .cal-g { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 2px; text-align: center; } .cal-g span { font-size: 0.86rem; color: var(--muted); padding: 6px 0; }
+    .cal-g button { position: relative; height: 44px; padding: 0; border: 0; background: none; border-radius: 12px; font-weight: 600; } .cal-g button:hover:not(:disabled) { background: var(--soft); } .cal-g button:disabled { color: var(--muted); opacity: .5; cursor: default; font-weight: 400; }
+    .cal-g button.today { box-shadow: inset 0 0 0 1.5px var(--edge); } .cal-g button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); } .cal-g button.hol::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--muted); }
+    .cal-n { margin: 8px 0 0; font-size: 0.9rem; color: var(--muted); } .cal-n i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); margin-right: 6px; vertical-align: 1px; }
+    #remind p { margin: 6px 0 16px; } .cal-links { display: grid; gap: 8px; }
+    #how { width: min(660px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); border-radius: 22px; } .dlg { padding: 0 26px 22px; } .dlg-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; background: var(--raise); padding: 16px 0 8px; }
+    .dlg h2 { font-family: var(--display); font-size: 1.6rem; margin: 0; letter-spacing: -0.02em; } .dlg-lead { margin: 0 0 16px; } .halves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .half { background: var(--soft); border-radius: 16px; padding: 16px; --tick: color-mix(in srgb, var(--muted) 24%, transparent); } .half h3 { margin: 0 0 2px; font-family: var(--display); font-size: 1.2rem; } .half h3 span { display: block; font-family: var(--body); font-size: 0.96rem; font-weight: 700; } .half-tip { margin: 2px 0 10px; color: var(--muted); font-size: 0.94rem; }
+    .tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .tiers li { display: flex; align-items: center; gap: 10px; } .tiers i { display: block; color: var(--muted); font-style: normal; font-size: 0.88rem; line-height: 1.3; }
+    .confs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .confs li { display: grid; grid-template-columns: 74px 1fr; align-items: baseline; gap: 8px; } .confs li > span:last-child { color: var(--muted); } .how-list { padding-left: 18px; margin: 0; display: grid; gap: 5px; }
+    .dlg details { border-top: 1px solid var(--line); margin-top: 18px; } .dlg details + details { margin-top: 0; } .dlg summary { cursor: pointer; font-weight: 600; padding: 14px 0; } .dlg details[open] { padding-bottom: 14px; } .dlg .sub { margin: 0 0 8px; color: var(--muted); } .dlg .note { margin: 8px 0 0; font-size: 0.92rem; color: var(--muted); } .dlg footer { padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--muted); }
+
+    @media (max-width: 1080px) { .page { grid-template-columns: minmax(0, 1fr) 350px; gap: 36px; } .top { gap: 16px; } .search { width: 190px; } .page h1 { font-size: 2.1rem; } }
+    /* ---------- phones and small windows: one thing at a time */
+    @media (max-width: 899px) {
+      :root { --tabs: calc(58px + env(safe-area-inset-bottom, 0px)); }
+      body { padding-bottom: var(--tabs); }
+      .top { padding: 8px 10px 0 var(--gut); gap: 2px; } .brand { font-size: 1.44rem; margin-right: auto; }
+      .icon-b { display: grid; }
+      #map-btn { margin: 0; padding: 0 10px; font-weight: 600; color: var(--ink); } #map-btn[aria-current] { box-shadow: inset 0 -3px 0 var(--ink); }
+      .tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--tabs); padding-bottom: env(safe-area-inset-bottom, 0px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; background: var(--panel); border-top: 1px solid var(--line); } .tabs .tab { height: 58px; padding: 0 4px; } .tabs .tab[aria-current] { box-shadow: inset 0 3px 0 var(--ink); }
+      .search { display: none; order: 9; } body.searching .search { display: block; width: 100%; } body.searching .top { flex-wrap: wrap; row-gap: 8px; padding-right: 10px; } body.searching .search { flex: 0 0 calc(100% - 10px); margin: 0; } .search input { font-size: 16px; height: 48px; } .search svg { top: 14px; }
+      .page { display: block; padding: 12px var(--gut) 28px; } .page h1 { font-size: clamp(1.5rem, 7.3vw, 2rem); }
+      .scale { display: none; }
+      .row::before { inset: 3px -10px; }
+      .detail { position: static; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: none; }
+      .d-x { display: none; } .d-back { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; margin: 0 0 10px -6px; padding: 0 10px 0 0; border: 0; background: none; font-weight: 600; }
+      .get { margin-top: 20px; padding: 20px; border-radius: 20px; background: var(--soft); } .d-head :is(h1, h2) { font-size: 2.3rem; } .night { margin-top: 26px; }
+      body.card { padding-bottom: 0; } body.card :is(.top, .side, .map-wrap, .tabs) { display: none; } body.card .page { padding-top: 4px; }
+      body[data-tab="map"]:not(.card) .page { display: flex; flex-direction: column; align-items: stretch; height: calc(100dvh - var(--tabs) - 54px); padding: 6px 0 0; } body[data-tab="map"] .side { flex: 1; min-height: 0; display: flex; flex-direction: column; } body[data-tab="map"] .page h1 { padding: 0 var(--gut); } .map-wrap { flex: 1; height: auto; min-height: 0; margin-top: 10px; border-radius: 0; border-width: 1px 0 0; }
+      body:is([data-tab="map"], .searching) .page h1 { font-size: 1.5rem; }
+      .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) { display: none; } /* fingers zoom */
+      dialog.pop { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100% !important; max-width: none; border-radius: 22px 22px 0 0; max-height: 90dvh; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); } dialog.pop::backdrop { background: rgba(10,16,20,.45); }
+      .dlg { padding: 0 18px 18px; }
+    }
+    @media (max-width: 560px) { .halves { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+    /* ---------- some life (Dec 25, late): the city behind the title, lists on cards, rows warmed by their own score, countdowns */
+    body { position: relative; } .top, .page { position: relative; z-index: 1; } .top { z-index: 2; } .top, .page, .side { pointer-events: none; } .top > *, .page > *:not(.side), .side > * { pointer-events: auto; }
+    .art { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 330px; overflow: hidden; cursor: pointer; -webkit-mask: linear-gradient(#000 45%, transparent), linear-gradient(90deg, rgba(0,0,0,.0) 22%, #000 62%); -webkit-mask-composite: source-in; mask: linear-gradient(#000 45%, transparent), linear-gradient(90deg, rgba(0,0,0,.0) 22%, #000 62%); mask-composite: intersect; }
+    body[data-tab="map"] .art { display: none; }
+    .art svg, .d-art svg { display: block; width: 100%; height: 100%; } .water { fill: var(--water); } .road { fill: none; stroke: color-mix(in srgb, var(--muted) 24%, var(--paper)); }
+    .art circle, .d-art circle { stroke: none; } :is(.art, .d-art) circle.s { fill: var(--c); } :is(.art, .d-art) circle.h { fill: var(--paper); stroke: var(--muted); stroke-width: 2; vector-effect: non-scaling-stroke; } :is(.art, .d-art) circle.p { fill: var(--muted); opacity: .38; } .d-art circle.me { fill: var(--c, var(--panel)); stroke: var(--ink); stroke-width: 3; vector-effect: non-scaling-stroke; }
+    .when { background: var(--panel); box-shadow: var(--card); } .search input { background: var(--panel); }
+    .list { background: var(--panel); border-radius: 20px; box-shadow: var(--card); overflow: hidden; } .sec-h + .list { margin-top: 10px; } .results > .list:first-child { margin-top: 16px; }
+    .list li:last-child { border-bottom: 0; } .row { padding: 10px 18px; min-height: 72px; } .row::before { inset: 0; border-radius: 0; } .row:focus-visible { outline-offset: -4px; border-radius: 18px; }
+    .tint { --muted: #43525a; --tick: rgba(255,255,255,.85); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 26%, var(--panel)), color-mix(in srgb, var(--c) 7%, var(--panel)) 85%); } [data-theme="dark"] .tint { --muted: #c3ced1; --tick: rgba(255,255,255,.16); }
+    .list .tint { border-bottom-color: color-mix(in srgb, var(--c) 22%, var(--panel)); } .tint .mark circle:first-child { stroke: var(--tick); } .tint .mark .h { stroke: color-mix(in srgb, var(--c) 45%, var(--tick)) !important; }
+    .tint .row:hover::before, .tint .row[aria-current]::before { background: color-mix(in srgb, var(--c) 16%, transparent); }
+    .first .row { min-height: 124px; gap: 18px; padding: 16px 18px; } .first .slot { width: 84px; } .first .nm { font-family: var(--display); font-size: 1.6rem; line-height: 1.08; letter-spacing: -0.03em; } .first .sub { margin-top: 5px; } .first .next b { font-size: 1.06rem; }
+    .folds { border: 0; display: grid; gap: 10px; } .fold { min-height: 58px; padding: 0 18px; border: 0; border-radius: 18px; background: var(--panel); box-shadow: var(--card); } .list + .fold { margin-top: 10px; }
+    .cd { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .cd i { font-style: normal; display: inline-block; min-width: .58em; text-align: center; }
+    .ticker { width: 100%; min-height: 66px; margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 18px; border: 0; border-radius: 18px; background: var(--night); color: #fff; text-align: left; } .ticker .who { flex: 1; min-width: 0; } .ticker small { display: block; font-size: 0.88rem; color: #b9c6ca; } .ticker b { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ticker .cd { font-size: 1.45rem; } .ticker svg { color: #b9c6ca; }
+    .ticker:hover { background: color-mix(in srgb, var(--night) 90%, #fff); }
+    .moment { margin-top: 14px; border-radius: 22px; background: var(--panel); box-shadow: var(--card); overflow: hidden; } .moment h2 { margin: 0; padding: 16px 18px 8px; display: flex; align-items: baseline; gap: 9px; font-family: var(--display); font-size: 1.6rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; } .moment h2 small { font-family: var(--body); font-size: 0.96rem; font-weight: 400; letter-spacing: 0; color: var(--muted); } .moment h2 .cd { margin-left: auto; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .moment .list { margin: 0; border-radius: 0; box-shadow: none; background: none; } .moment .row { min-height: 64px; }
+    .moment.now { background: var(--night); color: #fff; --ink: #fff; --muted: #b9c6ca; --line: rgba(255,255,255,.14); --tick: rgba(255,255,255,.2); --soft: rgba(255,255,255,.12); } .moment.now h2 .cd { font-size: 1.6rem; } .moment.now .tint { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 50%, transparent), transparent 80%); --muted: #dbe3e5; --tick: rgba(255,255,255,.25); border-bottom-color: var(--line); }
+    .detail, .scale { background: var(--panel); box-shadow: var(--card); --tick: #d5dedb; --line: #e1e6e4; } [data-theme="dark"] :is(.detail, .scale) { --tick: #37474f; --line: #2b3a41; }
+    .d-art { height: 132px; margin: -28px -28px 18px; background: var(--paper); overflow: hidden; } .d-x { position: relative; z-index: 2; background: var(--panel); box-shadow: var(--card); margin: -16px -16px 0 8px; }
+    .get { padding: 20px; margin-top: 20px; border-radius: 20px; background: var(--soft); } .get.tint { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 28%, var(--panel)), color-mix(in srgb, var(--c) 9%, var(--panel)) 75%); }
+    .get .left { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 0; } .get .left span:first-child { color: var(--muted); } .get .left .cd { font-size: 1.5rem; color: var(--ink) !important; } .get .btn.ghost { background: var(--panel); }
+    .page h1, .lead-p, .sec-h, .brand, .tab { text-shadow: 0 0 5px var(--paper), 0 0 5px var(--paper), 0 0 10px var(--paper); } /* readable over the drawing, like names on a map */
+    .page h1 button { text-shadow: inherit; } .mark.none { opacity: .7; } .detail .d-x { position: absolute; right: 12px; top: 12px; margin: 0; float: none; } .d-art[hidden] + .d-head { padding-right: 40px; }
+    @media (min-width: 900px) { .get .do { font-size: 1.55rem; } }
+    @media (min-width: 900px) { .list.two { display: grid; grid-template-columns: 1fr 1fr; } .list.two li:nth-child(odd) { border-right: 1px solid var(--line); } .list.two li:nth-last-child(2):nth-child(odd) { border-bottom: 0; } .list.two .next { max-width: 50%; } }
+    @media (min-width: 900px) and (max-width: 1080px) { .list.two { grid-template-columns: 1fr; } .list.two li:nth-child(n) { border-right: 0; } .list.two li:nth-last-child(2) { border-bottom: 1px solid var(--line); } }
+    @media (max-width: 899px) {
+      .art { height: 250px; -webkit-mask: linear-gradient(#000 40%, transparent), linear-gradient(90deg, rgba(0,0,0,.25), #000 60%); -webkit-mask-composite: source-in; mask: linear-gradient(#000 40%, transparent), linear-gradient(90deg, rgba(0,0,0,.25), #000 60%); mask-composite: intersect; }
+      body.card .art { display: none; } :root { --gut: 16px; } .top { gap: 8px; padding-right: var(--gut); } #map-btn, .icon-b { background: var(--panel); border-radius: 14px; box-shadow: var(--card); text-shadow: none; } #map-btn { padding: 0 14px; } #map-btn[aria-current] { background: var(--btn); color: var(--btn-ink); box-shadow: none; } .tabs .tab { text-shadow: none; }
+      .first .row { display: grid; grid-template-columns: 72px 1fr; row-gap: 6px; } .first .next { grid-column: 2; max-width: none; text-align: left; } .first .next small { display: inline; font-size: 0.96rem; } .first .slot { grid-row: 1; } .d-art[hidden] + .d-head { padding-right: 0; } .page { padding-top: 26px; } .row { padding: 6px 16px; min-height: 74px; } .row .sub, .row .sure { margin-top: 0; } .row .sure { font-size: 0.82rem; white-space: nowrap; } .row .conf { width: 26px; margin-right: 6px; } .row .pre { display: none; } .row .cw::first-letter { text-transform: uppercase; } /* "Likely" and the paler ring say it's a prediction; its page spells it out */ .tint .row { padding-left: 12px; } .first .row { padding: 10px 16px 10px 12px; gap: 12px; row-gap: 3px; min-height: 104px; } .first .mark.big { --d: 72px; font-size: 1.85rem; } .first .slot { width: 72px; } .first .nm { font-size: 1.45rem; }
+      .detail { background: none; box-shadow: none; } .d-art { height: 170px; margin: -56px calc(-1 * var(--gut)) 14px; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); } .d-back { position: relative; z-index: 2; margin: 4px 0 4px; padding: 0 14px 0 8px; min-height: 44px; border-radius: 14px; background: var(--panel); box-shadow: var(--card); } .d-art[hidden] + .d-head { margin-top: 12px; }
+      .get { background: var(--panel); box-shadow: var(--card); } .field { border-color: var(--edge); } .tabs { background: var(--panel); }
+      body.searching .page { padding-top: 12px; } body[data-tab="map"] .top { background: none; }
+    }
+  </style>
+</head>
+<body data-tab="hard">
+  <a class="skip" id="skip" href="#results">Skip to restaurants</a>
+  <div class="art" id="art" aria-hidden="true"></div>
+  <header class="top" id="top">
+    <p class="brand"><a href="../">Rez<span>Score</span></a></p>
+    <nav class="tabs" id="tabs" aria-label="Views">
+      <button class="tab" type="button" data-tab="hard" data-t="Ranking" aria-current="page">Ranking</button>
+      <button class="tab" type="button" data-tab="drops" data-t="Opening next">Opening next</button>
+      <button class="tab" type="button" data-tab="saved" data-t="My list">My list</button>
+    </nav>
+    <button class="tab" type="button" id="map-btn" data-tab="map" data-t="Map">Map</button>
+    <button class="icon-b" type="button" id="q-btn" aria-label="Search" aria-expanded="false" aria-controls="q"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg></button>
+    <div class="search" role="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>
+      <input id="q" type="search" placeholder="Search restaurants" aria-label="Search by restaurant, cuisine or neighborhood" autocomplete="off" enterkeyhint="search">
+    </div>
+  </header>
+
+  <main class="page" id="page">
+    <section class="side" id="side" aria-labelledby="title">
+      <h1 id="title"></h1>
+      <div class="when" id="when">
+        <button type="button" id="date-btn" aria-haspopup="dialog"></button>
+        <button type="button" id="date-x" aria-label="Clear the date" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="notice" id="notice" role="status"></div>
+      <div id="ticker"></div>
+      <div class="results" id="results"><div class="sk"><span class="sr">Loading scores</span><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="foot"><p id="cover"></p><div><button class="link" type="button" data-how>How scores work</button><button class="link" type="button" id="theme"></button></div></div>
+      <div class="map-wrap" id="map-wrap" hidden>
+        <div id="map" role="region" aria-label="Map of restaurants"></div>
+        <div class="map-off" id="map-off" hidden><b>The map can't be drawn here</b>This browser can't show it right now. The ranking has every restaurant.</div>
+        <div class="legend" id="legend" hidden></div>
+        <div class="pin-row" id="pin-row" hidden></div>
+      </div>
+    </section>
+    <aside class="scale" id="scale" aria-labelledby="scale-t">
+      <h2 id="scale-t">How hard is it to get a table?</h2>
+      <div class="bars" id="bars" aria-hidden="true"></div>
+      <dl><div><dt>6 to 10: gone the day tables open</dt><dd>Be online the minute they do.</dd></div><div><dt>1 to 5: book ahead</dt><dd>From a few days for a 1 to 4+ weeks for a 5.</dd></div></dl>
+      <button class="link" type="button" data-how>How scores work</button>
+    </aside>
+    <section class="detail" id="detail" aria-labelledby="detail-title" hidden></section>
+  </main>
+
+  <dialog class="pop" id="cal" aria-labelledby="cal-title">
+    <div class="pop-h"><h2 id="cal-title" tabindex="-1">Which night?</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <p class="cal-sub">Dinner for 2, 6:00–7:30 PM</p>
+    <div class="cal-m"><button class="x" type="button" id="cal-prev" aria-label="Previous month">‹</button><span id="cal-month" aria-live="polite"></span><button class="x" type="button" id="cal-next" aria-label="Next month">›</button></div>
+    <div class="cal-g" id="cal-grid"></div>
+    <p class="cal-n" id="cal-note"><i></i>Holiday period: tables can go faster than the scores say.</p>
+  </dialog>
+
+  <dialog class="pop" id="cities" aria-labelledby="c-title">
+    <div class="pop-h"><h2 id="c-title" tabindex="-1">City</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <div id="city-list"></div>
+  </dialog>
+
+  <dialog class="pop" id="remind" aria-labelledby="r-title">
+    <div class="pop-h"><h2 id="r-title" tabindex="-1">Remind me</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <p id="r-text"></p>
+    <div class="cal-links"><a class="btn" id="cal-google" target="_blank" rel="noopener">Google Calendar</a><a class="btn ghost" id="cal-ics">Apple or Outlook</a></div>
+  </dialog>
+
+  <dialog id="how" aria-labelledby="how-title">
+    <div class="dlg">
+      <header class="dlg-head">
+        <h2 id="how-title">How scores work</h2>
+        <button class="x" type="button" id="how-x" aria-label="Close">✕</button>
+      </header>
+      <p class="dlg-lead">Every score answers one question: <b>how hard is it to get a table for two, 6:00–7:30 PM?</b></p>
+
+      <div class="halves">
+        <section class="half">
+          <h3>6–10 <span>Gone the day they're released</span></h3>
+          <p class="half-tip">Be online the minute new dates open. Tables are gone within…</p>
+          <ul class="tiers">
+            <li><span class="sc" data-s="10"></span>15 seconds</li>
+            <li><span class="sc" data-s="9"></span>a minute</li>
+            <li><span class="sc" data-s="8"></span>5 minutes</li>
+            <li><span class="sc" data-s="7"></span>30 minutes</li>
+            <li><span class="sc" data-s="6"></span>2 hours</li>
+            <li><span class="sc" data-s="6+"></span><span>the same day<i>exact minute not timed yet</i></span></li>
+          </ul>
+        </section>
+        <section class="half">
+          <h3>1–5 <span>Still there after release day</span></h3>
+          <p class="half-tip">No rush at release time. Book this far ahead:</p>
+          <ul class="tiers">
+            <li><span class="sc" data-s="5"></span>4+ weeks</li>
+            <li><span class="sc" data-s="4"></span>2–4 weeks</li>
+            <li><span class="sc" data-s="3"></span>1–2 weeks</li>
+            <li><span class="sc" data-s="2"></span>under a week</li>
+            <li><span class="sc" data-s="1"></span>a few days is fine</li>
+          </ul>
+        </section>
+      </div>
+
+      <details><summary>How sure a score is</summary>
+      <p class="sub">Every score has a confidence from 1 to 100. It rises as our own checks agree and falls when they don't.</p>
+      <ul class="confs">
+        <li><b>1–24</b><span>A prediction from articles and restaurant guides. We haven't measured it yet.</span></li>
+        <li><b>25–49</b><span>Measured, with little to go on: 1 timed release, not timed yet, looks disagree, or weeknights copied from Fri &amp; Sat</span></li>
+        <li><b>50–74</b><span>2 timed releases agree, or 1 date on each side of the cutoff</span></li>
+        <li><b>75–100</b><span>3+ timed releases agree, or 2+ dates on each side</span></li>
+      </ul>
+      <p class="note">The first measured score replaces a prediction. Evidence older than 4 weeks takes 25 off. What a score rests on is on the restaurant's page, under "How we know". When a score changes, the restaurant's page shows what it was before.</p>
+      </details>
+      <details><summary>How it's measured</summary>
+      <ul class="how-list">
+        <li>Each night is checked a few days, 1, 2 and 4 weeks ahead, and on release day when it's still gone 4 weeks out.</li>
+        <li>Fast restaurants are timed at the minute their tables are released.</li>
+        <li>Looks count for 6 weeks and release timings for 60 days, so scores keep up with changes.</li>
+        <li>Fri &amp; Sat and weeknights (Tue &amp; Wed, or others if it's closed then) are scored separately. The harder night counts.</li>
+        <li>The score is for the hardest seating area to get, like a dining room or bar. The restaurant's page shows the others where they differ.</li>
+        <li>Likely hard means no score yet, but every table was gone a week or more ahead, or none was seen at 6:00–7:30. A few may not seat then.</li>
+        <li>Holiday weeks are left out, so they can be harder than the score says.</li>
+      </ul>
+      </details>
+
+      <footer>Covers Resy, OpenTable, Tock and SevenRooms. RezScore only reads public availability: it never books, holds or resells reservations, and isn't affiliated with any reservation platform. Map © OpenFreeMap, data © OpenStreetMap contributors.</footer>
+    </div>
+  </dialog>
+
+<script>
+// ---------------------------------------------------------------- constants and helpers
+let SCALE = [];
+/** The score colors of the current theme (they're CSS variables), and which text reads on each. */
+function readScale() {
+  const st = getComputedStyle(document.documentElement);
+  SCALE = Array.from({ length: 10 }, (_, i) => st.getPropertyValue(`--s${i + 1}`).trim());
+}
+readScale();
+const color = (s) => SCALE[Math.min(10, Math.max(1, s)) - 1];
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const dark = () => document.documentElement.dataset.theme === "dark";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = (l) => (l == null ? null : l === "6+" ? 6 : Number(l));
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const phone = () => matchMedia("(max-width: 899px)").matches;
+const $ = (id) => document.getElementById(id);
+
+function ptToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date()); }
+function ptMinute() {
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+  const g = (t) => Number(p.find((x) => x.type === t)?.value || 0);
+  return g("hour") * 60 + g("minute");
+}
+function addDays(date, n) { const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function daysBetween(a, b) { return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5); }
+function dowOf(date) { return new Date(date + "T12:00:00Z").getUTCDay(); }
+function prettyDate(date) {
+  return new Date(date + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+}
+function shortDate(date) { return new Date(date + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); }
+function ptStamp(iso) {
+  return new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" });
+}
+function parseClock(t) {
+  const m = String(t || "").match(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s?m/i);
+  if (!m) return null;
+  return (Number(m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + Number(m[2] || 0);
+}
+function untilText(mins) {
+  if (mins < 60) return `in ${Math.max(1, mins)} min`;
+  if (mins < 24 * 60) { const h = Math.floor(mins / 60), m = mins % 60; return `in ${h} h${m ? ` ${m} min` : ""}`; }
+  const d = Math.round(mins / 1440);
+  return `in ${d} day${d === 1 ? "" : "s"}`;
+}
+const PRICE = (n) => (n ? "$".repeat(n) : "");
+
+// Same rule as the scores (src/time.js isHoliday): weeks that aren't a normal week are never scored.
+function isHoliday(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const nth = (month, weekday, n) => {
+    if (n > 0) { const first = new Date(Date.UTC(y, month - 1, 1)).getUTCDay(); return 1 + ((weekday - first + 7) % 7) + 7 * (n - 1); }
+    const lastDay = new Date(Date.UTC(y, month, 0)).getUTCDate();
+    const lastDow = new Date(Date.UTC(y, month - 1, lastDay)).getUTCDay();
+    return lastDay - ((lastDow - weekday + 7) % 7);
+  };
+  if (m === 11) { const t = nth(11, 4, 4); return d >= t - 1 && d <= t + 2; }
+  if ((m === 12 && d >= 22) || (m === 1 && d <= 2)) return true;
+  if (m === 2 && (d === 14 || (d >= 8 && d <= 14 && (dow === 5 || dow === 6)))) return true;
+  if (m === 5 && (d === nth(5, 0, 2) || d === nth(5, 1, -1))) return true;
+  if (m === 7 && (d === 3 || d === 4)) return true;
+  if (m === 9 && d === nth(9, 1, 1)) return true;
+  return false;
+}
+
+// The city: from /rezscore/<city>/, or ?city=.
+const CITY = (location.pathname.match(/\/rezscore\/([a-z-]+)\/?/) || [])[1] || new URLSearchParams(location.search).get("city") || "seattle";
+
+// ---------------------------------------------------------------- saved list (this browser only)
+const TOWNS = [["los-angeles", "Los Angeles"], ["portland", "Portland"], ["san-diego", "San Diego"], ["san-francisco", "San Francisco"], ["seattle", "Seattle"]]; // a new city goes here too
+const townName = (id) => TOWNS.find(([c]) => c === id)?.[1] || id;
+const saveKey = (city) => `rezscore-saved-${city}`;
+function loadSaved(city) { try { return new Set(JSON.parse(localStorage.getItem(saveKey(city)) || "[]")); } catch { return new Set(); } }
+// TOWN and the page's own title
+const TOWN = townName(CITY), TITLE = `RezScore ${TOWN} — Know when to book restaurants that sell out fast`;
+/** Everything saved, by city: {seattle: Set of slugs, …}. */
+const SAVED = Object.fromEntries([...new Set([CITY, ...TOWNS.map(([c]) => c)])].map((c) => [c, loadSaved(c)]));
+function storeSaved(city) { try { localStorage.setItem(saveKey(city), JSON.stringify([...SAVED[city]])); } catch { /* private mode: kept for this visit */ } }
+const isSaved = (v) => SAVED[v.city || CITY].has(v.slug); // v.city: only on restaurants of another city
+const savedCount = () => Object.values(SAVED).reduce((n, x) => n + x.size, 0);
+
+// ---------------------------------------------------------------- tidy labels
+// Each platform has its own cuisine names ("Steak", "Steakhouse", "Steak Restaurant", or junk like "F"): the
+// site shows one name for each kind. First match wins; anything not listed stays as it is.
+const CUISINES = [
+  [/steak/i, "Steakhouse"], [/sushi|japanese|kaiseki|izakaya|ramen/i, "Japanese & sushi"], [/korean/i, "Korean"],
+  [/omakase/i, "Japanese & sushi"], [/pizz/i, "Pizza"], [/italian/i, "Italian"], [/southern/i, "Southern"], [/french/i, "French"], [/pakistan|indian(?!a)/i, "Indian & Pakistani"],
+  [/latin/i, "Latin American"], [/pan-?asian|^asian\b|southeast asian/i, "Asian"], [/comfort|american/i, "American"],
+  [/fusion|international|eclectic|global/i, "Global"], [/gastro ?pub/i, "Gastropub"], [/wine|winery/i, "Wine bar"], [/cocktail|lounge|dining bar|^bar$/i, "Bar"],
+  [/tapas|small plates/i, "Small plates"], [/barbe[cq]ue|bbq/i, "Barbecue"], [/southwest/i, "Southwestern"], [/afternoon tea/i, "Afternoon tea"],
+  [/pacific northwest|^northwest$/i, "Northwest"], [/seafood|oyster/i, "Seafood"], [/mexican/i, "Mexican"], [/vegan|vegetarian/i, "Vegetarian & vegan"],
+];
+function tidyCuisine(c) {
+  c = String(c || "").trim().replace(/^(modern|contemporary|traditional) +/i, "").replace(/farm to table/i, "Farm-to-table");
+  if (c.length < 3 || /^(unspecified|gourmet|other|restaurant|event|local|modern|seasonal|continental)$/i.test(c)) return null;
+  return CUISINES.find(([re]) => re.test(c))?.[1] || c;
+}
+// Neighborhoods come as each restaurant typed them. Different spellings of one place, and words around it that say nothing.
+const PLACES = [[/^silverlake$/i, "Silver Lake"], [/^old town pasadena$/i, "Old Pasadena"], [/^dtla$/i, "Downtown"], [/^seatac$/i, "SeaTac"], [/^marina( del rey)?$/i, "Marina del Rey"],
+  [/^(the )?gas ?lamp( quarters?)?( district)?$/i, "Gaslamp"], [/^venice beach$/i, "Venice"], [/^coronado island$/i, "Coronado"], [/^fairfax district$/i, "Fairfax"], [/^nob hill$/i, "Nob Hill"]];
+/** "Downtown, across from the Hyatt" → "Downtown", "Little Italy San Diego" → "Little Italy", an office or a hotel → nothing; the city's own name alone says nothing either. */
+function tidyPlace(n, city) {
+  n = String(n || "").split(",")[0].replace(/\s+(WA|CA|OR|Washington)$/, "").replace(/^(below|near|next to|across from)\s+/i, "").trim();
+  if (/\b(office|headquarters|hotel|mall)\b/i.test(n)) return null;
+  const out = n.split(/\s*\/\s*/).map((x) => {
+    // The city's name around it goes, unless only a direction is left ("West Seattle", "SW Portland").
+    const rest = x.replace(new RegExp(`^${city}[\\s-]+|[\\s-]+${city}$`, "i"), "").trim();
+    x = /^((north|south)?(east|west)?|inner|[ns][ew]|central)$/i.test(rest) ? x : rest;
+    return PLACES.find(([re]) => re.test(x))?.[1] || x;
+  }).filter((x) => x && x.toLowerCase() !== city.toLowerCase());
+  return [...new Set(out)].join(" / ") || null;
+}
+/** "Daniel's Broiler - Leschi" → the name, and Leschi as its place. Only when what follows is a place here; v.full keeps all of it. */
+function tidyNames(venues, city) {
+  const places = new Set(venues.flatMap((v) => (v.place || "").split(" / ")).filter(Boolean).map((x) => x.toLowerCase()));
+  for (const v of venues) {
+    v.full = v.name = v.name.trim();
+    let n = v.name.split(" | ")[0];
+    for (let m; (m = /^(.{3,}?)(?:\s*[-–]\s*([^-–()]+)|\s*\(([^()]+)\))$/.exec(n));) {
+      const raw = (m[2] || m[3]).trim().replace(/\.$/, ""), own = raw.split(",")[0].toLowerCase() === city.toLowerCase(), to = tidyPlace(raw, city);
+      if (!own && !(to && places.has(to.toLowerCase()))) break;
+      if (!own && !(v.place || "").toLowerCase().includes(to.toLowerCase())) {
+        if (v.place && v.place !== "Downtown") break; // its own page says somewhere else: both stay as they are
+        v.place = to;
+      }
+      n = m[1].trim();
+    }
+    v.name = n === v.name.split(" | ")[0] ? v.name : n;
+  }
+  // Two that would now look the same keep their full names.
+  const seen = new Map();
+  for (const v of venues) { const k = `${v.name}|${v.place || ""}`.toLowerCase(); seen.set(k, [...(seen.get(k) || []), v]); }
+  for (const same of seen.values()) if (same.length > 1) for (const v of same) v.name = v.full;
+}
+
+// ---------------------------------------------------------------- state
+// tab: "hard" (the ranking), "drops" (opening next), "saved" (my list) or "map". Scores are the best seat's; without a date, Fri & Sat's.
+const S = { day: "fs", mode: "best", q: "", sel: null, tab: "hard", date: "", saved: SAVED[CITY],
+  // Sections the visitor opened or closed (null = decide from what else there is to show).
+  open: { easy: null, pending: null, tough: false, why: false } };
+const TABS = ["drops", "saved", "map"];
+// The address holds the view (date, tab, search, open restaurant), so a refresh or a shared link shows the same.
+// A date also stays for the rest of the visit, in every city.
+const DATE_KEY = "rezscore-date";
+const dayGroup = (date) => ([5, 6].includes(dowOf(date)) ? "fs" : "wd");
+(function readUrl() {
+  const p = new URLSearchParams(location.search);
+  let date = p.get("date"); try { date ||= sessionStorage.getItem(DATE_KEY); } catch { /* no storage */ }
+  if (/^\d{4}-\d\d-\d\d$/.test(date || "") && !isNaN(Date.parse(date)) && date >= ptToday()) { S.date = date; S.day = dayGroup(date); }
+  S.q = (p.get("q") || "").trim().toLowerCase();
+  S.tab = !S.q && TABS.includes(p.get("tab")) ? p.get("tab") : "hard";
+})();
+let DATA = null, map = null, mapReady = false, mapFailed = false, lastShown = [], hovered = null;
+const evidence = new Map(); // slug → {state, data}
+
+// The score for given nights (default: the current filter). A number appears only when the restaurant is
+// fully evaluated for those nights and seats; otherwise it's being measured.
+function view(v, day = S.day) {
+  const g = v.groups?.[day];
+  const label = g ? (S.mode === "any" ? g.any : g.best) : null;
+  // A number shows from the first timed release on every platform; how much evidence stands behind it is its
+  // confidence (low / medium / high).
+  // Not measured yet: a prediction from what's written online, where there is one (Fri & Sat, or the only nights it opens; Dec 28). It always says so.
+  if (label == null && v.guess && (day === "fs" || v.guess.days)) return { score: num(v.guess.score), label: v.guess.score, sortKey: num(v.guess.score) - 0.01, area: null, areas: null, history: [], guess: v.guess, days: v.guess.days, conf: { pct: v.guess.conf } };
+  if (!g || label == null) return { score: null, label: null, sortKey: -1 };
+  return { score: num(label), label, sortKey: label === "6+" ? 6.5 : num(label) ?? -1,
+    area: S.mode === "best" ? g.area : null, areas: g.areas, inferred: g.inferred, days: g.days,
+    conf: g.conf?.[S.mode === "any" ? "any" : "best"] || null, history: v.history?.[day] || [] };
+}
+
+/**
+ * No score yet, but the looks so far already say it's hard: no table left in any seating area a week or more
+ * ahead, or no 6:00–7:30 table seen at all on 2+ nights (the Worker's "suspect"). Always judged on any seat: one area
+ * missing on one far date (John Howie Steak, Dec 21) isn't hard. Facts, not a guess at the score.
+ * Returns {k: how hard (for sorting), text} or null.
+ */
+function looksHard(v, day = S.day) {
+  const g = v.groups?.[day];
+  if (!g || view(v, day).score != null) return null;
+  let best = null;
+  for (const n of g.progress?.any?.needs || []) {
+    // What's still needed says what was seen: a look 4 weeks out is only asked for once 2 weeks out was gone.
+    const [k, far] = n.need === "release-day look" ? [4, "4+ weeks"] : n.need === "look ~4 weeks out" ? [3, "2+ weeks"]
+      : n.need === "look ~2 weeks out" ? [2, "a week"] : [0];
+    if (k && (!best || k > best.k)) best = { k, text: `Gone ${far} ahead, so far` };
+  }
+  if (g.suspect && (!best || best.k < 3.5)) best = { k: 3.5, text: "No 6:00–7:30 table seen yet" };
+  return best;
+}
+
+// A release time is sure when the restaurant states it or a timed release confirmed it; otherwise it's marked.
+const sure = (r) => !!(r.known ?? r.exact);
+const approx = (r) => (sure(r) ? "" : " (approx.)");
+// Some restaurants open many dates at once ("block") instead of one new date a day: no fixed number of days ahead.
+const NTH = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"}`;
+function blockWhen(r) {
+  const at = r.time ? `, ${sure(r) ? "" : "around "}${r.time.replace(":00", "")}` : "";
+  if (r.dom) return `On the ${r.dom.map(NTH).join(" and ")} of the month${at}`;
+  if (r.nth) return `On the ${{ 1: "first", 2: "second", 3: "third", 4: "fourth", "-1": "last", "-2": "second-to-last" }[r.nth[1]]} ${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][r.nth[0]]} of the month${at}`;
+  return r.every === 7 ? `About a week at a time${at}` : "Many dates at once";
+}
+
+
+// ---------------------------------------------------------------- your date
+// Lead scores: tables are usually gone by `goneBy` days ahead and usually still there from `openFrom` days.
+const HARD = 3; // scores from here on are "hardest"; 1 and 2 are easy to book (Dec 24)
+const HARD_FROM = { 4: 28, 3: 14, 2: 7 }; // looksHard's k → gone when looked at this many days ahead
+const LEAD = { 1: [0, 3], 2: [3, 7], 3: [7, 14], 4: [14, 28], 5: [28, Infinity] };
+
+/** Where a restaurant stands for one date: {kind: notyet|open|maybe|gone|unknown|past, text}. */
+function dateStatus(v, date) {
+  const today = ptToday(), now = ptMinute();
+  if (date < today) return { kind: "past", text: "That date has passed" };
+  const r = v.release;
+  const ahead = daysBetween(today, date);
+  if (r?.block) {
+    // Past the last open date: which later opening brings it isn't known for sure, only when the next one is.
+    if (r.through && date > r.through) return { kind: "notyet", text: "Not open yet" };
+  } else if (r) {
+    const rd = addDays(date, -r.daysOut), rm = r.minute ?? parseClock(r.time);
+    if (rd > today || (rd === today && rm != null && now < rm)) {
+      const mins = daysBetween(today, rd) * 1440 + (rm ?? 0) - now;
+      return { kind: "notyet", text: rd === today ? `Opens today at ${r.time}${approx(r)}, ${untilText(mins)}` : `Opens ${prettyDate(rd)} at ${r.time}${approx(r)}`,
+        mins };
+    }
+  }
+  const vw = view(v, dayGroup(date));
+  if (vw.score == null) {
+    // No score yet, but every look this far ahead found nothing: closer in it's gone too.
+    const h = looksHard(v, dayGroup(date));
+    if (h && ahead < (HARD_FROM[h.k] || 0)) return { kind: "gone", text: `Likely gone: ${h.text.replace(/^G/, "g")}` };
+  }
+  if (vw.score == null) return { kind: "unknown", text: r ? "Out now; still being measured" : "Still being measured" };
+  if (vw.score >= 6) {
+    if (!r) return { kind: "unknown", text: "Goes on release day; release time still being measured" };
+    return { kind: "gone", text: "Likely gone: tables go the day they're released" };
+  }
+  const [goneBy, openFrom] = LEAD[vw.score];
+  const ifOut = r ? "" : " (if bookable yet)";
+  if (ahead >= openFrom) return { kind: "open", text: `Likely still open${ifOut}` };
+  if (ahead < goneBy) return { kind: "gone", text: "Likely gone by now" };
+  return { kind: "maybe", text: vw.score === 5 ? "May already be gone: sells out 4+ weeks ahead" : "Going now: book soon" };
+}
+
+
+/** The next release moment for a restaurant (daily release assumed): {mins, day, date}: released on `day` for `date`. */
+function nextDrop(v) {
+  const r = v.release;
+  if (!r) return null;
+  const rm = r.minute ?? parseClock(r.time);
+  if (rm == null) return null;
+  const today = ptToday(), now = ptMinute();
+  if (r.block) {
+    if (!r.next || r.next < today || (r.next === today && now >= rm)) return null;
+    return { mins: daysBetween(today, r.next) * 1440 + rm - now, rm, day: r.next, date: null };
+  }
+  const day = now < rm ? today : addDays(today, 1);
+  return { mins: (day === today ? 0 : 1440) + rm - now, rm, day, date: addDays(day, r.daysOut) };
+}
+/** The release that matters now: the chosen date's if its tables aren't out yet, else (no date) the next one. */
+function dropFor(v) {
+  if (!S.date) return nextDrop(v);
+  const r = v.release, st = dateStatus(v, S.date);
+  if (r?.block) return st.kind === "notyet" ? nextDrop(v) : null;
+  const rm = r ? r.minute ?? parseClock(r.time) : null;
+  return st.kind === "notyet" && rm != null ? { mins: st.mins, rm, day: addDays(S.date, -r.daysOut), date: S.date } : null;
+}
+/** Scores 2–5: the first night of that kind that usually still has tables. null when it isn't bookable yet, or not known. */
+function bookFor(v, vw) {
+  if (!(vw.score >= 2 && vw.score <= 5)) return null;
+  const nights = S.day === "fs" ? [5, 6] : vw.days || [2, 3];
+  let d = addDays(ptToday(), vw.score === 5 ? 28 : LEAD[vw.score][1]);
+  for (let i = 0; i < 40 && (!nights.includes(dowOf(d)) || isHoliday(d)); i++) d = addDays(d, 1);
+  return dateStatus(v, d).kind === "notyet" ? null : d;
+}
+const dayWord = (d) => (d === ptToday() ? "today" : d === addDays(ptToday(), 1) ? "tomorrow" : prettyDate(d));
+
+// Progress: pieces decided and looks still needed; facts only, never an estimate.
+function progressInfo(v) {
+  const g = v.groups?.[S.day];
+  const p = g?.progress?.[S.mode];
+  const resy = v.platform === "Resy";
+  if (resy && v.provisional) {
+    const n = Math.min(v.timedReleases || 0, 3);
+    return { frac: n / 3, text: `${n} of 3 release timings`, needs: [], next: v.nextLook };
+  }
+  if (!p || !p.total) return { frac: 0, text: resy ? "No release timed yet" : "Not looked at yet", needs: [], next: v.nextLook };
+  const say = (need) => (resy && need === "release-day look" ? "a timed release" : need);
+  const byKey = new Map();
+  for (const n of p.needs || []) {
+    const k = `${n.night || ""}|${n.need}`;
+    if (!byKey.has(k)) byKey.set(k, { night: n.night, need: say(n.need), areas: [] });
+    if (n.area) byKey.get(k).areas.push(n.area);
+  }
+  const needs = [...byKey.values()].map((x) => `${x.night ? `${x.night}${x.areas.length ? ` (${x.areas.join(", ")})` : ""}: ` : ""}${x.need}`);
+  return { frac: p.done / p.total, text: `${p.done} of ${p.total} pieces decided`, needs, next: v.nextLook };
+}
+function nextText(n) {
+  if (n == null) return "";
+  if (n === "queued") return "Next look: waiting in the queue.";
+  if (n === "daily") return "Looked at daily.";
+  if (n === "every release") return "Timed at every release.";
+  if (typeof n === "number") return `Next look: ${new Date(n).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Los_Angeles" })}.`;
+  return "";
+}
+
+
+/** The score mark, the same ring as the map's pins: ten steps around the number. "6+" shades the steps above 6: gone the same day, exact speed not timed yet. */
+function dialHtml(label) {
+  const n = Math.floor(num(label)), steps = (k) => `${"7.6 2.4 ".repeat(k - 1)}7.6 200`;
+  const c = (cls, k) => `<circle${cls ? ` class="${cls}"` : ""} cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="${steps(k)}" stroke-dashoffset="-1.2"/>`;
+  return `<svg viewBox="0 0 44 44" aria-hidden="true">${c(label === "6+" ? "h" : "", 10)}${n > 0 ? c("f", n) : ""}</svg>`;
+}
+const WORD = ["", "Easy", "Fairly easy", "Medium", "Fairly hard", "Hard", "Very hard", "Very hard", "Extreme", "Extreme", "Extreme"];
+function markHtml(vw, size = "") {
+  const w = WORD[Math.max(1, vw.score)];
+  return `<span class="mark ${size}${vw.guess ? " guess" : ""}" style="--c:var(--s${Math.max(1, vw.score)})" role="img" aria-label="${vw.guess ? "Predicted score" : "Score"} ${esc(vw.label)} out of 10, ${w.toLowerCase()}">${dialHtml(vw.label)}<span class="num">${esc(vw.label)}</span></span>`;
+}
+const subLine = (v) => (v.city ? [townName(v.city), v.kind] : [v.place, v.kind]).filter(Boolean).join(", "); // in another city, which one says more than where in it
+/** How sure a score is, 1 to 100: predictions start at 1, measured scores at 25. */
+const pctOf = (c) => c?.pct ?? { low: 25, medium: 50, high: 75 }[c?.level] ?? 1;
+function confHtml(vw) {
+  const c = vw.conf;
+  if (vw.score == null || !c) return "";
+  return `<span class="conf" aria-hidden="true"><i style="width:${pctOf(c)}%"></i></span>`;
+}
+/** The meter in a row and under a name: "Prediction, confidence 4" or "Confidence 50". */
+const sureLine = (vw) => (vw.score == null || !vw.conf ? "" : `<span class="sure">${confHtml(vw)}${vw.guess ? '<span class="pre">Prediction, </span>' : ""}<span class="cw">confidence ${pctOf(vw.conf)}</span></span>`);
+/** "Was 7 until Jan 3" (the latest change), or "". */
+function historyText(vw) {
+  const h = vw.history?.[0];
+  if (!h || h.new !== vw.label) return "";
+  return `Was ${h.old} until ${prettyDate(h.at)}.`;
+}
+const CHEV = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+
+// ---------------------------------------------------------------- the city, drawn
+// The home page's little maps (water and freeways traced from US Census data; copied from there, keep them the same). c: center and half the
+// height in km; the drawing is 1000 by 1000 units, 500 to that half.
+const DRAWN = {
+  "seattle": { c: [47.625, -122.275, 20.0],
+    water: "M418 419l-14 2-5 6-7 11-1 5-2 3-5-2-6-5-9-4-3 0-3 2-4-1 13 13 7 15 0 26 2 4 3-3 2 3 1 0 5-4 1-6 4 0 3-4-3-6 3 1 2-1-7-8 1-16 4-4 1-5 3-4 2-5 4-8 4 0 10 13-1 11 13 0 1-2-2-6 3-3-10-6-2-4-4-2zM829 416l-7 6-7 1 1 11 4 8 4 4 2 7 15 11 3 6 7 6 2 5 0 13-4 10-7 9-9 7-4 5-15 12-7 17 2 10 4 8-4 16 1 28-4 9 2 9 8 9 8 3 10 0 4 5 6-3 5 5 6-2 5 6 5 11 2 16 4 7 3 2 3-3 4 0 3-3 6-1 3-3 1-8 3-3 6-1 4 3 2 0 3-8-4-7-15-3-3-2-7-12-4-2-5-6-3-10-8-3-4-4-8-22 0-3 5-9 5-6 3-7-1-8 5-4 17-25 2-15-6-17 1-5 0-16-4-10-11-12-7-4 0-5-13-19-6-14-2-1zM382 333l-2 1-1 7-2 3-7 2-4 10 7 14 9-3 8-10 3-6 5-3 0-6-8-2zM512 132l-18 21-5 3-4 4-1 18-4 10 8 17 4 28 2 4 10 53 2 16 17 18 15 0 12 6 4 6 1 8-16 29-11 11-12 5-4 19-12 14-2 14-2 0-5-6-6-11-10-3-10 5-4 5-3 7-7 5 4 2 7-2 12 2 2 2-2 6 8 0 4 3 8-1 4 6 0 19-1 7-8 13-3 7 0 4 4 4 0 14-5 31-7 25-1 8 3 12-4 15 8 8 8 26 4 0 10 9 4 0 4 7 0 8 7 5 8 25 4 1 5-8-2-19 2-2 8 1 8 20-2 9-6 5-13 2 0 11-8 12-1 10-3 8 2 11 5 6 0 8-2 3-3 1 0 7 13 5 8 12 25 12 35 27 13 1 19-13 0-5-6-17-11-13-1-4 13-26 1-8 16-20-2-38 5-5 1-6 9-17-10-24 7-4 3-6 1-9-2-1-8 0-6-2-6-7-5-2-3-6-5-17-7-11 0-15-6-5-3-10 0-5 2-5 7 1 6 4 1-3-2-3-23-17-4 5 0 12-4 3-10-17-9 1-7-3-4-4-4-13 0-18 2-14 0-29 3-7 2-1 11 17 3 1-2-9 1-19 4-7 2 0 2 4 2 25 2 4 6-4 2-19 8-13 4-1 3 3 1 7 4 3 7 0 5-5-6-18 1-8-2-10 1-6-1-7 4-8 0-6-14-17-8-27 0-9 4-15 7-3 3-8-4-5-13-2-11 10-1 3-5 5-9 0-14-6-7-4-3-10-22-28-2-12-5-10 1-6-8-30-3-6 3-4 6-21 7-10 0-7 4-3 1 3 10-6-10 2-2-4 4-4-1-2-5 3-6 1-7-2zM555 580l7 1 3 5 5 4 4-1 4-3 6 0 6-4 4 8 1 16 7 4 4 0 6 7 17 5 9 10-6 18-5 4 0 10-4 6 1 21-2 7 2 39-8 16-11 14-13 13-4-1-19-15-9-12-2-9 4-11 7-4 5-20 4-5 1-7 3-5 0-16-5-19-14-14-7-6-3-6-10-8-5-21 1-11 2-2 8 2zM106-20l0 21-18 19-2 5-6-1-2-4-3-1-9 4-4 5 3 4 1-4 4 3 4 11 7 7 6 1 10 9 7 2 6 4 1 5-1 8 6 12 2 8 9 8-1 2 2-2 3 2 1 7-1 9 3 9-7 11 3 6-2 8-10 6-20 6-13-4-17 4-17-1-11-8-16-1-44 0 0 106 21 0 21 14 0 6-2 4-4 1-2-4-5 4 1 3 3-2-1 4-2-1-2 1-3-2-5 3-20 0 0 4 21 0 8 4 8-6 9-2 3-3-2-9 4-16 3 0 8 7 3-1 2-5 4-3 5-1 4 4 9 24 2 11-5 20 3 7-7 12 0 28 3 11 15 13 0 3-4 5-11 7-21 10 0 6 7 1 11 12 4 12 8 9 24 15-1 3-5 7-3 7-1 9 4 8 0 2-6-2-4-6-9-8-9 4-12 10-3 0-1-3-5 1-4-2-9 7-8-14-9 2-5-2-2-6-2 3 4 8 5 3 7-1 5 10 3 3 5 0 12 4 8 1 3 2 6-3 8 1 5-5 3 2 4 18-2 15 1 23-17 0-16 3-4-3 0 3 10 6 13 1 12 9 21 8 8 2 8 7 0 2-11 5-9 1-10 4-6 7-10 6-17 4-12-1-7-3-16-36-6-12-10-11-22 0 0 77 20 0 18 10-2 3-10 3-6 10-20 0 0 24 20 0 3 12 0 12-3 8-20 0 0 45 26 1 4-2 4 4 4 0 11-6 5 0 7 4 3 14 7-5 20 3 3 2 4 9 7 6 2 5-15 18-2 9-15 23-11 10-2 18-8 20-10 6-6 8-1 8 1 7-3 8 6 17-6 5-5 14 2 9 0 22 41 0 0-22-2-7 3-5 0-10 6-4-1-6 3-5-1-5 9-7 2-8 4-3 4-6 2-10-1-7 11-7 14-5 8-10 2-35 6-27-1-10 5-5 20 7 18 11 2 3 0 3-8 10-6 11 2 11-1 4 0 8 3 6 20 17 4 13 3 5 14 10 6 6-9 17-6 10-4 10 6 13 1 29 145 0-1-22-8-5-26-7-3-2 20-14 7-8-3-25 1-7 5-13 6-9 3-11-6-16-21-25-20-16-14-23-4-11-5-6 8-10 2-10-2-5-11-14 9-13-7-28 2-13-11-28-10-18-1-7-8-9-11-8-1-3 22-10 11-8 17-19 6-10 8-7 9 7 1 9 16 18 4 2 6-5 9 2 3 13 0 15 7 3 13 13 1 6 3 6-3 8 0 9 4 6 7 2 2 2 4 10-2 6 4 3 3 9 25 27 27 22 3 10 1 10 3 5 3 16 6 2 5-1 7 2-6-5-8-2-3-12 4-5-4 0-7-18-3-5-18-15-2-4-2-1-12-12-7-6-1-2 4-1-1-1-5 0-5-4 2-8-3 2-2-3-6-21 2-4-6-2-6-22 2-13 4-11 0-11 4-3-4-6 0-30 9-25-3-3 1-4-5-7 0-3-6-4-2-5-5-1-7-8-4-1-4-6-23-23-16-8-1-15-2 1 0 15-3-1-1-14-1 14-2 2-2-18-1 0-2 4-16 2-18-9-18-15-8-12 0-14-4-9-18-19-12-8 1-2 20-8 14-14 9-4 5-1 3 5 2 10 11 2 13 8 7-2 5 2 6 4 4 6 1 9 8 0 3-4 3 1 3-3 8 5 0 4 2 2 15 6-25-23-12-1-6-7-2-1-10-10-8 0-8 4-12-6-10-21-6-7 1-3 7-7 4-13 5-3-1-6-4-10 4-12 24-14 20-18 1-11 6-10 0-15 6-18-5-25-12-30 2-17 3-6-1-6-4-7-8-7-2-7-10-13-2-16-5-9 1-9 8-7 2-15-3-18-5-13 1-27zM68 724l6-1 12-4 10 2 19 11 0 2-7 4-4 8 3 14-2 4-9 1-15-9-2-10-12-20zM364 679l2 7 4 3-1 2-4 1-3-4 0-7zM366 596l1 2 1 47-2 8-2 2-9-5-11-11 0-21 2-5-2-3 1-4 12-2 4-5z",
+    road: "M591-29l-1 25 2 10 11 13 35 26 9 10 10 24 4 22 10 26M435-27l-2 23-8 16-2 14-1 20-4 34-7 17-3 18-10 19-2 8 1 29 8 23 2 10-1 37-9 21-1 14 2 41 13 21 2 8-3 57 1 46M740 63l-9 7-4 7-7 35-6 12-7 4-8 2-28-3M671 127l-6 21-1 31-4 45 3 12 14 36 1 16-3 26-11 64 1 82-3 9M805 381l-27 1-6 2-5 5-8 17-2 12 6 26-1 12-6 9-20 17-8 4-8 1-26-2-16-5-14-1M411 449l20 0 31-6 22 2 102 23 8-2 20-13 14-4 12 3 15 14 7 3M411 449l-3 24-9 21-1 27-4 21 4 10 14 20 4 11M662 469l2 10M664 479l-3 14 0 46 3 9 11 21 2 28 8 26M416 583l-6 7M416 583l9 1 10 10 6 1 96 3 17-6 6-1 23 13 30 22 13 4 8-1 13-4 15 1 23-3M388 590l-5 6-5 14 1 40M388 590l12 0M400 590l10 0M410 590l4 9 2 25-4 49 1 12 8 17 16 17 20 28 20 58 15 29 25 36 0 10-11 11M685 623l3 1M688 624l23 0 47 4 16 5 40 21 38 29 61 35 16 4 8 4 12 10 12 17 6 5 8-1 21-12 31-1M688 624l-1 11-6 17-4 6-11 11-4 12-11 23-2 10 1 28-6 19-1 47 2 23 9 33 0 10-5 13-15 22-1 13-3 6-7 5-17 4M387 728l0 20 5 14M392 762l-3 6 2 14 13 41 2 9-1 38-10 60M392 762l11 6 15 21 29 31 13 30 6 3 10 1 6 3 3 5 4 14 9 10 8 5M506 891l-1 14 7 25 0 15M395 930l34 0 30 17 18 3 7-2 12-5 16 2M395 930l-3 7 0 7 20 54 0 30M606 937l-31 2-34 13-15-2-6 1M606 937l1 16 4 28-2 47M512 945l3 4 5 2M520 951l0 21-7 29 0 27" },
+  "los-angeles": { c: [34.035, -118.36, 36.0],
+    water: "M605 916l3 8-4 6 4 3 2 8-2 2 0 5-4 7 1 7 3 10 3 3 3 11-3 1 0 7-3 1-1-4 1-3 3-2-1-2-6-1-3-4-3 2 3 10-4 3 3 4 0 22 277 0-1-21-25-25-7-3 0-3 5-1-1-3-9-4-3 0 0 4-3 0-10-6-9-2 2-8-2-5 8-5-5-7-5 1 2 5-5 0-3 3 6 6-1 2-2 0-13-8-1-2 3-2-2-4-2 0 0 4-2 1-20-9-35-8-12 1-7 4-6-3-2 2-6-3-4 1 9 10 11 5-2 5 4 13-2 5 4 3 0 3-2 1-10 0-2-1-2-4-7-2 0-4 10-2 2-3-5-3-3 2-7-2-2-8-6 3-1 5-4-2 1-6 2-3-2-11-6 0 1 8-2 2-3 0-4-6-24 9 5 11 13 2 15-4-1 2-10 4-7 1-15-3-3-9-5-3-4 5 3 13 3 1 5-1 1 6 6-1 3 12-16 6 5 10-1 3-13-2-4-11 0-5 2-6-7 0 1-5-3-5-2-2-3 2 6 19-1 4-3 0-3-8-1-9-4-3 0-10 5-11 7-7-5-3-4 2-3-4 0-5 4-10-7-1zM-20 506l0 514 586 0 0-22-6-3-6 1-4-5-12-5-16-8-11-3-6-9-9-7-9 1-2-2-4 2-3-6-9-2-19 9-6-7-10 0-3-8 0-11-5-7-1-7-4-1-1-4-2-1 2-7-7-4 7-15 7-7 12-6 0-9 6-6 10-3 2-3 3-20 0-30-2-7-3-4-1-6-5-5-5-22-48-112-19-34 0-3 12-8 0-10 4-4 1-6-2-3-10-2-4 1-3 3 3 14 6 1 0 3-5 5-7 3 0-5-5-9-16-19-20-30-8-5-17-20-16-13-28-14-13 1-17-5-18 6-16-3-10 1-8 4-18-2-18 2-10-3-8 1-21-2-10 2-3 2 0 4-4 1-1 3-14-2-19 4-10-2-26-3-10 1-7 2z",
+    road: "M312-30l-1 24 3 23-5 16M253-29l-1 26 4 8 29 19 24 9M309 33l9 19 16 11M334 63l11-7 7-2 26-1 7 2 32 29 13 15 6 11M334 63l3 10 21 26 5 12M436 110l20 14 23 5 24 3 19 4 14 13 9 13 6 11 5 5 20 11 25 2 25 7 56 36M436 110l-27 24-14 8M363 111l6 2 4 3 11 16 3 9M363 111l-4 8-4 23M-28 117l123 1 17 5 12 11 16 6 5-1 14-10 18-4 8 0 19 6 45 1 23-4 15-5 30 1 9 3 16 13 13 2M387 141l-32 1M387 141l8 1M355 142l-2 119 8 25-4 13M395 142l5 11 36 42M436 195l11 1 17 6 13 2 25 9 13 14 15 21 23 19 11 12 18 23 2 9M436 195l-1 13 9 38 2 17 10 17 13 16 4 17M682 234l21 0 9 4 8 6 6 9 6 12 17 12 7 8 2 7 0 18 3 9M682 234l-3 16 2 19-8 29 0 18-3 8M357 299l-25-2-19-8-28-1-17-3-32 1-25 7-27-3-70 30-9 2-18-2-15 1-18 13-10 4-15 1-14-6-13-2-31 0M357 299l4 8M361 307l9 0 26 6 27-2 17 0 14 3 19-1M361 307l-6 41-11 23 0 10 4 11 6 35 28 42 15 25 4 11M584 311l-49 6-17-2-25 1-9 3M584 311l18 7M473 313l11 6M602 318l19-6 23 0 8 2 18 10M602 318l7 34 6 20 11 12 13 5M484 319l9 18 23 17 10 14 7 15 6 5 14 7 23 28 10 6 23 8 21 10 12 11M761 319l76-1 20 7 18-2 32 0 14 2 24 16 9 3 74-1M761 319l-1 7M670 324l1 4M760 326l-28 9-7-2-17-8-20 4-17-1M671 328l-4 14 1 17-1 5-5 5-18 12-5 8M1027 367l-24 1-8 3-5 5-11 26-13 19-5 23 1 7M765 369l-12 0-8 3-18 11-11 9-11 4-4 5-8 15-12 7-6 6M639 389l1 13M640 402l8 4 23 23M671 429l-14 18-15 11M671 429l4 0M675 429l4 6 4 15 2 19M1028 446l-30 1-36 4M755 451l-7 7M755 451l25-8 108-2 20 6 21 1 16 5 13 2M962 451l-4 4M958 455l-1 11-8 16-4 5-11 8-4 6M642 458l-27 25-5 12M642 458l14 11 25 4M748 458l-8 1-18 8-12 0-16 3-9-1M748 458l2 13-6 14 0 12M685 469l-4 4M681 473l-3 26 0 8M610 495l-51 1-57 5-25-4-6 1-11 7-7 3-28-4-15 2M610 495l1 4M744 497l18 0 17 5 31 0 34-5 21-7 14-1 33 6 8 6M744 497l-4 4M611 499l12 4 25 13 30-9M611 499l-3 14-7 15-1 9 2 127M920 501l10 0M920 501l-5 8-23 18-5 11-11 12-7 24-10 17-13 33-9 12M740 501l-28 5-9 6M740 501l0 14-3 9M930 501l9 6 17 2 8 3 20 20 8 5 13 3 23-1M401 505l-46 12-22 17M401 505l9 1M410 506l5 14 41 62 23 17 6 6 2 6 1 39 2 9M678 507l25 5M703 512l4 6 5 3 25 3M737 524l5 9M742 533l10 2 12 11 35 43 9 21 29 26M742 533l-7 27 10 20 1 21-3 16-2 27-9 16 1 12-3 14M837 636l0 17M837 653l-5 5-3 5-3 23M837 653l9 7 8 17M490 659l20-2 18 10 8 2 30-1 24-5 12 1M490 659l-2 2M443 660l17-1 28 2M488 661l-2 27 1 22 4 6 22 20 13 19 7 4 29 10 25 1M602 664l26 1 48-3 42 21 12 3M602 664l-8 20-1 8 2 59M854 677l-19 8-9 1M854 677l33 31 54 36 25 18 6 10M730 686l0 4M826 686l-57 2-28 3-11-1M826 686l1 57M730 690l-9 19-6 28 1 6M827 743l-106 1 28 1 17-2 55 1-105-1M827 743l5 2M716 743l-7 8M832 745l44 0 27 19 24 11 32 1 7-1 6-3M832 745l8 41 14 30 2 10 0 31-8 18-5 6M595 751l37-3 62 1 15 2M595 751l-6 5-2 14M595 751l-1 19M709 751l-1 9-9 20-5 29-1 13M587 770l7 0M594 770l3 12M972 772l16 3 16 5 21-1M597 782l14 6 24 28 7 5 28 2 23-1M597 782l-5 30-1 46 9 21 2 24-3 12-10 14-1 9 6 3 12-1 18 0 24-11 7-5M693 822l4 3M697 825l11 3 17 11 21 3 18 8 23 7 25 2 23 19 8 3M697 825l-2 9-1 75-3 4-23 9-13 2M673 874l-2 12-3 6-12 8-2 4 1 20M843 881l3 20M846 901l59 1 12 2M917 904l13-2 19 0 15 4 18 2 15 7 30 0M917 904l3 8 5 6 41 41 29 25 10 4 23-1" },
+  "portland": { c: [45.53, -122.665, 17.0],
+    water: "M912 952l8 2 7 4 5 0 10-3 4 13 0 8 8 2 30-1-11-2-15 1-8-2-3-3-2-21-5-4-22 0zM874 940l-10-14-3-6 0-5-9-16-5-4-5-1-17 27-2 19-14 6 4 1 13-6 0-18 11-13 3-13 5-1 2 1 7 10 5 13 7 12 6 8zM498 887l-10 0-9-3-4 0-1-2 5-4-3-4-6 3-4-3-14 2-4 5-2-4-2 2-3-1-7 11-16 1-12 6-5 0-8 2-11 8-2 4 6 2 7-3 0 4 3-1 2 1 22-13 4 2 4 0 5-6 10-2 11-8 10-1 4 4 10-1 6 2 9 0zM978 427l0 6 2 1 8 0 12 6 20 0 0-10-32 0-8-4zM861 346l5 8 7 4 7 0 4 2 2-3 8-1-2-2-13-6-10-6zM366 266l6 2 18 15 16 6 12 1 27 14 14 6 8 0 9 5 8-1 8 5-8-7-7 2-9-6-8 0-13-6 1-3-4 1-5-1-20-11-6 0-5-5-9-1-10-4-3-3 4-4-1-14-11 13-7-4zM388 233l-3-5-9-8-4-2-14 2-8 3-3-3-3-1-6 4-7-3 7 7-1 2-13-3-1 4-5 2-6 6 9 5 6 0 5-5 2 2-2 7 4 5 19 6 6-1 5 1 4-2 3 3 3-4-1-3-3-4-7-2-3-4 4-4 3 4 6-2 8 11 4-7zM286 194l2 4 7 3-1 2 2 2 2 0-1-3 7 1 1 6 6 7 6 0 3 4 2-2-3-2 0-3 9-1 3-4 2 2-1 4 2 2 14-1 2-3-3-7-6-6-8-3-4 0-8 6-11-1-4 1-1-4-4-1-1-2 11-5 5 0 1-2-11 0-3 3-3-9-5-3-1 5 2 10-4 2-4-3zM359 67l1 10-1 5-3 1 0 3 7 9-1 6 2 0 1-5 2-1 4 6 1-4 4 2 7 1 4-3 3 3 0 3 5 1-1-6-6-6 1-2-1-4-2 0 0 5-4 4-2-1 2-4-4 0-3-4-1 3 2 5-5-2-3-14 2-5-2-2zM322 44l5 13 11 9 2 0 2-2-3-9 2-4 8 0 9 10 0-4-5-6 1-3 2-1 7 1 5 4 4 5 9 4 14-4 21-12 1-5 3-4 1-11 3-6 4-1 4 6 2 2 2-2-11-23 0-21-94 0 0 21-3 4-4 13-3 11zM141-20l0 20-1 5 6 1 8 7 5-1-1-7-10-5 0-20zM36-20l0 24-4 15 2 7 18 18 8 18 21 20 12 15 23 11 10 7 6 15 11 38 9 16 28 26 14 0 9 8 7 10 15 37 7 9 4 11 17 21 16 17 3 7 36 19 2 5 17 16-1 7 8 8 3-1 3 1 15 15 0 4 2 3 19 7 7 6 19 10 5 3 1 5 4-5 4 1 18 18 7 9 1 5 7 4 22 20 17 19 2 15-10 33 1 8 13 31-1 18-10 25 3 22 3 13 3 3-2 21 4 14 0 6 19 34 6 17 9 11 8 2 4 5-4 10-7 9 4 12 1 9-2 2-2-3-8 9-2 8-4 5 4 8 0 8-7 20 0 9 11 7 11 10 5 2 4 10 3 3 3 0-5-5 0-1 3-1 5 3-1 5 8 2 3 8 9 7 5 1 3 2-3 2 5 6 2 13 10 10 1 14 3 1 2 6 0 22 10 0 0-23-4-3-6-11-2-19-13-22-8-4-6 0-15-19-4-3-5 0-4-8-11-6-11-8-3-4 2-12 4-8 1-4-1-20 5-8 7-5 5-9-1-10-4-5-1-2 3-5 2 1 1 4 3-1 6-18-3-8-10-2-7-6-6-9-18-40 0-5-4-4-2-9 0-13 3-10 13-8 3-5 8-19 1-12-2-4-10-7-2-5-6-29-12-22-4-19 6-29 0-13-12-12-12-19-19-15-16-20-11-17-8-5-6-1-20-13-30-22-2-4 2-3 4 1 1-5 3-1 30 23 3-3-3-4-8-5-22-18-6-1-4 3-5 1-9-3-7-5-4-6-6-3 0-4-3-3-13-4 2-8-17-2-19-12-17-16-15-24-3-8 1-2 5 0 0-2-6-2-1-3-5-3 2-2 8 0 1-1-13-1-8-19 2-2 13 0 2-1-19-2-8-16-2-25 4-17 6-15 12-13 18-16 4 0 6 4-5-6 0-5 7-15 5-4 13 16 17 14 18 22 28 28 32 24 38 23 25 10 15 9 22 8 39 8 93 0 22 6 14 2 65 36 24 18 26 23 19 14 31 15 28 5 29 10 43 6 7 3 11 0 4-3 3-1 8 4 4-3 5 1 2 4 4-3 5 1 2 3 28-6 21 0 0-56-21 0-53-18-36-5-20-6-23-2-37-16-18-3-22-10-49-17-57-17-15-2-19-8-16-5-8-4-4 2-1-4-13 2-15-4-2 3-7-1-3 2-34 0-21-10-4-4-10-6-39-13-41-27-20-17-14-7-13-11-21-10-16-5-20-8-17-9-7-7-10-13-6-12-2-7-14-24 1-4 3 1-2-7-6-6-4-15-2-31-22 0 2 40 12 40 8 13 4 10 0 7-4 13-18 23-28 18-1 4-5 5-7 17-2 18 1 14-4 4-11-2-12-6-23-24-8-16-5-29-9-17-12-8-24-13-12-16-17-17-11-19-15-14-2-6 4-19 0-20zM517 631l7 6 0 10-5 9-14 15-1-2 0-5-4-8 7 6 6-5 0-17 3-8zM503 600l3 16 6 13-1 1-3-6-3-1-4 3 0 9-5 9 4 10-1 2-5-10 0-11 4-18 2-15zM917 388l24-3 45 2 3 2-5 2-2 3-7 4-9 1-6-3-33-4-7-2zM952 344l8 1 17 7 3 4 2-2 6 5-7 1-12-2zM739 298l2 0 12 8 21 12 4-1-6-7-1-8 13 8 13 2 41 13 98 24 11 4 17 13 4 7-64 7-38-7-20-7-21-3-21-9-34-27-14-8-2-7zM734 283l2-1 8 2 15 8 1 2-3 1-10-3-11-6zM704 280l2 0 23 16 10 5 8 7 4 8-4 0-6-5-8-3-21-18zM318 133l3-1 10 8 28 13 19 5 28 15 14 10 9 10 9 7-1 5 2 3 2 0 0-5 2-1 17 14 9 5 13 9 10 5 0 3-10 2 0 3 2 2 5 1 11-4 2 9 3 1 1-12 1-1 7 5 2 10 11 1 4-4 4 2 1 3-6 2-14 1-20-3-13-7-3 0-5-9-12 2-18-9-32-21-19-8-40-30-34-35z",
+    road: "M501-30l-1 63-6 26 13 48-1 39-2 10-18 41M667-27l-1 19 1 6 15 21 30 65M755 59l-6 5-33 20M712 84l-7 3-19 1-34 20-12 4-16 2M712 84l4 0M716 84l8 17 14 52 3 16 2 34 12 25 3 26M486 197l-7 6-17 41-7 33 1 10 12 39 0 112 7 18M486 197l16 8 16 4 67 0 8 1 26 9 51 11 78 23 10 1M758 254l4 7M762 261l13 2 32 10 87 34 37 11 21 4M762 261l-1 7 2 11 13 37 1 20-2 12-6 10-40 45-4 7 1 11 16 24M742 445l14-3 14 0 90 16 48 0 79 11 40-1M742 445l-6 30-8 19M475 456l-16 15-10 15 0 25 2 16-7 27 3 9 11 11 8 5 13 2M475 456l7 6 14 23 3 8 0 21M728 494l-18-1-23-10-10-2-10 5-26 18-10 3-9-3-15-11-24-8-5 2-12 10-31 4-25 12-11 1M728 494l0 118-2 22 2 58-2 12-12 22-3 13 1 20 15 65-3 12-16 29 0 8 6 24 0 15-20 73-8 17-2 25M499 514l-5 33 0 18-4 6-11 10M479 581l0 40-12 23 0 23 3 20-2 6-4 3-13-1-7 2-15 14-44 35-7 3-11 0-7 3-6 6-7 12-18 11-9 14-3 14 0 100-22 85-2 34" },
+  "san-francisco": { c: [37.785, -122.385, 16.0],
+    water: "M-20 248l0 556 18 203-4 13 204 0 2-89-6-17-1-60-31-162-5-67-9-63 0-31-5-18 24-24 18-1 8 4 26-8 10-15 9-26 7-33 5 5 14 3 12 9 10 3 48-9 3 1-9 4 1 3 30-7 8 6 3-1 0-4 5-1 0-6 2 5 9-1 7 5 8-8 13 2-11-9 3-2 11 8 13 1-2-7 3-2 2 10 5 2 4-7 1 10 5-6-2 7 6-4-1 7 6-5-1 14 7-3-4 4 6-1-5 4 7-2 2 3-6 5 8-3-6 5 3 4 2 3 6-3-5 5 7-3-4 7 8 0-3 6 12 17 8 0-5 3 5 2-6 3 8 0 1 5-9 1-1 9 9 1-9 1 7 2-6 1 0 11-31 27 25-21 13 1-5 7 14-1 0 9-14-4 3 9 7 3-7-1 2 5-6 17 10 5 6 11 2 13-9 2 10 1 1 9 10-1 1 12-32 4-14-3 0 3 6 2 38-2 7 9 4-1 14 18-18 2 4 4 11 1-7 4-6-1-9-8-3 6 8 1-2 17 10-5 7 7 12 0 8 7 9 1-9 4 10-2-5 4 9-2-3 9-10 3 1 5-11-7 8 7-4 6 13 9-2 3-8-5-2 3 3 3-8 8-14-10-10 0-8-19-10 9-17-9 11 8-1 7 19 14-10 16 5 10-22-5-6 4-9-3-7 7 5 6-2 15 14 80 4 4 15 0 0 19-17 0-2 11-14 2 0 6-6 5 2 2 12-5 8 5 4-3 0-9 12-1 0 13 19 1 0 9-15 3 10 19-4 2 0 8-5 5-2 10-31 0-4 11-8 6-6 2-6-4-4 1 10 4 17-8-4 7-10 3 1 9-12 0-5 2-1 10 1-9 3-2 28-1-5-10 7-10 3 15-4 5 20-3 6 15-6 1 517 0 0-235-15-9-3-23 16-5 2-3-39 12-5 8 2 24-7 9-8-2-91-80-5-8 10-10-37-43 1-10 24-16 42 0 1 2 2-3 34 1 0 8 7-1 17 18 12 31 5 4 2-3-9-20 0-10-9-9-8-18 10 7 8 13 9-5-14-20 13-12-9 4-4-11-5 1-7-7 3-3-5-8 8-5 4 1-2 13 7-8-4-8-3-1-23 11-8-26-40-27-11-19 1-15-12-10-13-4-16 7-8-4 6-9-10 7-5-8 4-3-5-1-5 6-9-2-27-20-7 3-15-1-2-4-21 10-25-1-63-17-6-3 1-3 14 0 1-4-5-14 4-4-5-2-9 0-8 7-23 5-3-7 26-18 28 3 26-32 13 2 1-8-12-4-8 1-9 11-6-8-26 2 1-4 23-5 2-4 9-3 5-10 8 0-2 4 24 2 18-6 2-8 7 3-4-13 4-2-5-1-5-11-13 2-32-3 2-18 3 2-3 11 8 5 9 0 4-8 23-2 1-7-3-12-8 0 4-3 1-18-9-37-7-2 0 12-4-17 3-4-13 3 0 5-11 3-1 11-2 0-5-24 5 7 13-4-10-13-10 4-16-23 17-5 15 22 12-2-4-27-15-21-4-17-14-2-7 6-8-4 0-6 5-1 0-6 5 1 4 8 22-7 12 11 2-3-1-15-11-15-16 2-8 9-6-6-1-14 14-11-15 9 9-13-7-7-27-10 0-4-10-6 8 19-13-5-17 6-15-2 0-4 15-2 0-11-13-8-10 3 0 16-16 0-6-38-3 8-9-5 0-17-4 14-12-10-1-4-2 2-5-3-4 5 12 5 19 16 5 43-3 1-2-6-4-1-3 8-33-24 1 7-4 0-1 4 0-11-7 9-18-2 6-8 5-33-5-5-7 0 1-8-13-13-8-4-5 1 1-3-5-4-17-3-5 2-4-10-257 0 6 24 19 18 15 6 12 0 18 16 12-4-11 6 4 10-1-6 4 4 0-6 3 4 1-5 3 6 2 15-5-10 0 9-3-6-4-4 5 13 8 1-10 1-1-3 2 15 10 5 4 6 4-1 8 13 12 2 11 12 26 0 12 27 17 14-3 7-5-3-6 3-3 5 2 9-15 6-3 8-18-3-2 6-8-10-5 3-3 5 2 11 11 12 1 11-30-23-13-21-1-9 7-11 4 4-5 2 12 10 4-2-1 3 5 0 2 7 3-1-3-6-10-9 8 3 8 10-3-8-11-10 1-4-12-6 8 12-10-5-6-17-24-19-2 2-15-18-9 2-4 4-15 0-6-10 5 5-1-7-7-2 0 5-3-7 2 10-5 5 2 12 7 10-1 10 6 8-2-11 3-1 8 26-4 4-18-12-2-8-7-2-7 3-5-4 0-4 7-5-4-5-5-3-8 10-5-1-7-10 4-1 0-11-6 5 1 5-9-12 0-8-4-2 4 25 7 9-4 3 4 4-5 0 4 8 4-2-1-4 13 5 17 24 9 7 4-2-1 5 13 6 4-2 1 5 5-4-3 11 12 16 12-2-2 5 9 3 2 5 20 5-5 39 6 3 3 15 14 20-4 16-4-6-10 2 3 6-4 1 1 20-14-1-4-5-18 1-13 16-10 1 1 6-4 1-3-6-7 2-4-7-15-6-32-1-8 13-8 4 3 17-6 0 2-3-8-18-11-9 4-6-4-12-12-10-4 1 0-3-4 1-8-7-9 1 2-7-7-15-4-5-8-2-1-8-10-3 2-9-5-1-4-13-12-7-11 1zM647 459l77 21 34-1 10 3 4-7 21 1 7 4 5 11 5-2 12 17 7-2 12 5 1 15 4-15 8 5-5 10 6 3 3-5 6 0 12 11 8 0-2 4 3-3 8 2 38 25 9 16-1 24-21 21-5-3-6 3-38-13-54-26-12-14-4-10-4-2-5 5-6-4 0-10-7 7-7-3-5 5-2-4-5 2-23-10-15 0 11-2-1-5 8-8 0-13-28-2-1 16-18-2-7-10-37-7zM864 498l17 12 1 11-17-10-5-11zM765 568l6-15 6 4-1 5-5-3-3 5 13 6 0 4zM556 100l17 1 3-3 17 23-17-4-2-9zM534 410l3-15-21-40 4-13 12-6 13 4 16 29-4 14-19 9 3 8 8 5 8-6 15-1-6 7 0 14-3 4-18-3zM331 236l14-6 7-20 5 7 6-2 0-9 10-8 11 5 6-1 5 5 4 20 8 5-6 11 6 22-28-10-15 7-14-7-4 1-4-3 0-8zM399 360l-10-11 3-1 10 11zM857-20l1 4 4-3 1 19 7 1 7 14 14 11 13 0-5 10 8-5 7 10 6 2 1 10 6 7-4 3 6 0 4 8 13 7 19-1 3 10-3-11-16-3-17-23-1-12 6-5-15 0-5-9 2-3-4 0 4-6-8 4-5-10-5 3-2-3 4-7-10 1-3-10 1-6-5 1-3-8zM972 27l3 21 19 11 1-8 7-3-9-6 13-11 0-4-7 1 6-18 10-2 5 7 0-23-7-2-1-10-3 0-1 11-4-10-3 6-5-2-1 9 4 3-6 8-18-19 14 27-9-2 6 16-8-3zM177 707l13 24 7 3 19 18 6 13 1-26-18-19-13-5-11-10zM836 420l6 13-2 15 6 4 12-6 1-6 9-9 4-12-16 4-2 6-7 3-7-9-1-12zM179 701l16 12 8-10 24-1-3-6-7 2-3-5-12 7-9-4-5-7zM462 838l20 30 6 3-5-34zM726 220l11 52 7 0-8-30zM79 339l10 7 24-7-2-3zM813 563l4-3-1 5 4-4-1 5 4-3 0 5 3-3 0 4 3-2 0 4 3-3 1 4 4-1 4 5 3 1 3-5 0 6 4-5-1 6 3-5 0 6 3-4 1 5 1-3-4-5-7-2-7 3-1-3-25-14zM224 626l10-1-1-9-8 1zM894 630l-1 7 4 3-4 8 5 13-5 0-4-6-6 2-4-3-9 0-5 3 13-1 3 2 8-2 3 6 6 2 1-7-5-11 4-7-4-3zM420 701l5 14 5-3-3-8-4-4zM941 462l6-1 1-6-6-6z",
+    road: "M241 360l-2-21-10-10-9-17 4-11-3-15-7-7-3-9-7-7-5-10-10-4-21-19-3-8-2-29-20-19-4-7 2-83 13-46-11-32-4-26M212 1020l-1-14-5-16 5-29-3-15 5-4 11 0 4-6 1-7-5-13 3-14 22-7 10-16M241 365l5 50 13 17 9 6 22 5 27-6 11 9M269 767l-7 10-1 5 4 40-4 46 16 32 1 28 32 34 12 22 16 14 13 22M435 674l-20 10-24 2-19-3-29 11-13 14-7 31-12 15-7 4-23 1-8 4M432-14l-67-5M437-13l21 2 14-2 41 18 37 1 31 18 48 1 10 3 22 19 38 58M443 551l-3-8 2-9 40-36M448 669l16-19M474 771l17 102-10 24-15 20-19 17-6 15 1 48 8 23M467 646l9-13 7-21-4-40-14-19 0-10 4-7M472 766l-3-14-7-14-11-39-13-31-1-5-1-5 1-5 8-14 6-27-2-14-6-7-2-5 0-4 4-9-1-12-4-4-8-2-22-2-10-1-3-3-3-4 8 7 29 2 5-1 8 7 1 14-4 12 9 13 1 16-5 23-8 13-1 13 14 33 11 41 8 14 3 14M555 412l-69 82M519-7l10-13M592 382l-24 15-10 11M747 352l-30 9-120 21M708 108l-22-44-2-37-24-47M701 109l8 17-1 20 5 27 22 97 8 46 9 34 11 6 23-3 60 19 17 14 7 20 4 5 36 17 20 17 50 15 14 10 13 15 13 9M1020 656l-72-106-36-19-6-8-5-14-7-7-23-13-27-8-17-16-47-24-15-4-24 3-14-7-6-12 2-12 23-23 14-25M813 393l-14 22-11 25M816 389l4-20M823 359l6-42 6-9 39-18 23-15 17 4 26-1 4-4 7-13 14-5 8-9M933 284l1 7 12 20 9 11 52 80 13 13M1020 212l-19 3-13 5-4 5-1 10-7 8" },
+  "san-diego": { c: [32.81, -117.185, 24.0],
+    water: "M996 878l-3 4 0 6-2 8 2 4 1 8-2 2 3 3 0 8 2 2-1 6-5 3 0 5-2 4 2 17 4 9 25-1 0-88zM920 735l-4-1-12 2-1-10-3-1-2 5 0 6-3 1-1 3-5-1-2 1 2 8-2 4-4 3-3 0-3-3-2 2-5-1-2 4-5 0-3 4-5-1-3 7-6 5 0 3 4 2 2 5 5 2 6 7 5 0 1-2-3-3-1-3 4-1 1-4 7 2 8-5 13-3 0-9 1-3 0-6 7-10 10 0 2-4zM984 222l-2 6 3 4 3 10-7-2-1 3 5 5 3-2 6 1 4 6-1 6 23 0 0-22-24 1-1-3-4-2 0-4-4-1 0-5zM-20-20l0 1040 621 0 0-22-3-25-10-50-22-44-20-35-20-28-10-9-22-15-20-8-28 1-21 7-6-8-2-16 1-10 4-10 16-18 6-4 18-5 18 0 10 4 1 3-3 4 0 7 0 3 8 0 9 3 7 5 13 4 11 6 4 10 0 8 2 6-1 6-3 3-1 7-3 4-2 0-8-8-4 1-2 3 16 13 6-1 12-11 2 0 6 5-1 4-10 8-1 12 2 4 5 1 3 9 11 8 3 9-4 2 0 3 10 2 12 28 0 2-4 4 2 2 4 11 4 1 1-4 4-2 0 6 2 1-1 7 2 1 4 0 2 10-3 2 3 3 0 3-8 10 0 11 4 4 14 8 3 5 10-1 1 2 0 6-12 10 0 22 46 0-1-31 3-3 1-11 5-1 1-2-4-7 0-5-5-2 2-3-1-14-11 1-1-7 3 0 1 4 3 0 1-1-3-9-2-2-6 0-5-8 0-3 3-4-2-6-2-3-11-5-1-9-5-5 0-4 5-3 0-2-8 0-6-20 8-3-2-24-4-2 0-2 6-5-8-9-12-18-4 0-4-5-1-4-9 2-3-7-6 0-5-6-8-4-5-6-8 0-9-8 0-2 2-2-2-3-3-2-3 3-2 0-4-2 1-3 3-1 0-2-6-4-6 0-6-8-4-1-1-7 2-3-3-1 0-2 5-1 1-5 0-10-3-5-7-1-4 3-6-2-4-4-4 3-12-1-2 1 1 3 11 1 2 3-17-2-33 2 1-3 26-2 2-3-4-3-22 2-5-2-2 3-4 13-3 0-9-6-6 1-1 6 1 4-2 0-2 3-6 0-6 5 0 7-4 9 2 13-6 11 0 19 3 7 3 1 1 4 2 0 0 2-7 7 4 21-2 11-4 5-8 2-3-5-1-15-8-23-2-13-5-8-4-16-2-41-3-19 4-5-2-7 0-7 3-11-1-16 5-8 1-19 7-2 1 2 4 1 0 2 5 0 64-9 29-3 2-2-2-2-23 1-68 9 2-6 2 0 2 3 11-2-2-5-5-4-8 0 1-4 2-3 6-1 2 3 2 0 1-7 4 1 2 5 9-2 16 5 4 4 9-5-1-2-8-1-4-9-4-4-2 0-1 2 4 5-1 4-7-4-9-1 0-2 8-8 1-8 4-5 7-19 6-7 3 2 3 6 0 4-8 6 1 5 5 7 0 3-4 1-4-3-2 3 8 8 7 3 2-1 0-5-5-10 1-9 4 0 1-3 0-5 2-3-4-5 2-12-2-4-10 0-1 3 8 1 1 3-9 3-5-1-4-6-5 2-13-1-4 10 1 12-6 13 1 2 4 0-2 13-3 4-5-1-5 2-1-6-4-4 2-4 4-1 4 2 2-4-5-5-7-22-4-2-10 0-4 4-1 7 1 3 6 0 0 6-4 2 0 14 3 6 2 1 3-2-2-5 4 0 1 3-1 7 5 1 0 3-5 10-2 0 0-9-3-2-2 1-1 14 3 6 3 0 0 2-13 2-1-52-4-25-6-19-11-16-6-1-2-1-6-12-4-4 0-6-6-2-8-8 2-12-5-12 2-24 4-5 0-6 10-8 16 5 12-11 9-21 8-34-4-17-3-46-8-25-2-28-5-32-11-39-5-41-5-12-6-36-5-11-2-23-14-33 0-21z",
+    road: "M707-30l-2 50-2 26-6 25 0 24-19 39-12 14M326-29l-1 24 3 17 6 12 17 18 6 10 6 42 18 58 10 60M666 148l-13 1-40 15-24 3-15-3-16-13-25-14-7-2-6 1-12 6-9 16-8 7-26 12-42 24-24 10-8 1M666 148l-3 14-17 33-11 41-2 22 0 40 4 13 11 24 3 17-3 15-15 31M391 212l0 10 4 14 5 9 14 17 7 14 4 13M425 289l-4 6-4 16-8 81-9 24 0 11 5 7M425 289l8 4 12 11 12 8 5 6 10 32 26 34 9 16 3 12M987 390l-23 6-21 20-8 12-2 19M633 398l-9 2-7 4-8 12-2 8M633 398l-4 26M510 412l-28 4-24-1-28 13-25 6M510 412l11 6M521 418l10 2 16 12 7 3 37-4M521 418l0 7 2 7 26 51 4 7 8 5M629 424l-4 2M629 424l39 2 14-1 20-7 26-20 14-2 54 10 9 7 10 18 7 6 12 2 13-2 7 1M607 424l-16 7M607 424l18 2M625 426l15 94 1 16-4 18 3 18M591 431l-2 9-21 46-7 9M405 434l1 23 2 7 34 47 13 26 1 14-2 25 9 40M854 438l18 0 20 8 41 1M854 438l0 21 4 22-9 25-2 40 2 13 4 12M933 447l4 29-3 18 1 21M561 495l1 26M935 515l-16 1-10 5-4 9-4 24-5 10-5 5-7 2-31 0M935 515l92 0M562 521l-8 7-11 37 2 19-1 21M562 521l5 6 2 15 3 7 18 19 10 19M640 572l-11 2-25 13M640 572l23-1 21-4 51 3 24 6 17 9 20-2 20 6 8-2 20-9 9-1M640 572l2 7-1 13 6 19 1 29-3 11-8 8M853 571l0 6M853 577l3 13 0 18-3 6-7 8-3 7M600 587l-30 13-26 5M600 587l4 0M604 587l17 54 9 12 7 6M544 605l-2 6M542 611l-29 6-30-3-20 2M542 611l14 26-1 23 3 23 0 15M463 616l-48 7-15 4M463 616l5 11 10 12 32 21 29 38 7 3 12-3M843 629l-9 5-10 12M843 629l12 7 35 14 33 1 11-2M824 646l-18-1-17 5-19 1-9 7-22 24-20 11-22 18-10 2-26-3M824 646l5 16 2 54 7 26-1 13-8 21M637 659l7 25M644 684l7 2 6 6 2 6 2 12M644 684l-9 17-2 12M558 698l7 1 4 5 5 20M661 710l-2 2M633 713l26-1M633 713l-5 5M659 712l3 12 13 21 1 32 17 25 9 25 6 22M628 718l-23 5-31 1M628 718l-4 40-3 10M574 724l-2 14 6 10 21 17 22 3M621 768l15 14 6 9 4 16-3 16 1 7 10 29 5 8M829 776l-10 6-14 12-30 29-18 11-23 7-15 10M829 776l7 7 8 12 5 4 8 0 15-4 5 1 6 3 4 7 5 28 4 6 14 12 3 6 4 18-1 72 3 9 10 20 1 9-2 42M708 849l-12 3-23 11-14 4M708 849l11 2M719 851l5 12 19 14 9 14 16 15 6 10 14 45 1 67M659 867l5 23 18 56 5 56 0 26" } };
+/**
+ * A piece of the city's drawing for a box: `at` = [x, y] in units, put at fx, fy of the box; k = pixels per unit, at least.
+ * Dots are restaurants: scores in their color, likely hard ones as rings. Decoration only: the map view is the one to use.
+ */
+function drawCity(box, at, { fx = 0.5, fy = 0.5, k = 0.6, from = 0, clear = null, dots = [] } = {}) {
+  const d = DRAWN[CITY], W = box.clientWidth, H = box.clientHeight;
+  if (!d || !W || !H) return void (box.innerHTML = "");
+  k = Math.max(k, (W * (1 - fx)) / Math.max(60, 995 - at[0]), (W * Math.max(0, fx - from)) / Math.max(60, at[0]), (H * fy) / Math.max(60, at[1]), (H * (1 - fy)) / Math.max(60, 995 - at[1]));
+  const x0 = at[0] - (W * fx) / k, y0 = at[1] - (H * fy) / k;
+  if (clear) dots = dots.filter(([, y, r]) => (y - y0) * k + r < clear[0] || (y - y0) * k - r > clear[1]); // none behind the title
+  box.innerHTML = `<svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${(W / k).toFixed(1)} ${(H / k).toFixed(1)}" preserveAspectRatio="none"><path class="water" d="${d.water}"/><path class="road" d="${d.road}" style="stroke-width:${(2.2 / k).toFixed(2)}"/>${
+    dots.map(([x, y, r, cls, c]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r / k).toFixed(2)}" class="${cls}"${c ? ` style="--c:var(--s${c})"` : ""}/>`).join("")}</svg>`;
+}
+const spot = (v) => { const { c: [lat, lon, half] } = DRAWN[CITY], u = 500 / half; return [500 + (v.lon - lon) * 111.32 * Math.cos((lat * Math.PI) / 180) * u, 500 - (v.lat - lat) * 111.2 * u]; };
+/** Every restaurant with a place, as dots; hardest last, so it's on top. */
+function cityDots(big = 1) {
+  if (!DATA || !DRAWN[CITY]) return [];
+  return sorted(DATA.venues).filter((x) => x.v.lat != null).reverse().map((x) => { const s = x.vw.score; return [...spot(x.v), (s >= HARD ? 8 : s != null ? 3.6 : x.hard ? 4.6 : 2) * big, s != null ? "s" : x.hard ? "h" : "p", s]; });
+}
+/** The band behind the title: the city, with its restaurants on the right where no words are. */
+function renderArt() {
+  const box = $("art"), d = DRAWN[CITY];
+  if (!d || S.tab === "map" || !box.offsetHeight) return;
+  const all = cityDots(), dots = phone() ? all.filter((o) => o[3] === "h" || o[4] >= HARD) : all, near = all.filter((o) => o[0] > 0 && o[0] < 1000 && o[1] > 0 && o[1] < 1000), mid = (i) => near.map((o) => o[i]).sort((a, b) => a - b)[near.length >> 1] ?? 500;
+  drawCity(box, [mid(0), mid(1)], phone() ? { fx: 0.72, fy: 0.46, k: 0.62, dots, clear: [$("title").offsetTop + $("page").offsetTop - 4, $("title").offsetTop + $("page").offsetTop + $("title").offsetHeight + 4] } : { fx: 0.72, fy: 0.46, k: 1, from: 0.35, dots });
+}
+
+// ---------------------------------------------------------------- what to do about it, in words
+const GONE = { "10": "within 15 seconds", "9": "within a minute", "8": "within 5 minutes", "7": "within 30 minutes", "6": "within 2 hours", "6+": "the same day" };
+const SPEED = { "10": "Gone within 15 sec", "9": "Gone within 1 min", "8": "Gone within 5 min", "7": "Gone within 30 min", "6": "Gone within 2 hours", "6+": "Gone the same day",
+  "5": "Gone 4+ weeks ahead", "4": "Gone 2–4 weeks ahead", "3": "Gone 1–2 weeks ahead" };
+const TABLES_GO = { 5: "Tables usually go 4+ weeks ahead.", 4: "Tables usually go 2–4 weeks ahead.", 3: "Tables usually go 1–2 weeks ahead.", 2: "Tables usually go 3–7 days ahead.", 1: "Usually still open a few days before." };
+/** A prediction never reads as something we've seen: "Likely gone within 15 sec". */
+const likely = (t) => `Likely ${t.replace(/^./, (c) => c.toLowerCase())}`;
+/** What the checks of a likely hard one have shown (looksHard's k). */
+const SO_FAR = { 4: "Gone 4+ weeks out", 3.5: "No table seen", 3: "Gone 2+ weeks out", 2: "Gone a week out" };
+/** Keeps "10:00 AM" and "Jan 21" on one line. */
+const glue = (s) => s.replace(/ (AM|PM)\b/g, "\u00a0$1").replace(/\b([A-Z][a-z]{2}) (\d{1,2})\b/g, "$1\u00a0$2");
+const longDate = (date) => new Date(date + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
+/** "noon", "10 AM", "10:30 AM"; midnight is a word only for tonight's: "Jan 1, midnight" could be either end of the day. */
+const hourOf = (rm) => (rm === 720 ? "noon" : `${Math.floor(rm / 60) % 12 || 12}${rm % 60 ? `:${String(rm % 60).padStart(2, "0")}` : ""} ${rm < 720 ? "AM" : "PM"}`);
+const tonight = (d) => d.rm === 0 && d.day === addDays(ptToday(), 1);
+const atHour = (v, d) => `${sure(v.release) ? "" : "around "}${tonight(d) ? "midnight" : hourOf(d.rm)}`;
+/** When tables open, short: "Tonight, midnight", "Jan 1, noon", "Jan 23, around 11 AM". */
+function whenShort(v, d) {
+  const day = tonight(d) ? "Tonight" : d.day === ptToday() ? "Today" : d.day === addDays(ptToday(), 1) ? "Tomorrow" : shortDate(d.day);
+  return `${day}, ${atHour(v, d)}`;
+}
+/** The same in a sentence: "tonight at midnight", "on Friday, Jan 1 at noon". */
+function whenLong(v, d) {
+  const day = tonight(d) ? "tonight" : d.day === ptToday() ? "today" : d.day === addDays(ptToday(), 1) ? "tomorrow" : `on ${longDate(d.day)}`;
+  return `${day} ${sure(v.release) ? "at " : ""}${atHour(v, d)}`;
+}
+// ---- countdowns
+/** Time left: "2 days", "5h 12m", and to the second in the last hour. */
+function timeLeft(ms) {
+  if (ms <= 0) return "Now";
+  if (ms < 36e5) { const t = Math.ceil(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }
+  const m = Math.ceil(ms / 6e4), d = Math.round(m / 1440);
+  return m < 1440 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${d} day${d === 1 ? "" : "s"}`;
+}
+/** Each digit on its own; `old` = what stood there, so only a changed digit rolls in. */
+const cells = (t, old = t) => [...t].map((c, i) => (/\d/.test(c) ? `<i${old.length === t.length && old[i] !== c ? ' class="roll"' : ""}>${c}</i>` : c)).join("");
+function cdHtml(v, d) {
+  const until = ptEpoch(d.day, d.rm), t = timeLeft(until - Date.now());
+  return `<span class="cd" data-until="${until}" title="${esc(whenLong(v, d))}"><span class="sr">in ${esc(t)}</span><span aria-hidden="true"${t.includes(":") ? ' class="ss"' : ""} data-t="${esc(t)}">${cells(t)}</span></span>`;
+}
+setInterval(() => {
+  if (document.hidden) return;
+  for (const el of document.querySelectorAll("[data-until]")) {
+    const n = el.lastElementChild, t = timeLeft(Number(el.dataset.until) - Date.now());
+    if (n.dataset.t !== t) { n.innerHTML = cells(t, n.dataset.t); n.dataset.t = t; n.className = t.includes(":") ? "ss" : ""; }
+  }
+}, 1000);
+/** The next opening, only when it's known: stated or confirmed, or a restaurant that opens many dates at once (then it may say "around"). */
+const knownDrop = (v) => (v.release && (sure(v.release) || v.release.block) ? nextDrop(v) : null);
+
+/**
+ * One row in words: sub (under the name), small and big (on the right: the next step).
+ * With a date chosen the same row answers for that night.
+ */
+function rowWords(x) {
+  const { v, vw, hard } = x, where = subLine(v) || (v.platform ? `Books on ${v.platform}` : ""), s = vw.score;
+  const next = () => { const d = knownDrop(v), n = v.release?.daysOut; return d ? { small: "Next tables", big: whenShort(v, d) } : hard ? { small: "So far", big: SO_FAR[hard.k] } : n ? { small: "Tables open", big: `${n} days ahead` } : {}; };
+  if (S.date) {
+    const st = dateStatus(v, S.date).kind;
+    if (st === "gone" || st === "past") return { sub: "Likely gone", big: "Try cancellations" };
+    if (st === "notyet") { const d = dropFor(v); return { sub: "Not open yet", ...(!d ? {} : v.release.block ? { small: "Next tables", big: whenShort(v, d) } : { small: "Opens", big: whenShort(v, d) }) }; }
+    if (st === "maybe") return { sub: s === 5 ? "Might be gone" : "Going fast", big: "Book today" };
+    if (st === "open") { const by = addDays(S.date, -LEAD[s][1]); return { sub: "Likely open", big: s === 1 ? "" : by <= ptToday() ? "Book today" : `Book by ${shortDate(by)}` }; }
+    return { sub: where, small: hard ? "Can't say yet" : "" };
+  }
+  if (vw.guess && (s >= 6 || knownDrop(v))) return { sub: likely(SPEED[vw.label]), ...next() };
+  if (s >= 6) return { sub: SPEED[vw.label], ...next() };
+  if (s >= HARD) { const from = bookFor(v, vw); return { sub: vw.guess ? likely(SPEED[vw.label]) : SPEED[vw.label], ...(from ? { small: "Book now for", big: `${shortDate(from)} or later` } : next()) }; }
+  return { sub: where, ...(hard || x.d || isSaved(v) ? next() : {}) }; // easy or unknown ones only where it was asked for
+}
+
+/** The open restaurant: how to get a table, or how that chosen night looks. {label, head, line, remind: opening, night: for the booking link} */
+function plan(v, vw, hard) {
+  const on = v.platform || "Resy", r = v.release, d = dropFor(v), s = vw.score;
+  const soFar = hard ? (hard.k === 3.5 ? "No score yet: we haven't seen a table at 6:00–7:30. It may be that hard, or not seat then." : `No score yet, but tables were ${hard.text.toLowerCase().replace(", so far", "")} when we looked.`) : "";
+  const goes = vw.guess ? `We predict tables for two ${s >= 6 ? `are gone ${GONE[vw.label]}` : `go ${{ 5: "4+ weeks", 4: "2–4 weeks", 3: "1–2 weeks", 2: "3–7 days", 1: "a few days" }[s]} ahead`}, from what's written about it. Our own checks will confirm or correct that.` : s >= 6 ? `Tables for two are usually gone ${GONE[vw.label]}.` : s != null ? TABLES_GO[s] : soFar || "No score yet.";
+  // "Jan 1 at 12 AM" is easily read as the evening of Jan 1.
+  const night = d && d.rm === 0 && !tonight(d) && d.day > ptToday() ? ` That's the night of ${longDate(addDays(d.day, -1))}.` : "";
+  const guess = r && !sure(r) ? " That time isn't confirmed yet." : "";
+  const be = () => `Be on ${on} ${whenLong(v, d)}`;
+  if (S.date) {
+    const label = `For ${prettyDate(S.date)}`, st = dateStatus(v, S.date).kind, base = { label, night: S.date };
+    if (st === "notyet" && d) return { ...base, head: be(), line: `${r.block ? "New dates open then, and yours may be one of them." : "That's when this night opens."}${night}${guess} ${goes}`, remind: d };
+    if (st === "notyet") return { ...base, head: "Not open yet", line: `We don't know yet when it opens. ${goes}` };
+    if (st === "gone") return { ...base, head: "Likely gone", line: `Look for a cancellation on ${on}. ${goes}` };
+    if (st === "open") return { ...base, head: "Likely open", line: `${goes}${r ? "" : " It may not take bookings that far ahead yet."}` };
+    if (st === "maybe") return { ...base, head: s === 5 ? "Might be gone, look today" : "Going fast, book today", line: goes };
+    return { ...base, head: "Can't say yet", line: goes };
+  }
+  const label = "How to get a table", from = vw.guess && d ? null : bookFor(v, vw);
+  if (from) return { label, head: `Book for ${prettyDate(from)} or later`, line: `${goes} Earlier nights are likely gone.`, night: from };
+  if (s === 1) return { label, head: "Easy to book", line: goes };
+  if (d && (s >= 2 || hard || r.block)) return { label, head: be(), line: `${r.block ? "New dates open then." : `Tables for ${prettyDate(d.date)} open then, and one more night every day.`}${night}${guess} ${goes}`, remind: d };
+  if (s >= 6) return { label, head: vw.guess ? likely(`Gone ${GONE[vw.label]}`) : `Gone ${GONE[vw.label]}`, line: vw.guess ? `${goes} We don't know yet when new tables open.` : "Tables go the day they open. We don't know yet when that is." };
+  if (hard) return { label, head: "Likely hard", line: `${goes} We don't know yet when new tables open.` };
+  return { label, head: s != null ? "Book ahead" : "No score yet", line: s != null ? goes : `Not enough checks yet.${d ? ` New tables open ${whenLong(v, d)}.${guess}` : ""}` };
+}
+
+// ---------------------------------------------------------------- searching and sorting
+/** For comparing words: no accents, no apostrophes, lower case ("Ámpelos" is found by "ampelos", "L'Oursin" by "loursin"). */
+const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f'’`]/g, "").toLowerCase();
+function matches(v) {
+  const hay = plain(`${v.full} ${v.neighborhood || ""} ${v.place || ""} ${v.cuisine || ""} ${v.kind || ""} ${v.platform}`);
+  return !S.q || plain(S.q).split(/\s+/).every((w) => hay.includes(w));
+}
+/** Scores first, highest on top; then unscored ones that already look hard; then the rest by how far along they are. */
+function sorted(list) {
+  return list.map((v) => { const vw = view(v); return { v, vw, hard: vw.score == null ? looksHard(v) : null, f: progressInfo(v).frac }; })
+    .sort((a, b) => b.vw.sortKey - a.vw.sortKey || (b.hard?.k || 0) - (a.hard?.k || 0) || (a.vw.score == null ? b.f - a.f : 0) || a.v.name.localeCompare(b.v.name));
+}
+const matching = () => sorted(DATA.venues.filter(matches));
+/** Likely hard ones: strongest evidence first; where that's equal, those with a next step (monthly openings, then daily ones, by the clock). */
+function byEvidence(xs) {
+  const key = (x) => { const d = knownDrop(x.v); return [-(x.hard?.k || 0), !d ? 2 : x.v.release.block ? 0 : 1, d?.mins || 0]; };
+  return xs.map((x) => [key(x), x]).sort(([a], [b]) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).map(([, x]) => x);
+}
+
+// ---------------------------------------------------------------- the lists
+/** No score yet, in a list that has some: the ring with nothing in it, as on the map. */
+const NO_MARK = `<span class="mark none" aria-hidden="true">${dialHtml("0")}</span>`;
+/** Every list has this one row: score, name, how it goes, next step. */
+function rowHtml(x, { slot = false, first = false, words = rowWords(x) } = {}) {
+  const { v, vw } = x, right = words.small || words.big, mark = vw.score != null ? markHtml(vw, first ? "big" : "") : "";
+  const [tag, to] = v.city ? ["a", `href="${esc(cityHref(v.city, v.slug))}"`] : ["button", `type="button" data-slug="${esc(v.slug)}"${v.slug === S.sel ? ' aria-current="true"' : ""}`]; // another city's opens there
+  const tint = vw.score >= HARD ? ` class="tint${first ? " first" : ""}" style="--c:var(--s${vw.score})"` : "";
+  return `<li${tint}><${tag} ${to} class="row">${mark || slot ? `<span class="slot">${mark || NO_MARK}</span>` : ""}
+    <span class="who"><span class="nm">${esc(v.name)}</span> ${words.sub ? `<span class="sub">${esc(words.sub)}</span>` : ""} ${sureLine(vw)}</span>
+    ${right ? `<span class="next">${words.small ? `<small>${esc(words.small)}</small> ` : ""}${words.big ? `<b>${esc(glue(words.big))}</b>` : ""}</span>` : ""}</${tag}></li>`;
+}
+/** Names line up: where any row has a score, the others leave its place free. */
+const listHtml = (xs, { lead = false, ...opts } = {}) => { const slot = xs.some((x) => x.vw.score != null); return `<ul class="list${xs.length > 3 && !xs.some((x) => x.vw.score >= HARD) ? " two" : ""}">${xs.map((x, i) => rowHtml(x, { slot, first: lead && i === 0, ...opts })).join("")}</ul>`; };
+const secHtml = (title, xs, opts) => (xs.length ? `<h2 class="sec-h">${esc(title)}</h2>${listHtml(xs, opts)}` : "");
+const TOUGH_FIRST = 8;
+
+function rankingHtml() {
+  const xs = matching(), total = xs.length;
+  const fast = xs.filter((x) => x.vw.score >= 6), slow = xs.filter((x) => x.vw.score >= HARD && x.vw.score < 6), easy = xs.filter((x) => x.vw.score != null && x.vw.score < HARD);
+  const tough = byEvidence(xs.filter((x) => x.hard)), rest = xs.filter((x) => x.vw.score == null && !x.hard);
+  if (!total) return `<div class="empty"><p>No restaurants here yet. Check back soon.</p></div>`;
+  const fold = (key, open, title, list) => `<button type="button" class="fold" data-fold="${key}" aria-expanded="${open}">${title} <small>${list.length}</small>${CHEV}</button>${open ? listHtml(list) : ""}`;
+  // With a date the ranking keeps its order: only each row's next step changes.
+  let html = S.date ? (fast.length + slow.length ? `<h2 class="sr">Hardest first</h2>${listHtml([...fast, ...slow], { lead: true })}` : "") : secHtml("Gone the day tables open", fast, { lead: true }) + secHtml("Book weeks ahead", slow, { lead: !fast.length });
+  if (!xs.some((x) => x.vw.score != null)) html += `<p class="lead-p">Scores are on the way: ${total} restaurants are being measured.</p>`;
+  const cut = S.open.tough || tough.length <= TOUGH_FIRST + 2 ? tough : tough.slice(0, TOUGH_FIRST);
+  html += secHtml("Likely hard, score coming", cut) + (cut.length < tough.length ? `<button type="button" class="fold" data-fold="tough" aria-expanded="false">${tough.length - cut.length} more${CHEV}</button>` : "");
+  // Nothing known to be hard yet (a new city): the next known openings, so the page isn't empty.
+  const bare = !(fast.length + slow.length + tough.length), drops = bare ? openings().slice(0, 8) : [];
+  if (drops.length) html += secHtml("Opening next", drops, {});
+  const quiet = (easy.length ? fold("easy", S.open.easy ?? (bare && easy.length <= 12), "Easy to book", easy) : "") + (rest.length ? fold("pending", S.open.pending ?? (bare && !drops.length && !easy.length), "Not scored yet", rest) : "");
+  return html + (quiet ? `<div class="folds">${quiet}</div>` : "");
+}
+
+/** The next known openings: hard restaurants, your own, and every one that opens many dates at once. Soonest first. */
+function openings() {
+  const all = sorted(DATA.venues), any = !all.some((x) => x.vw.score >= HARD || x.hard); // a new city: every known one
+  return all.filter((x) => any || isSaved(x.v) || x.vw.score >= HARD || x.hard || x.v.release?.block).map((x) => ({ ...x, d: knownDrop(x.v) })).filter((x) => x.d)
+    .sort((a, b) => a.d.mins - b.d.mins || b.vw.sortKey - a.vw.sortKey || (b.hard?.k || 0) - (a.hard?.k || 0));
+}
+function openingsHtml() {
+  const at = new Map(), xs = openings();
+  if (!xs.length) return `<div class="empty"><p>No known opening times yet for the hard ones here.</p></div>`;
+  for (const x of xs) { const k = `${x.d.day} ${x.d.rm} ${sure(x.v.release)}`; at.set(k, [...(at.get(k) || []), x]); }
+  const slot = xs.some((x) => x.vw.score != null);
+  // One card a moment: the time, how long until then, and who. The next one stands out.
+  return [...at.values()].map((list, i) => { const { v, d } = list[0], t = atHour(v, d);
+    return `<section class="moment${i ? "" : " now"}"><h2><span class="t">${esc(glue(t.replace(/^./, (c) => c.toUpperCase())))}</span> <small>${tonight(d) ? "tonight" : esc(glue(dayWord(d.day)))}</small>${sure(v.release) ? ` ${cdHtml(v, d)}` : ""}</h2><ul class="list">${list.map((x) => rowHtml(x, { slot,
+      words: { sub: x.vw.guess ? likely(SPEED[x.vw.label]) : x.vw.score >= HARD ? SPEED[x.vw.label] : rowSub(x), small: x.d.date ? "Tables for" : "", big: x.d.date ? prettyDate(x.d.date) : "Many new dates" } })).join("")}</ul></section>`; }).join("");
+}
+/** Over the ranking: the next opening, counting down. Opens the whole board. */
+function tickerHtml() {
+  const xs = openings().filter((x) => sure(x.v.release)), x = xs[0];
+  if (!x) return "";
+  const same = xs.filter((o) => o.d.day === x.d.day && o.d.rm === x.d.rm), names = same.slice(0, 2).map((o) => o.v.name).join(", ") + (same.length > 2 ? ` and ${same.length - 2} more` : "");
+  return `<button type="button" class="ticker" id="tick"><span class="who"><small>Opening ${esc(glue(whenLong(x.v, x.d)))}</small> <b>${esc(names)}</b></span> ${cdHtml(x.v, x.d)}${CHEV.replace("m6 9 6 6 6-6", "m9 6 6 6-6 6")}</button>`;
+}
+const rowSub = (x) => subLine(x.v) || `Books on ${x.v.platform}`;
+
+/** Everything on your list, every city's: what needs you next comes first. */
+function mineHtml() {
+  const far = savedElsewhere(), xs = sorted([...DATA.venues.filter(isSaved), ...far.venues]);
+  let html = "";
+  if (xs.length) {
+    const soon = S.date ? [] : xs.filter((x) => knownDrop(x.v) && !(x.vw.score != null && x.vw.score <= 5)).sort((a, b) => knownDrop(a.v).mins - knownDrop(b.v).mins);
+    html = `<h2 class="sr">Restaurants</h2>${listHtml([...soon, ...xs.filter((x) => !soon.includes(x))])}`;
+  } else if (!savedCount()) html = `<p class="lead-p">Tap Remind me on a restaurant and it stays here, with its next step.</p>${secHtml("Start with one of these", ideas())}`;
+  if (far.loading) html += `<p class="lead-p" role="status">Loading your restaurants in ${esc(far.loading)}…</p>`;
+  if (far.failed.length) html += `<div class="empty"><p>Couldn't load your restaurants in ${esc(far.failed.map(townName).join(" and "))}.</p><button class="btn ghost" type="button" data-empty="retry">Try again</button></div>`;
+  return html;
+}
+const ideas = () => { const xs = sorted(DATA.venues); return [...xs.filter((x) => x.vw.score >= HARD), ...byEvidence(xs.filter((x) => x.hard))].slice(0, 4); };
+
+/** While something is typed: whatever matches, best first, then the other cities'. */
+function foundHtml() {
+  const q = plain(S.q), xs = matching().map((x) => ({ ...x, fit: fits(x.v.full, q) })).sort((a, b) => b.fit - a.fit), away = awayMatches(6), cut = xs.slice(0, 40);
+  if (!xs.length && !away.length) return `<div class="empty"><p>Nothing in ${esc(TOWN)} matches “${esc(S.q)}”.</p><button class="btn ghost" type="button" data-empty="clear">Clear search</button></div>`;
+  return (xs.length ? `<h2 class="sec-h"><span role="status">${xs.length === 1 ? "1 restaurant" : `${xs.length} restaurants`}</span></h2>${listHtml(cut)}${cut.length < xs.length ? `<p class="lead-p">The first ${cut.length} of ${xs.length}. Type more to narrow it down.</p>` : ""}` : "")
+    + (away.length ? `<h2 class="sec-h">In other cities</h2><ul class="list">${away.map((x) => `<li><a class="row" href="${esc(cityHref(x.city, x.slug))}"><span class="slot">${x.label != null ? markHtml({ score: num(x.label), label: x.label }) : ""}</span><span class="who"><span class="nm">${esc(x.name)}</span> <span class="sub">${esc(townName(x.city))}</span></span></a></li>`).join("")}</ul>` : "");
+}
+
+const TITLES = { hard: "Hardest tables in", drops: "Opening next in", map: "Map of", q: "Search in" };
+function renderHead() {
+  const t = S.tab;
+  document.body.dataset.tab = t;
+  for (const b of document.querySelectorAll("[data-tab]")) if (b !== document.body) { if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
+  const key = S.q ? "q" : t;
+  if ($("title").dataset.k !== key) { // left alone otherwise: the city button keeps its focus
+    $("title").dataset.k = key;
+    $("title").innerHTML = key === "saved" ? "My list" : `${TITLES[key]} <button type="button" id="city-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(TOWN)}, change city">${esc(TOWN)}${CHEV.replace('stroke-width="2.2"', 'stroke-width="2.6"')}</button>`;
+  }
+  // "Opening next" is about when tables come out, whatever night they're for.
+  $("when").hidden = t === "drops" || !!S.q && t !== "saved";
+  $("when").classList.toggle("on", !!S.date);
+  $("date-btn").innerHTML = `<span>Dinner for 2 on <b>${S.date ? esc(glue(prettyDate(S.date))) : "any night"}</b></span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>`;
+  $("date-x").hidden = !S.date;
+  const say = [DATA?.stale ? `Live updates are paused. Scores are from ${ptStamp(DATA.staleSince)}.` : "", S.date && t !== "drops" && isHoliday(S.date) ? "Holiday week: tables may go faster than usual." : ""].filter(Boolean).map((x) => `<div>${esc(x)}</div>`).join("");
+  if ($("notice").innerHTML !== say) $("notice").innerHTML = say;
+}
+function renderList() {
+  $("results").innerHTML = S.tab === "map" ? "" : S.q ? foundHtml() : S.tab === "drops" ? openingsHtml() : S.tab === "saved" ? mineHtml() : rankingHtml();
+  $("ticker").innerHTML = S.tab === "hard" && !S.q && !S.date ? tickerHtml() : "";
+  const total = DATA.venues.length, all = DATA.venues.map((v) => view(v, "fs")), done = all.filter((x) => x.score != null && !x.guess).length, said = all.filter((x) => x.guess).length;
+  $("cover").textContent = S.q || S.tab !== "hard" ? "" : [done && done < total * 0.9 ? `${done} of ${total} restaurants scored so far.${said ? ` ${said} more are predictions until we've measured them.` : ""}` : said && !done ? `The scores here are predictions from articles and restaurant guides, until we've measured them.` : "",
+    DATA.starts ? `Our own checks start on ${shortDate(DATA.starts)}.` : (DATA.platforms || []).includes("OpenTable") ? "" : `Covers Resy and SevenRooms${(DATA.partial || []).length ? `, plus the hardest ones on ${DATA.partial.join(" and ")}` : ""}. More to come.`].filter(Boolean).join(" ");
+}
+
+// ---------------------------------------------------------------- the other cities
+/** A city's page (the Worker's own copy uses ?city=), with the chosen date and, if given, a restaurant open. */
+function cityHref(id, slug) {
+  const p = new URLSearchParams(), own = /\/rezscore\//.test(location.pathname);
+  if (!own) p.set("city", id);
+  if (S.date) p.set("date", S.date);
+  return `${own ? `../${id}/` : location.pathname}${String(p) ? `?${p}` : ""}${slug ? `#${encodeURIComponent(slug)}` : ""}`;
+}
+// Names: every restaurant in every city, [slug, name, score]; fetched once, when the search is first used.
+let NAMES = null, namesAsked = false;
+function loadNames() {
+  if (namesAsked) return;
+  namesAsked = true;
+  fetch(`${API_BASE}/api/names`).then((r) => (r.ok ? r.json() : Promise.reject())).then(({ names }) => {
+    NAMES = Object.entries(names).filter(([c]) => c !== CITY).flatMap(([city, list]) => list.map(([slug, name, label]) => ({ city, slug, name, label })));
+    if (S.q && DATA) renderList();
+  }).catch(() => { namesAsked = false; }); // next time
+}
+/** How well a name fits what's typed: 3 starts with it, 2 a word does, 1 it's in there, 0 not. */
+function fits(name, q) {
+  const n = plain(name);
+  return n.startsWith(q) ? 3 : n.includes(` ${q}`) ? 2 : n.includes(q) ? 1 : 0;
+}
+const byName = (xs, q, max) => xs.map((x) => [fits(x.full || x.name, q), x]).filter(([f]) => f).sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name)).slice(0, max).map(([, x]) => x);
+const awayMatches = (max) => { const q = plain(S.q.trim()); return q.length < 2 || !NAMES ? [] : byName(NAMES, q, max); };
+// Saved restaurants elsewhere: their city's scores, fetched only when the My list tab is open and that city has some.
+const FAR = {}; // city → "loading" | "failed" | [venues]
+function savedElsewhere() {
+  const need = Object.keys(SAVED).filter((c) => c !== CITY && SAVED[c].size);
+  for (const c of need) if (!FAR[c]) {
+    FAR[c] = "loading";
+    getScores(API_BASE, c).then((d) => { FAR[c] = tidyVenues(d).map((v) => ({ ...v, city: c })); }).catch(() => { FAR[c] = "failed"; })
+      .finally(() => { if (S.tab === "saved") renderList(); });
+  }
+  return { venues: need.flatMap((c) => (Array.isArray(FAR[c]) ? FAR[c].filter(isSaved) : [])),
+    loading: need.filter((c) => FAR[c] === "loading").map(townName).join(" and "), failed: need.filter((c) => FAR[c] === "failed") };
+}
+
+// ---------------------------------------------------------------- the map (loaded when it's first opened)
+const MAPLIBRE = "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl";
+let styleIn = false, fontIn = false, mapAsked = false;
+function openMap() {
+  if (map) return map.resize();
+  if (mapAsked) return;
+  mapAsked = true;
+  const css = document.createElement("link"), js = document.createElement("script");
+  css.rel = "stylesheet"; css.href = `${MAPLIBRE}.css`; js.src = `${MAPLIBRE}.js`;
+  js.onload = () => { try { initMap(); } catch (e) { map = null; mapOff(); console.warn("map unavailable", e); } };
+  js.onerror = () => { mapAsked = false; mapOff(); };
+  document.head.append(css, js);
+  // The pins are drawn with the page's own number font, so it has to be there first (or 1.5 s, whichever comes sooner).
+  Promise.race([document.fonts?.load('800 17px "Bricolage Grotesque"', "0123456789+").catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]).then(() => { fontIn = true; pinsIn(); });
+}
+function mapOff() { mapFailed = true; mapReady = false; $("map-off").hidden = false; $("legend").hidden = true; }
+/** The pins join once the scores, the number font and the map's style are all in. */
+function pinsIn() {
+  if (!DATA || !styleIn || !fontIn || mapReady || mapFailed) return;
+  addPins();
+  renderMap();
+  const v = DATA.venues.find((x) => x.slug === S.sel);
+  if (v) focusPin(v);
+}
+function initMap() {
+  // The whole city, as in the drawing.
+  const VIEW = DRAWN[CITY]?.c || [DATA?.center?.lat ?? 47.6062, DATA?.center?.lon ?? -122.3321, 20];
+  const [lat, lon, half] = VIEW, dy = (half * 0.82) / 111.2, dx = (half * 0.6) / (111.32 * Math.cos((lat * Math.PI) / 180));
+  map = new maplibregl.Map({ container: "map", style: mapStyle(), bounds: [[lon - dx, lat - dy], [lon + dx, lat + dy]], minZoom: 7, attributionControl: { compact: true } });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), "top-right");
+  new ResizeObserver(() => { if ($("map-wrap").offsetHeight) map.resize(); }).observe($("map-wrap"));
+  map.on("style.load", () => { styleIn = true; pinsIn(); });
+  const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: "tip", offset: 14 });
+  // A tap counts for the hardest pin within a fingertip of it.
+  map.on("click", (e) => {
+    if (!map.getLayer("rest")) return;
+    const r = phone() ? 14 : 4, { x, y } = e.point;
+    const hit = map.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers: ["rest"] }).sort((a, b) => b.properties.k - a.properties.k)[0];
+    if (phone()) return pinRow(hit?.properties.slug || null); // phones: its row first, so the map stays
+    if (hit) select(hit.properties.slug);
+  });
+  map.on("mousemove", "rest", (e) => {
+    if (matchMedia("(hover: none)").matches) return; // a tap opens the row; no hover label
+    map.getCanvas().style.cursor = "pointer";
+    const f = e.features[0], p = f.properties;
+    tip.setLngLat(f.geometry.coordinates).setText(`${p.name}${p.label ? `, ${p.guess ? "predicted " : ""}${p.label} of 10` : ""}`).addTo(map);
+    setHover(p.slug);
+  });
+  map.on("mouseleave", "rest", () => { map.getCanvas().style.cursor = ""; tip.remove(); setHover(null); });
+}
+/** Phones: the tapped pin's row, over the map's lower edge. */
+function pinRow(slug) {
+  const x = slug && lastShown.find((o) => o.v.slug === slug), box = $("pin-row");
+  box.hidden = !x; box.innerHTML = x ? listHtml([x]) : ""; box.dataset.slug = slug || "";
+  lift("hover", slug);
+}
+function renderMap() {
+  $("map-wrap").hidden = S.tab !== "map";
+  if (S.tab !== "map") return;
+  openMap();
+  const all = sorted(DATA.venues), known = all.filter((x) => x.vw.score != null || x.hard || x.v.slug === S.sel);
+  lastShown = known.some((x) => x.vw.score != null || x.hard) ? known : all; // nothing known yet: every dot is the picture
+  if (!$("pin-row").hidden) pinRow($("pin-row").dataset.slug);
+  if (!mapReady || !map.getSource("rest")) return;
+  const data = geojson(lastShown);
+  map.getSource("rest").setData(data);
+  map.getSource("rest-text").setData(data);
+  if (hovered) map.setFeatureState({ source: "rest", id: hovered }, { hover: true });
+  lift("sel", S.sel);
+}
+function renderLegend() {
+  $("legend").innerHTML = `<div class="ends"><span>Easy</span> <span>Gone in seconds</span></div><div class="ramp" aria-hidden="true">${SCALE.map((c) => `<i style="background:${c}"></i>`).join("")}</div><div class="u"><i></i>Likely hard, score coming</div>`;
+  $("legend").hidden = false;
+}
+function focusPin(v) {
+  if (v?.lat == null || !mapReady || S.tab !== "map") return;
+  const at = map.project([v.lon, v.lat]), c = map.getContainer(), in_ = at.x > 40 && at.y > 40 && at.x < c.clientWidth - 40 && at.y < c.clientHeight - 40;
+  if (!in_ || map.getZoom() < 10.5) map.easeTo({ center: [v.lon, v.lat], zoom: Math.max(map.getZoom(), 11.5), duration: reduceMotion ? 0 : 600 });
+}
+
+// MapLibre on OpenFreeMap's tiles (no key), drawn like the home page's little maps: white land, teal water, pale
+// freeways. Smaller roads, neighborhoods and street names appear as you zoom in. Pins are map layers.
+function mapStyle() {
+  const land = cssVar("--land"), water = cssVar("--water"), road = cssVar("--road"), muted = cssVar("--muted"), soft = cssVar("--soft");
+  const cls = (...c) => ["match", ["get", "class"], c, true, false], ramp = ["==", ["get", "ramp"], 1];
+  const wide = (...stops) => ["interpolate", ["exponential", 1.5], ["zoom"], ...stops];
+  const fade = (a, b, max = 1) => ["interpolate", ["linear"], ["zoom"], a, 0, b, max];
+  const line = (id, minzoom, filter, width, opacity = 1) => ({ id, type: "line", source: "omt", "source-layer": "transportation", minzoom, filter,
+    layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": road, "line-width": width, "line-opacity": opacity } });
+  const text = (id, layer, minzoom, filter, layout, opacity = 1) => ({ id, type: "symbol", source: "omt", "source-layer": layer, minzoom, filter,
+    layout: { "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]], "text-font": ["Noto Sans Regular"], ...layout },
+    paint: { "text-color": muted, "text-halo-color": land, "text-halo-width": 1.5, "text-opacity": opacity } });
+  return { version: 8, glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+    sources: { omt: { type: "vector", url: "https://tiles.openfreemap.org/planet" } },
+    layers: [
+      { id: "background", type: "background", paint: { "background-color": land } },
+      { id: "park", type: "fill", source: "omt", "source-layer": "park", minzoom: 11.5, paint: { "fill-color": soft, "fill-opacity": fade(11.5, 13) } },
+      { id: "water", type: "fill", source: "omt", "source-layer": "water", filter: ["!=", ["get", "brunnel"], "tunnel"], paint: { "fill-color": water } },
+      { id: "river", type: "line", source: "omt", "source-layer": "waterway", minzoom: 10, filter: cls("river", "canal"), paint: { "line-color": water, "line-width": wide(10, 0.8, 14, 3) } },
+      { id: "building", type: "fill", source: "omt", "source-layer": "building", minzoom: 14.5, paint: { "fill-color": soft, "fill-opacity": fade(14.5, 15.5) } },
+      line("road-minor", 13, ["any", cls("minor"), ["all", cls("motorway", "trunk", "primary", "secondary", "tertiary"), ramp]], wide(13, 0.7, 16, 6), fade(13, 14, 0.75)),
+      line("road-mid", 11.8, ["all", cls("secondary", "tertiary"), ["!", ramp]], wide(12, 0.8, 16, 9), fade(11.8, 12.8, 0.85)),
+      line("road-main", 10.8, ["all", cls("primary", "trunk"), ["!", ramp]], wide(11, 1, 16, 12), fade(10.8, 11.8)),
+      line("freeway", 5, ["all", cls("motorway"), ["!", ramp]], wide(8, 1.4, 11, 3, 16, 16)),
+      text("street", "transportation_name", 14, cls("motorway", "trunk", "primary", "secondary", "tertiary"), { "symbol-placement": "line", "text-size": 11.5 }),
+      text("street-minor", "transportation_name", 15.3, cls("minor"), { "symbol-placement": "line", "text-size": 11 }),
+      text("place", "place", 11.6, cls("city", "town", "village", "suburb", "neighbourhood", "quarter"), { "text-size": 12, "text-max-width": 7, "text-padding": 14 }, fade(11.6, 12.2)),
+    ] };
+}
+
+function geojson(shown) {
+  const alone = !shown.some((x) => x.vw.score != null || x.hard); // a city with no scores yet: its dots are the whole picture
+  return { type: "FeatureCollection", features: shown.filter((x) => x.v.lat != null).map(({ v, vw, hard }) => ({
+    type: "Feature", geometry: { type: "Point", coordinates: [v.lon, v.lat] },
+    properties: { slug: v.slug, name: v.name, s: vw.score ?? 0, label: vw.score >= 2 ? vw.label : "", guess: vw.guess ? 1 : 0,
+      hard: hard ? 1 : 0, k: vw.score != null ? vw.sortKey : hard ? 1.5 : 0, sel: v.slug === S.sel,
+      dot: alone ? 1 : 0,
+      off: S.date && ["gone", "past"].includes(dateStatus(v, S.date).kind) ? 1 : 0 }, // likely gone on the chosen date: faded
+  })) };
+}
+
+/** A pin for a score: the same number and ten steps as in the list, with the steps bent into a ring. */
+function pinCanvas(label) {
+  const c = document.createElement("canvas"), g = c.getContext("2d"), n = num(label), K = 3;
+  c.width = c.height = 44 * K; g.scale(K, K); g.translate(22, 22);
+  g.fillStyle = cssVar("--panel");
+  g.shadowColor = dark() ? "rgba(0,0,0,.6)" : "rgba(23,35,42,.28)"; g.shadowBlur = 4 * K; g.shadowOffsetY = 1 * K;
+  g.beginPath(); g.arc(0, 0, 18, 0, 7); g.fill();
+  g.shadowColor = "transparent"; g.lineWidth = 4;
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    g.strokeStyle = i < n ? color(n) : cssVar("--tick");
+    g.beginPath(); g.arc(0, 0, 15, a + 0.07, a + Math.PI / 5 - 0.07); g.stroke();
+  }
+  g.fillStyle = cssVar("--ink"); g.textAlign = "center"; g.textBaseline = "alphabetic";
+  g.font = `800 ${label.length > 1 ? 13 : 17}px "Bricolage Grotesque", system-ui, sans-serif`;
+  g.fillText(label, 0, label.length > 1 ? 4.7 : 6);
+  return c;
+}
+const PINS = ["2", "3", "4", "5", "6", "6+", "7", "8", "9", "10"];
+/** The pointed-at pin and the open one stand up off the map. */
+const lifted = {};
+function lift(kind, slug) {
+  const v = slug && mapReady && lastShown.find((x) => x.v.slug === slug && x.vw.score >= 2 && x.v.lat != null);
+  if (lifted[kind]?.slug === (v ? slug : null)) return;
+  lifted[kind]?.m.remove(); lifted[kind] = null;
+  if (!v || (kind === "hover" && lifted.sel?.slug === slug)) return;
+  const el = document.createElement("div"), img = new Image();
+  el.className = "lift"; img.alt = ""; img.src = pinCanvas(v.vw.label).toDataURL(); el.append(img);
+  lifted[kind] = { slug, m: new maplibregl.Marker({ element: el }).setLngLat([v.v.lon, v.v.lat]).addTo(map) };
+  el.removeAttribute("aria-label"); el.setAttribute("aria-hidden", "true"); // the map library names it "Map marker"; the list and the card say what it is
+}
+
+function setHover(slug) {
+  if (hovered === slug) return;
+  const has = mapReady && map.getSource("rest");
+  if (has && hovered) map.setFeatureState({ source: "rest", id: hovered }, { hover: false });
+  hovered = slug;
+  if (has && slug) map.setFeatureState({ source: "rest", id: slug }, { hover: true });
+  lift("hover", slug);
+}
+
+function addPins() {
+  const panel = cssVar("--panel"), ink = cssVar("--ink"), muted = cssVar("--muted");
+  // Circles and text read separate copies of the data: if the map's fonts ever fail to load, only the
+  // numbers and names go missing, never the pins themselves.
+  map.addSource("rest", { type: "geojson", data: geojson(lastShown), promoteId: "slug" });
+  map.addSource("rest-text", { type: "geojson", data: geojson(lastShown) });
+  const hov = ["boolean", ["feature-state", "hover"], false], s = ["get", "s"], none = ["==", s, 0], hard = ["==", ["get", "hard"], 1], big = [">=", s, 2];
+  const off = ["==", ["get", "off"], 1], dot = (a, b) => ["case", ["==", ["get", "dot"], 1], a, b];
+  const edge = (w) => ["case", big, 0, ["any", ["get", "sel"], hov], 2.5, hard, 2, none, 0, w];
+  // Scores of 2 and up get the drawn pin below; its circle is only a backstop under it.
+  const size = (hi, mid, one, tough, rest) => ["case", [">=", s, 6], hi, big, mid, ["*", ["case", ["any", hov, ["get", "sel"]], 1.5, 1], ["case", ["==", s, 1], one, hard, tough, rest]]];
+  map.addLayer({ id: "rest", type: "circle", source: "rest", paint: {
+    // Seen from afar the easy ones are specks; they grow into dots as you zoom in, or when their row is pointed at.
+    "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, size(11, 9.5, 1.8, 4.2, dot(3.4, 1.4)), 12, size(14, 12, 3.2, 5.5, dot(4.2, 2.6)), 14, size(17, 15, 7, 7.5, 4.5)],
+    "circle-color": ["match", s, ...SCALE.flatMap((c, i) => [i + 1, c]), ["case", hard, panel, muted]],
+    "circle-stroke-color": ["case", ["any", ["get", "sel"], hov], ink, hard, muted, panel],
+    "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 11, edge(0.6), 13, edge(1.5)],
+    "circle-opacity": ["case", big, ["case", off, 0, 1], off, 0.25, ["all", none, ["!", hard]], dot(0.55, 0.32), 1],
+    "circle-stroke-opacity": ["case", off, 0.35, 1],
+  }, layout: { "circle-sort-key": ["get", "k"] } }); // harder pins drawn on top
+  for (const p of PINS) {
+    const c = pinCanvas(p);
+    if (!map.hasImage(`pin-${p}`)) map.addImage(`pin-${p}`, c.getContext("2d").getImageData(0, 0, c.width, c.height), { pixelRatio: 3 });
+  }
+  map.addLayer({ id: "rest-score", type: "symbol", source: "rest", filter: big, layout: {
+    "icon-image": ["concat", "pin-", ["get", "label"]], "icon-size": ["interpolate", ["linear"], ["zoom"], 9, ["case", [">=", s, 6], 0.72, 0.62], 14, ["case", [">=", s, 6], 1.05, 0.95]],
+    "icon-allow-overlap": true, "icon-padding": 0, "symbol-sort-key": ["get", "k"],
+  }, paint: { "icon-opacity": ["case", off, 0.35, 1] } });
+  {
+    // The hardest ones have their names on the map from the start, as many as fit; close up, everyone does.
+    map.addLayer({ id: "rest-top", type: "symbol", source: "rest-text", maxzoom: 13, filter: [">", ["get", "k"], 1.4], layout: {
+      "text-field": ["get", "name"], "text-size": ["case", big, 13, 12], "text-font": ["Noto Sans Bold"], "text-max-width": 9, "text-padding": 2, "text-justify": "auto",
+      "text-variable-anchor": ["top", "bottom", "left", "right"], "text-radial-offset": ["case", big, 1.75, 0.8], "symbol-sort-key": ["-", 0, ["get", "k"]],
+    }, paint: { "text-color": ["case", big, ink, muted], "text-halo-color": panel, "text-halo-width": 1.8, "text-opacity": ["case", off, 0.45, 1] } }, "rest-score"); // under the pins: they're placed first, and names keep clear of them
+    map.addLayer({ id: "rest-names", type: "symbol", source: "rest-text", minzoom: 13, layout: {
+      "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.4], "text-anchor": "top", "text-font": ["Noto Sans Regular"],
+      "symbol-sort-key": ["-", 0, ["get", "k"]],
+    }, paint: { "text-color": ink, "text-halo-color": panel, "text-halo-width": 1.5 } });
+  }
+  mapReady = true;
+  for (const k of ["sel", "hover"]) { lifted[k]?.m.remove(); lifted[k] = null; } // redrawn in this theme's colors
+  renderLegend();
+}
+
+// ---------------------------------------------------------------- recent checks (why this score)
+const API_BASE = location.hostname.endsWith("workers.dev") ? "" : "https://rezscore.rezscore.workers.dev";
+const CP_ORDER = ["15s", "1m", "5m", "30m", "2h", "1d", "3d", "7d"];
+const CP_LABEL = { "15s": "15 seconds", "1m": "1 minute", "5m": "5 minutes", "30m": "30 minutes", "2h": "2 hours", "1d": "1 day", "3d": "3 days", "7d": "7 days" };
+
+function loadEvidence(v) {
+  if (evidence.has(v.slug) || !v.p || !v.id) return;
+  evidence.set(v.slug, { state: "loading" });
+  fetch(`${API_BASE}/api/venue?p=${encodeURIComponent(v.p)}&id=${encodeURIComponent(v.id)}`)
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => evidence.set(v.slug, { state: "ok", data: d }))
+    .catch(() => evidence.set(v.slug, { state: "error" }))
+    .finally(() => { const box = $("evidence"); if (box && S.sel === v.slug) box.innerHTML = evidenceHtml(v); });
+}
+
+function releaseResult(r) {
+  if (r.unreleased) return "not released at the expected minute";
+  const seen = CP_ORDER.filter((c) => r.cps?.[c] != null);
+  if (!seen.length) return null;
+  const gone = seen.find((c) => r.cps[c] === 0);
+  if (gone === seen[0]) return `no table for two at 6–7:30 left at ${CP_LABEL[gone]}`;
+  if (gone) return `gone within ${CP_LABEL[gone]}`;
+  return `still open after ${CP_LABEL[seen.at(-1)]}`;
+}
+function lookResult(l) {
+  if (l.closed) return "closed that night";
+  if (l.prime > 0) {
+    const areas = Object.entries(l.areas || {}).filter(([, n]) => n > 0).map(([a]) => a);
+    return `${l.prime} time${l.prime === 1 ? "" : "s"} open for two at 6–7:30${areas.length ? ` (${areas.join(", ")})` : ""}`;
+  }
+  if (l.state === "cal-available") return "tables at some time that day (calendar); not counted";
+  if (l.state && l.state !== "sold-out") return `not bookable yet (${l.state.replace(/-/g, " ")}; not counted)`;
+  return "no table for two at 6–7:30";
+}
+
+function evidenceHtml(v) {
+  if (!v.p || !v.id) return `<p class="lc">We haven't checked this one yet.</p>`;
+  const e = evidence.get(v.slug);
+  if (!e || e.state === "loading") return `<p class="lc">Loading the checks…</p>`;
+  if (e.state === "error") return `<p class="lc">Couldn't load the checks. Go back and open the restaurant again to retry.</p>`;
+  const d = e.data, h = phone() ? "h3" : "h4";
+  // Holiday dates aren't part of the score: counted in one line instead of listed.
+  const holidays = [...d.releases, ...d.looks].filter((x) => x.holiday).length;
+  const line = (cls, night, when, what, full) => `<li class="${cls}" title="${esc(full)}"><b>${esc(prettyDate(night).replace(/^\w+, /, (w) => w.replace(",", "")))}</b><span>${esc(when)}</span><span>${esc(what)}</span></li>`;
+  const rel = d.releases.filter((r) => !r.holiday && releaseResult(r)).sort((a, b) => (b.releasedAt || b.date).localeCompare(a.releasedAt || a.date)).map((r) => {
+    const seen = CP_ORDER.filter((c) => r.cps?.[c] != null), gone = seen.find((c) => r.cps[c] === 0);
+    return line(r.unreleased ? "" : gone ? "was-gone" : "was-open", r.date, r.releasedAt ? `out ${shortDate(new Date(r.releasedAt).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }))}` : "",
+      r.unreleased ? "Not out on time" : gone ? `Gone by ${CP_LABEL[gone]}` : `Open after ${CP_LABEL[seen.at(-1)]}`, releaseResult(r));
+  });
+  const looks = d.looks.filter((l) => !l.holiday && l.date && l.seenOn).sort((a, b) => b.seenOn.localeCompare(a.seenOn) || a.date.localeCompare(b.date)).map((l) => {
+    const known = l.prime > 0 || !l.state || l.state === "sold-out";
+    return line(l.closed || !known ? "" : l.prime > 0 ? "was-open" : "was-gone", l.date, l.ahead != null ? `${l.ahead} day${l.ahead === 1 ? "" : "s"} ahead` : "", l.closed ? "Closed" : l.prime > 0 ? "Open" : known ? "Gone" : "Not clear",
+      `Checked ${shortDate(l.seenOn)}: ${lookResult(l)}`);
+  });
+  const last = d.lastChecked ? (d.lastChecked.length > 10 ? ptStamp(d.lastChecked) : prettyDate(d.lastChecked)) : null;
+  const list = (items, n) => items.length <= n ? `<ul>${items.join("")}</ul>`
+    : `<ul>${items.slice(0, n).join("")}</ul><details><summary>${items.length - n} more</summary><ul>${items.slice(n).join("")}</ul></details>`;
+  return `${rel.length ? `<${h}>On release day</${h}>${list(rel, 4)}` : ""}${looks.length ? `<${h}>Ahead of time</${h}>${list(looks, 5)}` : ""}
+    <p class="lc">${[!rel.length && !looks.length ? "No checks that count yet." : "", last ? `Last checked ${esc(last)}.` : "", holidays ? `${holidays} holiday check${holidays === 1 ? "" : "s"} not counted.` : ""].filter(Boolean).join(" ")}</p>`;
+}
+
+// ---------------------------------------------------------------- calendar reminder for a release
+/** Epoch ms of a Pacific date + minute of the day. */
+function ptEpoch(date, minute) {
+  const want = Date.parse(`${date}T00:00:00Z`) + minute * 60e3;
+  const p = {};
+  for (const { type, value } of new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(want))) p[type] = value;
+  return want + (want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute));
+}
+/** The booking page opened on a date, for two around 6:45. Each platform has its own way to ask: OpenTable, Tock and SevenRooms opened and checked Dec 23, 2026; Resy's as in restaurants' own mailing links, not opened (it refuses our test browser). */
+function bookOn(url, date) {
+  if (!date) return url;
+  let u; try { u = new URL(url); } catch { return url; }
+  const ask = (o) => { for (const [k, x] of Object.entries(o)) u.searchParams.set(k, x); return u.href; }, on = (h) => u.hostname === h || u.hostname.endsWith(`.${h}`);
+  if (on("resy.com")) return ask({ date, seats: 2 });
+  if (on("opentable.com")) return ask({ dateTime: `${date}T18:45`, covers: 2 });
+  if (on("sevenrooms.com")) return ask({ date, party_size: 2, start_time: "18:45" });
+  if (on("exploretock.com")) { if (/^\/[^/]+\/?$/.test(u.pathname)) u.pathname = `${u.pathname.replace(/\/$/, "")}/search`; return ask({ date, size: 2, time: "18:45" }); }
+  return url;
+}
+function reminder(v, d) {
+  const at = ptEpoch(d.day, d.rm), z = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const title = d.date ? `${v.full}: tables open for ${prettyDate(d.date)}` : `${v.full}: new dates open`;
+  const text = `Book at ${bookOn(v.bookUrl, d.date)}${sure(v.release) ? "" : "\nThe release time is approximate: check a few minutes early."}`;
+  const e = (s) => s.replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n");
+  return {
+    google: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${z(at)}/${z(at + 9e5)}&details=${encodeURIComponent(text)}`,
+    file: `rezscore-${v.slug}-${d.date || d.day}.ics`.replace(/[^\w.-]/g, "-"),
+    ics: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RezScore//EN", "BEGIN:VEVENT", `UID:${v.slug}-${d.date || d.day}@rezscore`, `DTSTAMP:${z(Date.now())}`,
+      `DTSTART:${z(at)}`, `DTEND:${z(at + 9e5)}`, `SUMMARY:${e(title)}`, `DESCRIPTION:${e(text)}`, "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${e(title)}`,
+      "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n"),
+  };
+}
+
+// ---------------------------------------------------------------- the open restaurant
+let shownSlug = null;
+function renderDetail() {
+  const box = $("detail"), v = DATA.venues.find((x) => x.slug === S.sel);
+  document.body.classList.toggle("card", !!v);
+  box.hidden = !v;
+  if (!v) { box.innerHTML = ""; shownSlug = null; return; }
+  const vw = view(v), hard = vw.score == null ? looksHard(v) : null, r = v.release, on = v.platform || "Resy", p = plan(v, vw, hard), saved = isSaved(v);
+  const href = esc(bookOn(v.bookUrl, p.night)), link = (cls, text) => `<a class="${cls}" id="detail-book" href="${href}" target="_blank" rel="noopener">${esc(glue(text))}</a>`;
+  // One main button: the next step. A reminder while tables aren't out, else the booking page.
+  const main = p.remind ? `<button class="btn main" type="button" id="detail-cal" aria-haspopup="dialog">Remind me</button>`
+    : link("btn main", /^Likely gone|^Might/.test(p.head) ? `Look on ${on}` : p.night && vw.score ? `Book ${shortDate(p.night)} on ${on}` : `Open ${on}`);
+  const acts = [p.remind ? link("link", `Open ${on}`) : "", saved || !p.remind ? `<button class="link" type="button" id="detail-save">${saved ? "Remove from my list" : "Add to my list"}</button>` : ""].join("");
+  // What the page doesn't say yet: other nights and seating areas, only where they differ.
+  const fact = (k, val, cls = "") => `<li><span>${esc(k)}</span><span${cls ? ` class="${cls}"` : ""}>${val}</span></li>`, sm = (l) => markHtml({ score: num(l), label: l }, "sm");
+  const other = S.day === "fs" ? "wd" : "fs", vo = view(v, other), areas = Object.entries(vw.areas || {}).sort((a, b) => num(b[1]) - num(a[1]));
+  const rm = r ? r.minute ?? parseClock(r.time) ?? 0 : 0;
+  const facts = [vo.score != null && vo.label !== vw.label ? fact(other === "wd" ? "Weeknights" : "Fri & Sat", sm(vo.label)) : "",
+    ...(areas.length > 1 && areas.some(([, l]) => l !== areas[0][1]) ? areas.map(([a, l]) => fact(a, sm(l))) : []),
+    r ? fact("New tables open", esc(glue(r.block ? blockWhen(r).replace(/^On t/, "T") : `${r.daysOut} days ahead, ${sure(r) ? "" : "around "}${rm === 0 ? "midnight" : hourOf(rm)}`))) : "",
+    PRICE(v.price) ? fact("Price", PRICE(v.price)) : "",
+    (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(bookOn(a.url, p.night))}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : ""].join("");
+  const pi = vw.score == null || vw.guess ? progressInfo(v) : null, nights = vw.days ? vw.days.map((d) => DOW[d]).join(" & ") : S.day === "fs" ? "Fri & Sat" : "Tue & Wed";
+  const known = [fact("Scored for", `2 people, ${esc(nights)}, ${v.groups?.[S.day]?.ownTimes ? "its own dinner times (none at 6:00–7:30)" : "6:00–7:30 PM"}`),
+    vw.guess ? fact("Where it's from", `Our prediction, ${esc(shortDate(vw.guess.made))}, from articles and restaurant guides`) : "",
+    vw.conf ? fact("Confidence", `${confHtml(vw)}${pctOf(vw.conf)} of 100`) : "",
+    vw.guess && vw.guess.fits + vw.guess.misses ? fact("Our checks so far", `${vw.guess.fits} of ${vw.guess.fits + vw.guess.misses} night${vw.guess.fits + vw.guess.misses === 1 ? "" : "s"} fit the prediction`) : "",
+    !vw.guess && vw.conf?.why ? fact("Based on", esc(vw.conf.why.replace(/^./, (c) => c.toUpperCase()))) : "",
+    vw.inferred ? fact("Weeknights", "Assumed from Fri & Sat") : "",
+    historyText(vw) ? fact("Before", esc(`${vw.history[0].old}, until ${shortDate(vw.history[0].at)}`)) : "",
+    pi?.frac ? fact("Measured so far", esc(pi.text.replace(/ pieces decided$/, ""))) : "",
+    pi && nextText(pi.next) ? fact("Next check", esc(nextText(pi.next).replace(/^Next look: |\.$/g, "").replace(/^./, (c) => c.toUpperCase()))) : ""].join("");
+  const scroll = shownSlug === v.slug ? box.scrollTop : 0;
+  const [H, h] = phone() ? ["h1", "h2"] : ["h2", "h3"]; // phones: a page of its own
+  box.innerHTML = `<button class="d-back" type="button" data-close-card>${BACK}${S.tab === "saved" ? "My list" : S.tab === "map" ? "Map" : S.tab === "drops" ? "Opening next" : S.q ? "Search" : `All of ${esc(TOWN)}`}</button>
+    <button class="d-x" type="button" data-close-card aria-label="Close ${esc(v.name)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="d-art" id="d-art" aria-hidden="true"${v.lat == null || !DRAWN[CITY] ? " hidden" : ""}></div>
+    <div class="d-head"><div><${H} id="detail-title" tabindex="-1">${esc(v.name)}</${H}>${subLine(v) ? `<p>${esc(subLine(v))}</p>` : ""}${sureLine(vw)}</div>${vw.score != null ? markHtml(vw, "big") : ""}</div>
+    <div class="get${vw.score >= HARD ? " tint" : ""}"${vw.score >= HARD ? ` style="--c:var(--s${vw.score})"` : ""}><${h}>${esc(glue(p.label))}</${h}><p class="do" id="detail-do">${esc(glue(p.head))}</p>${p.remind && sure(r) ? `<p class="left"><span>Opens in</span> ${cdHtml(v, p.remind)}</p>` : ""}<p>${esc(glue(p.line))}</p>${main}<div class="acts">${acts}</div></div>
+    <div class="night"><${h}>${S.date ? "Another night?" : "Want a certain night?"}</${h}><div class="field"><button type="button" id="detail-date" aria-haspopup="dialog"><span>${S.date ? esc(glue(prettyDate(S.date))) : "Pick a night"}</span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></button>${S.date ? `<button type="button" id="detail-any" aria-label="Clear the date"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ""}</div></div>
+    ${facts ? `<ul class="facts">${facts}</ul>` : '<div style="height:22px"></div>'}
+    <details class="why" id="why"${S.open.why ? " open" : ""}><summary>How we know${CHEV}</summary><ul class="facts">${known}</ul><div class="evidence" id="evidence">${evidenceHtml(v)}</div></details>`;
+  renderSpot(v);
+  box.scrollTop = scroll;
+  shownSlug = v.slug;
+  if (S.open.why) loadEvidence(v);
+  $("why").ontoggle = (e) => { S.open.why = e.target.open; if (S.open.why) loadEvidence(v); };
+}
+/** Where it is: the drawing around it. */
+function renderSpot(v) {
+  const box = $("d-art");
+  if (!box || box.hidden) return;
+  const at = spot(v), s = view(v).score, away = at.some((n) => n < 30 || n > 970);
+  if (away) { box.hidden = true; return; } // outside the drawing
+  drawCity(box, at, { k: 1.5, dots: [...cityDots(0.7).filter((o) => o[3] !== "p"), [...at, 11, "me", s]] });
+}
+const BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg>';
+/** On your list or off it again. */
+function toggleSave(slug, city = CITY, on = !SAVED[city].has(slug)) {
+  if (on) SAVED[city].add(slug); else SAVED[city].delete(slug);
+  storeSaved(city);
+}
+$("detail").addEventListener("click", (e) => {
+  const b = e.target.closest("button"), v = DATA?.venues.find((x) => x.slug === S.sel);
+  if (!b || !v) return;
+  if ("closeCard" in b.dataset) return select(null);
+  if (b.id === "detail-cal") return openRemind(v, b);
+  if (b.id === "detail-date") return openCal(b);
+  if (b.id === "detail-any") { setDate(""); return $("detail-date").focus({ preventScroll: true }); }
+  if (b.id === "detail-save") { toggleSave(v.slug); render(); ($("detail-save") || $("detail-cal")).focus({ preventScroll: true }); }
+});
+
+let listAt = 0; // phones: where the list was, for the way back
+function select(slug) {
+  const back = S.sel;
+  if (slug === back) return;
+  if (slug && !back) listAt = scrollY;
+  if (slug !== back) S.open.why = false;
+  S.sel = slug;
+  render();
+  if (slug) {
+    if (phone()) scrollTo(0, 0); else { $("detail").scrollTop = 0; focusPin(DATA.venues.find((v) => v.slug === slug)); }
+    $("detail-title").focus({ preventScroll: true });
+  } else {
+    if (phone()) scrollTo(0, listAt);
+    setHover(null);
+    document.querySelector(`.row[data-slug="${CSS.escape(back)}"]`)?.focus({ preventScroll: true });
+  }
+}
+
+// ---------------------------------------------------------------- the address and the Back button
+history.scrollRestoration = "manual"; // this page puts the list back itself: an open restaurant is shorter than the list
+/** This view as an address. Anything in it that isn't ours stays; what older versions of this page wrote goes. */
+function viewUrl(sel = S.sel) {
+  const p = new URLSearchParams(location.search), put = (k, v) => (v ? p.set(k, v) : p.delete(k));
+  put("date", S.date); put("tab", S.tab === "hard" ? "" : S.tab); put("q", S.q);
+  for (const k of ["sort", "nights", "seat", "score", "sure", "price", "cuisine", "on", "opens", "open"]) p.delete(k);
+  return `${location.pathname}${String(p) ? `?${p}` : ""}${sel ? `#${encodeURIComponent(sel)}` : ""}`;
+}
+
+/**
+ * An open restaurant is one step in the browser's history, so Back closes it; everything else only updates the address.
+ * Called after every change: brings the history in line with what's on screen.
+ */
+let leaving = false;
+function syncUrl() {
+  const v = S.sel && DATA.venues.find((x) => x.slug === S.sel);
+  document.title = v ? `${v.name}, RezScore ${TOWN}` : TITLE;
+  if (leaving) return; // a step back is under way: settled when it arrives
+  const url = viewUrl(), step = !!history.state?.card;
+  try {
+    if (S.sel && !step) { history.replaceState(null, "", viewUrl(null)); history.pushState({ card: true }, "", url); }
+    else if (!S.sel && step) { leaving = true; history.back(); }
+    else if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", url);
+  } catch { /* some browsers limit how often: the next change catches up */ }
+}
+addEventListener("popstate", () => {
+  if (!DATA) return;
+  if (leaving) { leaving = false; return syncUrl(); }
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  let slug = ""; try { slug = decodeURIComponent(location.hash.slice(1)); } catch { /* not one of ours */ }
+  const to = DATA.venues.some((v) => v.slug === slug) ? slug : null;
+  if (to !== S.sel) select(to); else syncUrl();
+});
+// Back from another city can show this page as it was left: what was saved meanwhile has to be added.
+addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  for (const c of Object.keys(SAVED)) { SAVED[c].clear(); for (const x of loadSaved(c)) SAVED[c].add(x); }
+  if (DATA) render();
+});
+
+// ---------------------------------------------------------------- render
+function render() { renderHead(); renderDetail(); renderList(); renderMap(); renderArt(); syncUrl(); }
+
+// ---------------------------------------------------------------- pop-ups
+/** Opens a pop-up under its button (phones: a sheet from the bottom, placed by the stylesheet). */
+function openPop(dlg, from) {
+  dlg.showModal();
+  const b = from.getBoundingClientRect(), w = dlg.offsetWidth, h = dlg.offsetHeight;
+  dlg.style.left = `${Math.max(10, Math.min(b.left, innerWidth - w - 10))}px`;
+  dlg.style.top = `${Math.max(10, Math.min(b.bottom + 8, innerHeight - h - 10))}px`;
+  dlg.querySelector("[tabindex='-1']")?.focus({ preventScroll: true });
+}
+for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }); // tap outside to close
+
+/** Puts an opening in the visitor's own calendar, and the restaurant on their list. */
+function openRemind(v, from) {
+  const d = dropFor(v);
+  if (!d) return;
+  const cal = reminder(v, d), had = isSaved(v);
+  if (!had) toggleSave(v.slug, CITY, true);
+  $("r-text").innerHTML = `<b>${esc(v.name)}</b>: ${d.date ? `tables for ${esc(glue(prettyDate(d.date)))}` : "new dates"} open ${esc(glue(whenLong(v, d)))}. Add it to your calendar.${had ? "" : " It's on your list now, too."}`;
+  $("cal-google").href = cal.google;
+  $("cal-ics").href = `data:text/calendar;charset=utf-8,${encodeURIComponent(cal.ics)}`; $("cal-ics").download = cal.file;
+  openPop($("remind"), from);
+}
+$("remind").addEventListener("close", () => { render(); $("detail-cal")?.focus({ preventScroll: true }); });
+
+// The calendar
+let calMonth = null;
+function openCal(from) {
+  calMonth = (S.date || ptToday()).slice(0, 7);
+  renderCal();
+  openPop($("cal"), from);
+}
+
+function renderCal(focus = null) {
+  const today = ptToday();
+  const first = `${calMonth}-01`, [y, m] = calMonth.split("-").map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  $("cal-month").textContent = new Date(`${first}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  $("cal-prev").disabled = calMonth <= today.slice(0, 7);
+  $("cal-prev").style.visibility = $("cal-prev").disabled ? "hidden" : "";
+  let html = ["S", "M", "T", "W", "T", "F", "S"].map((d) => `<span aria-hidden="true">${d}</span>`).join("") + "<span></span>".repeat(dowOf(first)), hol = false;
+  for (let i = 1; i <= n; i++) {
+    const d = `${calMonth}-${String(i).padStart(2, "0")}`, h = isHoliday(d);
+    hol ||= h && d >= today;
+    html += `<button type="button" data-date="${d}"${d < today ? " disabled" : ""} class="${d === today ? "today" : ""}${h && d >= today ? " hol" : ""}" aria-pressed="${d === S.date}" aria-label="${esc(prettyDate(d))}${h ? ", holiday period" : ""}">${i}</button>`;
+  }
+  $("cal-grid").innerHTML = html;
+  $("cal-note").hidden = !hol;
+  if (focus) $("cal-grid").querySelector(`[data-date="${focus}"]`)?.focus();
+}
+function shiftMonth(n) { const [y, m] = calMonth.split("-").map(Number); calMonth = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); }
+$("cal-prev").onclick = () => { shiftMonth(-1); renderCal(); };
+$("cal-next").onclick = () => { shiftMonth(1); renderCal(); };
+$("cal").addEventListener("click", (e) => { const b = e.target.closest("[data-date]"); if (b) { $("cal").close(); setDate(b.dataset.date); } });
+$("cal-grid").addEventListener("keydown", (e) => {
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], at = e.target.dataset?.date;
+  if (!step || !at) return;
+  e.preventDefault();
+  const d = addDays(at, step);
+  if (d < ptToday()) return;
+  calMonth = d.slice(0, 7);
+  renderCal(d);
+});
+
+function setDate(date) {
+  S.date = date || "";
+  S.day = S.date ? dayGroup(S.date) : "fs";
+  try { if (S.date) sessionStorage.setItem(DATE_KEY, S.date); else sessionStorage.removeItem(DATE_KEY); } catch { /* no storage: for this page only */ }
+  if (DATA) render(); else renderHead();
+}
+$("date-btn").onclick = (e) => openCal(e.currentTarget);
+$("date-x").onclick = () => { setDate(""); $("date-btn").focus({ preventScroll: true }); };
+
+// ---------------------------------------------------------------- the views, search, city
+function setTab(tab) {
+  if (S.q) { S.q = ""; $("q").value = ""; }
+  showSearch(false);
+  S.tab = tab; S.sel = null;
+  pinRow(null);
+  if (DATA) render(); else renderHead();
+  scrollTo(0, 0);
+}
+for (const b of document.querySelectorAll("button[data-tab]")) b.onclick = () => setTab(b.dataset.tab === "map" && S.tab === "map" && phone() ? "hard" : b.dataset.tab);
+
+/** Phones: the search box is behind its button. */
+function showSearch(on) { document.body.classList.toggle("searching", on); $("q-btn").setAttribute("aria-expanded", String(on)); }
+$("q-btn").onclick = () => { const on = !document.body.classList.contains("searching"); if (!on && S.q) search(""); showSearch(on); if (on) $("q").focus(); else $("q").value = ""; };
+let qTimer = null;
+function search(text) {
+  S.q = text.trim().toLowerCase();
+  if (S.q && S.tab !== "hard") S.tab = "hard";
+  if (!DATA) return;
+  if (S.sel) S.sel = null;
+  render();
+}
+$("q").addEventListener("input", (e) => { loadNames(); clearTimeout(qTimer); qTimer = setTimeout(() => search(e.target.value), 120); });
+$("q").addEventListener("focus", loadNames);
+$("q").addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && ($("q").value || S.q)) { e.preventDefault(); e.stopPropagation(); $("q").value = ""; clearTimeout(qTimer); return search(""); }
+  if (e.key !== "Enter" || !DATA) return;
+  clearTimeout(qTimer); search(e.target.value);
+  const first = S.q && $("results").querySelector(".row");
+  if (first) { e.target.blur(); first.click(); }
+});
+$("skip").onclick = (e) => { // not a real address: what follows the # is the open restaurant
+  e.preventDefault();
+  (phone() && S.sel ? $("detail-title") : $("results").querySelector(".row, button") || $("date-btn")).focus();
+};
+$("title").addEventListener("click", (e) => {
+  const b = e.target.closest("#city-btn");
+  if (!b) return;
+  const tick = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>';
+  $("city-list").innerHTML = TOWNS.map(([id, name]) => `<a href="${esc(cityHref(id))}"${id === CITY ? ' aria-current="page"' : ""}>${esc(name)}${id === CITY ? tick : ""}</a>`).join("")
+    + (/\/rezscore\//.test(location.pathname) ? '<a class="all" href="../">Home page</a>' : "");
+  b.setAttribute("aria-expanded", "true");
+  openPop($("cities"), b);
+});
+$("cities").addEventListener("close", () => $("city-btn")?.setAttribute("aria-expanded", "false"));
+$("city-list").addEventListener("click", (e) => { if (e.target.closest("[aria-current]")) { e.preventDefault(); $("cities").close(); } });
+$("side").addEventListener("click", (e) => {
+  if (e.target.closest("#tick")) { setTab("drops"); return $("title").querySelector("button").focus({ preventScroll: true }); }
+  const row = e.target.closest("[data-slug].row"), fold = e.target.closest("[data-fold]"), empty = e.target.closest("[data-empty]");
+  if (row) select(row.dataset.slug);
+  else if (fold) {
+    const k = fold.dataset.fold, at = [...$("results").querySelectorAll(".row")].length;
+    S.open[k] = fold.getAttribute("aria-expanded") !== "true";
+    renderList();
+    (document.querySelector(`[data-fold="${k}"]`) || $("results").querySelectorAll(".row")[Math.min(at, TOUGH_FIRST)])?.focus({ preventScroll: true });
+  } else if (empty?.dataset.empty === "retry") { for (const c in FAR) if (FAR[c] === "failed") delete FAR[c]; renderList(); }
+  else if (empty) { $("q").value = ""; search(""); $("q").focus(); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("dialog[open]") && S.sel) select(null); });
+matchMedia("(max-width: 899px)").addEventListener("change", () => { if (DATA) render(); });
+let artW = innerWidth; // drawn for the width it has (phones change only the height while scrolling)
+addEventListener("resize", () => { if (innerWidth === artW) return; artW = innerWidth; renderArt(); const v = DATA?.venues.find((x) => x.slug === S.sel); if (v) renderSpot(v); });
+$("art").onclick = () => setTab("map");
+
+const how = $("how");
+for (const b of document.querySelectorAll("[data-how]")) b.onclick = () => how.showModal();
+if (location.hash === "#how") how.showModal(); // the home page links here
+$("how-x").onclick = () => how.close();
+for (const el of document.querySelectorAll("#how .sc")) el.outerHTML = markHtml({ score: num(el.dataset.s), label: el.dataset.s }, "sm");
+$("bars").innerHTML = Array.from({ length: 10 }, (_, i) => `<i style="--n:${i + 1};--c:var(--s${i + 1})"></i>`).join("") + Array.from({ length: 10 }, (_, i) => `<span>${i + 1}</span>`).join("");
+
+// Light or dark: follows the device until the visitor picks one.
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  readScale();
+  $("theme").textContent = t === "dark" ? "Light mode" : "Dark mode";
+  document.querySelector('meta[name="theme-color"]').content = cssVar("--panel");
+  if (map && !mapFailed) { mapReady = false; styleIn = false; map.setStyle(mapStyle(), { diff: false }); }
+}
+$("theme").onclick = () => {
+  const t = dark() ? "light" : "dark";
+  try { localStorage.setItem("rezscore-theme", t); } catch { /* private mode: for this visit */ }
+  setTheme(t);
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+  let own = null; try { own = localStorage.getItem("rezscore-theme"); } catch { /* private mode */ }
+  if (!own) setTheme(e.matches ? "dark" : "light");
+});
+setTheme(document.documentElement.dataset.theme);
+
+// Opening times and date answers move with the clock. The open restaurant is left alone while it's being read.
+setInterval(() => { if (DATA && !document.hidden && !document.querySelector("dialog[open]") && !$("results").contains(document.activeElement)) renderList(); }, 60e3);
+
+// ---------------------------------------------------------------- load
+const getScores = (base, city = CITY) => fetch(`${base}/api/scores?city=${encodeURIComponent(city)}`).then((r) => {
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+});
+/** A city's restaurants with tidy cuisine and neighborhood names. */
+function tidyVenues(d) {
+  const short = (d.city || "").replace(/^Greater /, "");
+  for (const v of d.venues) { v.kind = tidyCuisine(v.cuisine); v.place = tidyPlace(v.neighborhood, short); }
+  tidyNames(d.venues, short);
+  return d.venues;
+}
+$("q").value = S.q;
+if (S.q) { showSearch(true); loadNames(); }
+if (S.date) try { sessionStorage.setItem(DATE_KEY, S.date); } catch { /* no storage: for this page only */ }
+renderHead(); renderArt();
+getScores(API_BASE).then((d) => {
+  tidyVenues(d);
+  DATA = d;
+  let hash = ""; try { hash = decodeURIComponent(location.hash.slice(1)); } catch { /* not one of ours */ }
+  if (hash && d.venues.some((v) => v.slug === hash)) select(hash); else render();
+  pinsIn();
+}).catch((e) => {
+  console.error(e);
+  $("results").innerHTML = `<div class="empty"><p>Scores couldn't be loaded. Check your connection, then reload the page.</p><button class="btn ghost" type="button" onclick="location.reload()">Reload</button></div>`;
+});
+</script>
+</body>
+</html>
