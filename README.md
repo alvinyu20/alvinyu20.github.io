@@ -8,6 +8,7 @@ This is the GitHub Pages user site for **alvinyu20**, served at https://alvinyu2
 |---|---|
 | https://alvinyu20.github.io/rezscore/ | this repo, `rezscore/index.html` (RezScore city picker) |
 | https://alvinyu20.github.io/rezscore/seattle/ | this repo, `rezscore/seattle/index.html` (RezScore Seattle) |
+| https://alvinyu20.github.io/rezscore/new-york/ | this repo, `rezscore/new-york/index.html` (RezScore New York) |
 | https://alvinyu20.github.io/rezscore/portland/ | this repo, `rezscore/portland/index.html` (RezScore Portland) |
 | https://alvinyu20.github.io/rezscore/san-diego/ | this repo, `rezscore/san-diego/index.html` (RezScore San Diego) |
 | https://alvinyu20.github.io/rezscore/las-vegas/ | this repo, `rezscore/las-vegas/index.html` (RezScore Las Vegas) |
