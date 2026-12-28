@@ -156,8 +156,9 @@
     .why { border-top: 1px solid var(--line); } .why > summary { display: flex; align-items: center; justify-content: space-between; min-height: 54px; cursor: pointer; list-style: none; } .why > summary::-webkit-details-marker { display: none; }
     .why > summary svg { color: var(--muted); transition: transform .15s; } .why[open] > summary svg { transform: rotate(180deg); }
     .why .facts { margin: 0; font-size: 0.96rem; } .why .facts li { min-height: 42px; }
-    .conf { display: inline-flex; gap: 2px; margin-right: 7px; vertical-align: 2px; } .conf i { width: 9px; height: 3px; border-radius: 2px; background: var(--tick); }
-    .conf.c1 i:first-child, .conf.c2 i:nth-child(-n+2), .conf.c3 i { background: var(--muted); }
+    .conf { display: inline-block; width: 44px; height: 4px; border-radius: 2px; overflow: hidden; margin-right: 8px; vertical-align: 3px; background: color-mix(in srgb, var(--muted) 26%, transparent); } .conf i { display: block; min-width: 2px; height: 100%; border-radius: 2px; background: var(--muted); }
+    .sure { display: block; margin-top: 3px; color: var(--muted); font-size: 0.86rem; } .d-head .sure { margin-top: 9px; font-size: 0.94rem; } .cw { display: inline-block; } .conf + .cw::first-letter { text-transform: uppercase; }
+    .mark.guess .f { stroke: color-mix(in srgb, var(--c) 50%, var(--tick)); } /* a prediction: the same ring, paler */
     .evidence :is(h3, h4) { margin: 16px 0 2px; font-size: 0.92rem; font-weight: 600; color: var(--muted); } .evidence ul { list-style: none; margin: 0; padding: 0; } .evidence .lc { color: var(--muted); font-size: 0.9rem; margin: 12px 0 0; }
     .evidence li { display: grid; grid-template-columns: 10px 96px 1fr auto; gap: 8px; align-items: center; font-size: 0.94rem; min-height: 34px; } .evidence li b { font-weight: 600; } .evidence li span:nth-child(2) { color: var(--muted); }
     .evidence li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--tick); } .evidence li.was-open::before { background: var(--ink); } .evidence li.was-gone::before { background: none; box-shadow: inset 0 0 0 1.5px var(--muted); }
@@ -198,7 +199,7 @@
     .dlg h2 { font-family: var(--display); font-size: 1.6rem; margin: 0; letter-spacing: -0.02em; } .dlg-lead { margin: 0 0 16px; } .halves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .half { background: var(--soft); border-radius: 16px; padding: 16px; --tick: color-mix(in srgb, var(--muted) 24%, transparent); } .half h3 { margin: 0 0 2px; font-family: var(--display); font-size: 1.2rem; } .half h3 span { display: block; font-family: var(--body); font-size: 0.96rem; font-weight: 700; } .half-tip { margin: 2px 0 10px; color: var(--muted); font-size: 0.94rem; }
     .tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .tiers li { display: flex; align-items: center; gap: 10px; } .tiers i { display: block; color: var(--muted); font-style: normal; font-size: 0.88rem; line-height: 1.3; }
-    .confs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .confs li { display: grid; grid-template-columns: 34px 64px 1fr; align-items: baseline; gap: 8px; } .confs li > span:last-child { color: var(--muted); } .how-list { padding-left: 18px; margin: 0; display: grid; gap: 5px; }
+    .confs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .confs li { display: grid; grid-template-columns: 74px 1fr; align-items: baseline; gap: 8px; } .confs li > span:last-child { color: var(--muted); } .how-list { padding-left: 18px; margin: 0; display: grid; gap: 5px; }
     .dlg details { border-top: 1px solid var(--line); margin-top: 18px; } .dlg details + details { margin-top: 0; } .dlg summary { cursor: pointer; font-weight: 600; padding: 14px 0; } .dlg details[open] { padding-bottom: 14px; } .dlg .sub { margin: 0 0 8px; color: var(--muted); } .dlg .note { margin: 8px 0 0; font-size: 0.92rem; color: var(--muted); } .dlg footer { padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--muted); }
 
     @media (max-width: 1080px) { .page { grid-template-columns: minmax(0, 1fr) 350px; gap: 36px; } .top { gap: 16px; } .search { width: 190px; } .page h1 { font-size: 2.1rem; } }
@@ -224,7 +225,7 @@
       dialog.pop { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100% !important; max-width: none; border-radius: 22px 22px 0 0; max-height: 90dvh; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); } dialog.pop::backdrop { background: rgba(10,16,20,.45); }
       .dlg { padding: 0 18px 18px; }
     }
-    @media (max-width: 560px) { .halves { grid-template-columns: 1fr; } .confs li { grid-template-columns: 34px 1fr; } .confs li > span:last-child { grid-column: 2; margin-top: -6px; } }
+    @media (max-width: 560px) { .halves { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
     /* ---------- some life (Dec 25, late): the city behind the title, lists on cards, rows warmed by their own score, countdowns */
@@ -259,7 +260,7 @@
     @media (max-width: 899px) {
       .art { height: 250px; -webkit-mask: linear-gradient(#000 40%, transparent), linear-gradient(90deg, rgba(0,0,0,.25), #000 60%); -webkit-mask-composite: source-in; mask: linear-gradient(#000 40%, transparent), linear-gradient(90deg, rgba(0,0,0,.25), #000 60%); mask-composite: intersect; }
       body.card .art { display: none; } :root { --gut: 16px; } .top { gap: 8px; padding-right: var(--gut); } #map-btn, .icon-b { background: var(--panel); border-radius: 14px; box-shadow: var(--card); text-shadow: none; } #map-btn { padding: 0 14px; } #map-btn[aria-current] { background: var(--btn); color: var(--btn-ink); box-shadow: none; } .tabs .tab { text-shadow: none; }
-      .first .row { display: grid; grid-template-columns: 72px 1fr; row-gap: 6px; } .first .next { grid-column: 2; max-width: none; text-align: left; } .first .next small { display: inline; font-size: 0.96rem; } .first .slot { grid-row: 1; } .d-art[hidden] + .d-head { padding-right: 0; } .page { padding-top: 26px; } .row { padding: 10px 16px; } .tint .row { padding-left: 12px; } .first .row { padding: 14px 16px 14px 12px; gap: 12px; min-height: 112px; } .first .mark.big { --d: 72px; font-size: 1.85rem; } .first .slot { width: 72px; } .first .nm { font-size: 1.45rem; }
+      .first .row { display: grid; grid-template-columns: 72px 1fr; row-gap: 6px; } .first .next { grid-column: 2; max-width: none; text-align: left; } .first .next small { display: inline; font-size: 0.96rem; } .first .slot { grid-row: 1; } .d-art[hidden] + .d-head { padding-right: 0; } .page { padding-top: 26px; } .row { padding: 6px 16px; min-height: 74px; } .row .sub, .row .sure { margin-top: 0; } .row .sure { font-size: 0.82rem; white-space: nowrap; } .row .conf { width: 26px; margin-right: 6px; } .row .pre { display: none; } .row .cw::first-letter { text-transform: uppercase; } /* "Likely" and the paler ring say it's a prediction; its page spells it out */ .tint .row { padding-left: 12px; } .first .row { padding: 10px 16px 10px 12px; gap: 12px; row-gap: 3px; min-height: 104px; } .first .mark.big { --d: 72px; font-size: 1.85rem; } .first .slot { width: 72px; } .first .nm { font-size: 1.45rem; }
       .detail { background: none; box-shadow: none; } .d-art { height: 170px; margin: -56px calc(-1 * var(--gut)) 14px; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); } .d-back { position: relative; z-index: 2; margin: 4px 0 4px; padding: 0 14px 0 8px; min-height: 44px; border-radius: 14px; background: var(--panel); box-shadow: var(--card); } .d-art[hidden] + .d-head { margin-top: 12px; }
       .get { background: var(--panel); box-shadow: var(--card); } .field { border-color: var(--edge); } .tabs { background: var(--panel); }
       body.searching .page { padding-top: 12px; } body[data-tab="map"] .top { background: none; }
@@ -365,13 +366,14 @@
       </div>
 
       <details><summary>How sure a score is</summary>
-      <p class="sub">How much evidence is behind a score. It's on each restaurant's page, under "How we know".</p>
+      <p class="sub">Every score has a confidence from 1 to 100. It rises as our own checks agree and falls when they don't.</p>
       <ul class="confs">
-        <li><span class="conf c3" aria-hidden="true"><i></i><i></i><i></i></span><b>High</b><span>3+ timed releases agree, or 2+ dates on each side of the cutoff</span></li>
-        <li><span class="conf c2" aria-hidden="true"><i></i><i></i><i></i></span><b>Medium</b><span>2 timed releases agree, or 1 date on each side</span></li>
-        <li><span class="conf c1" aria-hidden="true"><i></i><i></i><i></i></span><b>Low</b><span>1 timed release, not timed yet, looks disagree, or weeknights copied from Fri &amp; Sat</span></li>
+        <li><b>1–24</b><span>A prediction from articles and restaurant guides. We haven't measured it yet.</span></li>
+        <li><b>25–49</b><span>Measured, with little to go on: 1 timed release, not timed yet, looks disagree, or weeknights copied from Fri &amp; Sat</span></li>
+        <li><b>50–74</b><span>2 timed releases agree, or 1 date on each side of the cutoff</span></li>
+        <li><b>75–100</b><span>3+ timed releases agree, or 2+ dates on each side</span></li>
       </ul>
-      <p class="note">Evidence older than 4 weeks drops a level. When a score changes, the restaurant's page shows what it was before.</p>
+      <p class="note">The first measured score replaces a prediction. Evidence older than 4 weeks takes 25 off. What a score rests on is on the restaurant's page, under "How we know". When a score changes, the restaurant's page shows what it was before.</p>
       </details>
       <details><summary>How it's measured</summary>
       <ul class="how-list">
@@ -553,6 +555,8 @@ function view(v, day = S.day) {
   const label = g ? (S.mode === "any" ? g.any : g.best) : null;
   // A number shows from the first timed release on every platform; how much evidence stands behind it is its
   // confidence (low / medium / high).
+  // Not measured yet: a prediction from what's written online, where there is one (Fri & Sat only; Dec 28). It always says so.
+  if (label == null && day === "fs" && v.guess) return { score: num(v.guess.score), label: v.guess.score, sortKey: num(v.guess.score) - 0.01, area: null, areas: null, history: [], guess: v.guess, conf: { pct: v.guess.conf } };
   if (!g || label == null) return { score: null, label: null, sortKey: -1 };
   return { score: num(label), label, sortKey: label === "6+" ? 6.5 : num(label) ?? -1,
     area: S.mode === "best" ? g.area : null, areas: g.areas, inferred: g.inferred, days: g.days,
@@ -705,16 +709,18 @@ function dialHtml(label) {
 const WORD = ["", "Easy", "Fairly easy", "Medium", "Fairly hard", "Hard", "Very hard", "Very hard", "Extreme", "Extreme", "Extreme"];
 function markHtml(vw, size = "") {
   const w = WORD[Math.max(1, vw.score)];
-  return `<span class="mark ${size}" style="--c:var(--s${Math.max(1, vw.score)})" role="img" aria-label="Score ${esc(vw.label)} out of 10, ${w.toLowerCase()}">${dialHtml(vw.label)}<span class="num">${esc(vw.label)}</span></span>`;
+  return `<span class="mark ${size}${vw.guess ? " guess" : ""}" style="--c:var(--s${Math.max(1, vw.score)})" role="img" aria-label="${vw.guess ? "Predicted score" : "Score"} ${esc(vw.label)} out of 10, ${w.toLowerCase()}">${dialHtml(vw.label)}<span class="num">${esc(vw.label)}</span></span>`;
 }
 const subLine = (v) => (v.city ? [townName(v.city), v.kind] : [v.place, v.kind]).filter(Boolean).join(", "); // in another city, which one says more than where in it
-const CONF_N = { low: 1, medium: 2, high: 3 };
-const CONF_WORD = { low: "Low", medium: "Medium", high: "High" };
+/** How sure a score is, 1 to 100: predictions start at 1, measured scores at 25. */
+const pctOf = (c) => c?.pct ?? { low: 25, medium: 50, high: 75 }[c?.level] ?? 1;
 function confHtml(vw) {
   const c = vw.conf;
   if (vw.score == null || !c) return "";
-  return `<span class="conf c${CONF_N[c.level] || 1}" role="img" aria-label="${CONF_WORD[c.level]} confidence" title="${CONF_WORD[c.level]} confidence: ${esc(c.why)}"><i></i><i></i><i></i></span>`;
+  return `<span class="conf" aria-hidden="true"><i style="width:${pctOf(c)}%"></i></span>`;
 }
+/** The meter in a row and under a name: "Prediction, confidence 4" or "Confidence 50". */
+const sureLine = (vw) => (vw.score == null || !vw.conf ? "" : `<span class="sure">${confHtml(vw)}${vw.guess ? '<span class="pre">Prediction, </span>' : ""}<span class="cw">confidence ${pctOf(vw.conf)}</span></span>`);
 /** "Was 7 until Jan 3" (the latest change), or "". */
 function historyText(vw) {
   const h = vw.history?.[0];
@@ -771,6 +777,8 @@ const GONE = { "10": "within 15 seconds", "9": "within a minute", "8": "within 5
 const SPEED = { "10": "Gone within 15 sec", "9": "Gone within 1 min", "8": "Gone within 5 min", "7": "Gone within 30 min", "6": "Gone within 2 hours", "6+": "Gone the same day",
   "5": "Gone 4+ weeks ahead", "4": "Gone 2–4 weeks ahead", "3": "Gone 1–2 weeks ahead" };
 const TABLES_GO = { 5: "Tables usually go 4+ weeks ahead.", 4: "Tables usually go 2–4 weeks ahead.", 3: "Tables usually go 1–2 weeks ahead.", 2: "Tables usually go 3–7 days ahead.", 1: "Usually still open a few days before." };
+/** A prediction never reads as something we've seen: "Likely gone within 15 sec". */
+const likely = (t) => `Likely ${t.replace(/^./, (c) => c.toLowerCase())}`;
 /** What the checks of a likely hard one have shown (looksHard's k). */
 const SO_FAR = { 4: "Gone 4+ weeks out", 3.5: "No table seen", 3: "Gone 2+ weeks out", 2: "Gone a week out" };
 /** Keeps "10:00 AM" and "Jan 21" on one line. */
@@ -829,8 +837,9 @@ function rowWords(x) {
     if (st === "open") { const by = addDays(S.date, -LEAD[s][1]); return { sub: "Likely open", big: s === 1 ? "" : by <= ptToday() ? "Book today" : `Book by ${shortDate(by)}` }; }
     return { sub: where, small: hard ? "Can't say yet" : "" };
   }
+  if (vw.guess && (s >= 6 || knownDrop(v))) return { sub: likely(SPEED[vw.label]), ...next() };
   if (s >= 6) return { sub: SPEED[vw.label], ...next() };
-  if (s >= HARD) { const from = bookFor(v, vw); return { sub: SPEED[vw.label], ...(from ? { small: "Book now for", big: `${shortDate(from)} or later` } : next()) }; }
+  if (s >= HARD) { const from = bookFor(v, vw); return { sub: vw.guess ? likely(SPEED[vw.label]) : SPEED[vw.label], ...(from ? { small: "Book now for", big: `${shortDate(from)} or later` } : next()) }; }
   return { sub: where, ...(hard || x.d || isSaved(v) ? next() : {}) }; // easy or unknown ones only where it was asked for
 }
 
@@ -838,7 +847,7 @@ function rowWords(x) {
 function plan(v, vw, hard) {
   const on = v.platform || "Resy", r = v.release, d = dropFor(v), s = vw.score;
   const soFar = hard ? (hard.k === 3.5 ? "No score yet: we haven't seen a table at 6:00–7:30. It may be that hard, or not seat then." : `No score yet, but tables were ${hard.text.toLowerCase().replace(", so far", "")} when we looked.`) : "";
-  const goes = s >= 6 ? `Tables for two are usually gone ${GONE[vw.label]}.` : s != null ? TABLES_GO[s] : soFar || "No score yet.";
+  const goes = vw.guess ? `We predict tables for two ${s >= 6 ? `are gone ${GONE[vw.label]}` : `go ${{ 5: "4+ weeks", 4: "2–4 weeks", 3: "1–2 weeks", 2: "3–7 days", 1: "a few days" }[s]} ahead`}, from what's written about it. Our own checks will confirm or correct that.` : s >= 6 ? `Tables for two are usually gone ${GONE[vw.label]}.` : s != null ? TABLES_GO[s] : soFar || "No score yet.";
   // "Jan 1 at 12 AM" is easily read as the evening of Jan 1.
   const night = d && d.rm === 0 && !tonight(d) && d.day > ptToday() ? ` That's the night of ${longDate(addDays(d.day, -1))}.` : "";
   const guess = r && !sure(r) ? " That time isn't confirmed yet." : "";
@@ -852,11 +861,11 @@ function plan(v, vw, hard) {
     if (st === "maybe") return { ...base, head: s === 5 ? "Might be gone, look today" : "Going fast, book today", line: goes };
     return { ...base, head: "Can't say yet", line: goes };
   }
-  const label = "How to get a table", from = bookFor(v, vw);
+  const label = "How to get a table", from = vw.guess && d ? null : bookFor(v, vw);
   if (from) return { label, head: `Book for ${prettyDate(from)} or later`, line: `${goes} Earlier nights are likely gone.`, night: from };
   if (s === 1) return { label, head: "Easy to book", line: goes };
   if (d && (s >= 2 || hard || r.block)) return { label, head: be(), line: `${r.block ? "New dates open then." : `Tables for ${prettyDate(d.date)} open then, and one more night every day.`}${night}${guess} ${goes}`, remind: d };
-  if (s >= 6) return { label, head: `Gone ${GONE[vw.label]}`, line: "Tables go the day they open. We don't know yet when that is." };
+  if (s >= 6) return { label, head: vw.guess ? likely(`Gone ${GONE[vw.label]}`) : `Gone ${GONE[vw.label]}`, line: vw.guess ? `${goes} We don't know yet when new tables open.` : "Tables go the day they open. We don't know yet when that is." };
   if (hard) return { label, head: "Likely hard", line: `${goes} We don't know yet when new tables open.` };
   return { label, head: s != null ? "Book ahead" : "No score yet", line: s != null ? goes : `Not enough checks yet.${d ? ` New tables open ${whenLong(v, d)}.${guess}` : ""}` };
 }
@@ -889,7 +898,7 @@ function rowHtml(x, { slot = false, first = false, words = rowWords(x) } = {}) {
   const [tag, to] = v.city ? ["a", `href="${esc(cityHref(v.city, v.slug))}"`] : ["button", `type="button" data-slug="${esc(v.slug)}"${v.slug === S.sel ? ' aria-current="true"' : ""}`]; // another city's opens there
   const tint = vw.score >= HARD ? ` class="tint${first ? " first" : ""}" style="--c:var(--s${vw.score})"` : "";
   return `<li${tint}><${tag} ${to} class="row">${mark || slot ? `<span class="slot">${mark || NO_MARK}</span>` : ""}
-    <span class="who"><span class="nm">${esc(v.name)}</span> ${words.sub ? `<span class="sub">${esc(words.sub)}</span>` : ""}</span>
+    <span class="who"><span class="nm">${esc(v.name)}</span> ${words.sub ? `<span class="sub">${esc(words.sub)}</span>` : ""} ${sureLine(vw)}</span>
     ${right ? `<span class="next">${words.small ? `<small>${esc(words.small)}</small> ` : ""}${words.big ? `<b>${esc(glue(words.big))}</b>` : ""}</span>` : ""}</${tag}></li>`;
 }
 /** Names line up: where any row has a score, the others leave its place free. */
@@ -929,7 +938,7 @@ function openingsHtml() {
   // One card a moment: the time, how long until then, and who. The next one stands out.
   return [...at.values()].map((list, i) => { const { v, d } = list[0], t = atHour(v, d);
     return `<section class="moment${i ? "" : " now"}"><h2><span class="t">${esc(glue(t.replace(/^./, (c) => c.toUpperCase())))}</span> <small>${tonight(d) ? "tonight" : esc(glue(dayWord(d.day)))}</small>${sure(v.release) ? ` ${cdHtml(v, d)}` : ""}</h2><ul class="list">${list.map((x) => rowHtml(x, { slot,
-      words: { sub: x.vw.score >= HARD ? SPEED[x.vw.label] : rowSub(x), small: x.d.date ? "Tables for" : "", big: x.d.date ? prettyDate(x.d.date) : "Many new dates" } })).join("")}</ul></section>`; }).join("");
+      words: { sub: x.vw.guess ? likely(SPEED[x.vw.label]) : x.vw.score >= HARD ? SPEED[x.vw.label] : rowSub(x), small: x.d.date ? "Tables for" : "", big: x.d.date ? prettyDate(x.d.date) : "Many new dates" } })).join("")}</ul></section>`; }).join("");
 }
 /** Over the ranking: the next opening, counting down. Opens the whole board. */
 function tickerHtml() {
@@ -983,8 +992,8 @@ function renderHead() {
 function renderList() {
   $("results").innerHTML = S.tab === "map" ? "" : S.q ? foundHtml() : S.tab === "drops" ? openingsHtml() : S.tab === "saved" ? mineHtml() : rankingHtml();
   $("ticker").innerHTML = S.tab === "hard" && !S.q && !S.date ? tickerHtml() : "";
-  const total = DATA.venues.length, done = DATA.venues.filter((v) => view(v, "fs").score != null).length;
-  $("cover").textContent = S.q || S.tab !== "hard" ? "" : [done && done < total * 0.9 ? `${done} of ${total} restaurants scored so far.` : "",
+  const total = DATA.venues.length, all = DATA.venues.map((v) => view(v, "fs")), done = all.filter((x) => x.score != null && !x.guess).length, said = all.filter((x) => x.guess).length;
+  $("cover").textContent = S.q || S.tab !== "hard" ? "" : [done && done < total * 0.9 ? `${done} of ${total} restaurants scored so far.${said ? ` ${said} more are predictions until we've measured them.` : ""}` : "",
     (DATA.platforms || []).includes("OpenTable") ? "" : `Covers Resy and SevenRooms${(DATA.partial || []).length ? `, plus the hardest ones on ${DATA.partial.join(" and ")}` : ""}. More to come.`].filter(Boolean).join(" ");
 }
 
@@ -1072,7 +1081,7 @@ function initMap() {
     if (matchMedia("(hover: none)").matches) return; // a tap opens the row; no hover label
     map.getCanvas().style.cursor = "pointer";
     const f = e.features[0], p = f.properties;
-    tip.setLngLat(f.geometry.coordinates).setText(`${p.name}${p.label ? `, ${p.label} of 10` : ""}`).addTo(map);
+    tip.setLngLat(f.geometry.coordinates).setText(`${p.name}${p.label ? `, ${p.guess ? "predicted " : ""}${p.label} of 10` : ""}`).addTo(map);
     setHover(p.slug);
   });
   map.on("mouseleave", "rest", () => { map.getCanvas().style.cursor = ""; tip.remove(); setHover(null); });
@@ -1141,7 +1150,7 @@ function geojson(shown) {
   const alone = !shown.some((x) => x.vw.score != null || x.hard); // a city with no scores yet: its dots are the whole picture
   return { type: "FeatureCollection", features: shown.filter((x) => x.v.lat != null).map(({ v, vw, hard }) => ({
     type: "Feature", geometry: { type: "Point", coordinates: [v.lon, v.lat] },
-    properties: { slug: v.slug, name: v.name, s: vw.score ?? 0, label: vw.score >= 2 ? vw.label : "",
+    properties: { slug: v.slug, name: v.name, s: vw.score ?? 0, label: vw.score >= 2 ? vw.label : "", guess: vw.guess ? 1 : 0,
       hard: hard ? 1 : 0, k: vw.score != null ? vw.sortKey : hard ? 1.5 : 0, sel: v.slug === S.sel,
       dot: alone ? 1 : 0,
       off: S.date && ["gone", "past"].includes(dateStatus(v, S.date).kind) ? 1 : 0 }, // likely gone on the chosen date: faded
@@ -1269,6 +1278,7 @@ function lookResult(l) {
 }
 
 function evidenceHtml(v) {
+  if (!v.p || !v.id) return `<p class="lc">We haven't checked this one yet.</p>`;
   const e = evidence.get(v.slug);
   if (!e || e.state === "loading") return `<p class="lc">Loading the checks…</p>`;
   if (e.state === "error") return `<p class="lc">Couldn't load the checks. Go back and open the restaurant again to retry.</p>`;
@@ -1349,9 +1359,12 @@ function renderDetail() {
     r ? fact("New tables open", esc(glue(r.block ? blockWhen(r).replace(/^On t/, "T") : `${r.daysOut} days ahead, ${sure(r) ? "" : "around "}${rm === 0 ? "midnight" : hourOf(rm)}`))) : "",
     PRICE(v.price) ? fact("Price", PRICE(v.price)) : "",
     (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(bookOn(a.url, p.night))}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : ""].join("");
-  const pi = vw.score == null ? progressInfo(v) : null, nights = vw.days ? vw.days.map((d) => DOW[d]).join(" & ") : S.day === "fs" ? "Fri & Sat" : "Tue & Wed";
+  const pi = vw.score == null || vw.guess ? progressInfo(v) : null, nights = vw.days ? vw.days.map((d) => DOW[d]).join(" & ") : S.day === "fs" ? "Fri & Sat" : "Tue & Wed";
   const known = [fact("Scored for", `2 people, ${esc(nights)}, ${v.groups?.[S.day]?.ownTimes ? "its own dinner times (none at 6:00–7:30)" : "6:00–7:30 PM"}`),
-    vw.conf ? fact("Confidence", `<span title="${esc(vw.conf.why)}">${confHtml(vw)}${CONF_WORD[vw.conf.level]}</span>`) : "",
+    vw.guess ? fact("Where it's from", `Our prediction, ${esc(shortDate(vw.guess.made))}, from articles and restaurant guides`) : "",
+    vw.conf ? fact("Confidence", `${confHtml(vw)}${pctOf(vw.conf)} of 100`) : "",
+    vw.guess && vw.guess.fits + vw.guess.misses ? fact("Our checks so far", `${vw.guess.fits} of ${vw.guess.fits + vw.guess.misses} night${vw.guess.fits + vw.guess.misses === 1 ? "" : "s"} fit the prediction`) : "",
+    !vw.guess && vw.conf?.why ? fact("Based on", esc(vw.conf.why.replace(/^./, (c) => c.toUpperCase()))) : "",
     vw.inferred ? fact("Weeknights", "Assumed from Fri & Sat") : "",
     historyText(vw) ? fact("Before", esc(`${vw.history[0].old}, until ${shortDate(vw.history[0].at)}`)) : "",
     pi?.frac ? fact("Measured so far", esc(pi.text.replace(/ pieces decided$/, ""))) : "",
@@ -1361,7 +1374,7 @@ function renderDetail() {
   box.innerHTML = `<button class="d-back" type="button" data-close-card>${BACK}${S.tab === "saved" ? "My list" : S.tab === "map" ? "Map" : S.tab === "drops" ? "Opening next" : S.q ? "Search" : `All of ${esc(TOWN)}`}</button>
     <button class="d-x" type="button" data-close-card aria-label="Close ${esc(v.name)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="d-art" id="d-art" aria-hidden="true"${v.lat == null || !DRAWN[CITY] ? " hidden" : ""}></div>
-    <div class="d-head"><div><${H} id="detail-title" tabindex="-1">${esc(v.name)}</${H}>${subLine(v) ? `<p>${esc(subLine(v))}</p>` : ""}</div>${vw.score != null ? markHtml(vw, "big") : ""}</div>
+    <div class="d-head"><div><${H} id="detail-title" tabindex="-1">${esc(v.name)}</${H}>${subLine(v) ? `<p>${esc(subLine(v))}</p>` : ""}${sureLine(vw)}</div>${vw.score != null ? markHtml(vw, "big") : ""}</div>
     <div class="get${vw.score >= HARD ? " tint" : ""}"${vw.score >= HARD ? ` style="--c:var(--s${vw.score})"` : ""}><${h}>${esc(glue(p.label))}</${h}><p class="do" id="detail-do">${esc(glue(p.head))}</p>${p.remind && sure(r) ? `<p class="left"><span>Opens in</span> ${cdHtml(v, p.remind)}</p>` : ""}<p>${esc(glue(p.line))}</p>${main}<div class="acts">${acts}</div></div>
     <div class="night"><${h}>${S.date ? "Another night?" : "Want a certain night?"}</${h}><div class="field"><button type="button" id="detail-date" aria-haspopup="dialog"><span>${S.date ? esc(glue(prettyDate(S.date))) : "Pick a night"}</span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></button>${S.date ? `<button type="button" id="detail-any" aria-label="Clear the date"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ""}</div></div>
     ${facts ? `<ul class="facts">${facts}</ul>` : '<div style="height:22px"></div>'}

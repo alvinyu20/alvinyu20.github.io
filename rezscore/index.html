@@ -196,7 +196,7 @@
       const part = (x) => { const n = make(x.slug ? "a" : "span", "bit"); if (x.slug) n.href = to(x); return n; }; // opens that restaurant
       if (c.top) {
         const bit = part(c.top), b = make("b", "", c.top.name);
-        b.append(markFor(c.top.label)); if (c.top.slug) b.append(arrow()); bit.append(make("small", "", "Hardest to book"), b); info.append(bit);
+        b.append(markFor(c.top.label)); if (c.top.slug) b.append(arrow()); bit.append(make("small", "", c.top.guess ? "Hardest to book, we predict" : "Hardest to book"), b); info.append(bit);
         if (c.top.lat != null) {
           const [x, y] = ashore(...put(c.top.lat, c.top.lon)), t = document.createElementNS(NS, "text");
           t.setAttribute("class", "tag-t"); t.setAttribute("x", x + 16); t.setAttribute("y", y + 9); t.textContent = c.top.name; svg.append(t);
