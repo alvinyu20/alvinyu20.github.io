@@ -555,8 +555,8 @@ function view(v, day = S.day) {
   const label = g ? (S.mode === "any" ? g.any : g.best) : null;
   // A number shows from the first timed release on every platform; how much evidence stands behind it is its
   // confidence (low / medium / high).
-  // Not measured yet: a prediction from what's written online, where there is one (Fri & Sat only; Dec 28). It always says so.
-  if (label == null && day === "fs" && v.guess) return { score: num(v.guess.score), label: v.guess.score, sortKey: num(v.guess.score) - 0.01, area: null, areas: null, history: [], guess: v.guess, conf: { pct: v.guess.conf } };
+  // Not measured yet: a prediction from what's written online, where there is one (Fri & Sat, or the only nights it opens; Dec 28). It always says so.
+  if (label == null && v.guess && (day === "fs" || v.guess.days)) return { score: num(v.guess.score), label: v.guess.score, sortKey: num(v.guess.score) - 0.01, area: null, areas: null, history: [], guess: v.guess, days: v.guess.days, conf: { pct: v.guess.conf } };
   if (!g || label == null) return { score: null, label: null, sortKey: -1 };
   return { score: num(label), label, sortKey: label === "6+" ? 6.5 : num(label) ?? -1,
     area: S.mode === "best" ? g.area : null, areas: g.areas, inferred: g.inferred, days: g.days,
