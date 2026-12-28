@@ -993,7 +993,7 @@ function renderList() {
   $("results").innerHTML = S.tab === "map" ? "" : S.q ? foundHtml() : S.tab === "drops" ? openingsHtml() : S.tab === "saved" ? mineHtml() : rankingHtml();
   $("ticker").innerHTML = S.tab === "hard" && !S.q && !S.date ? tickerHtml() : "";
   const total = DATA.venues.length, all = DATA.venues.map((v) => view(v, "fs")), done = all.filter((x) => x.score != null && !x.guess).length, said = all.filter((x) => x.guess).length;
-  $("cover").textContent = S.q || S.tab !== "hard" ? "" : [done && done < total * 0.9 ? `${done} of ${total} restaurants scored so far.${said ? ` ${said} more are predictions until we've measured them.` : ""}` : "",
+  $("cover").textContent = S.q || S.tab !== "hard" ? "" : [done && done < total * 0.9 ? `${done} of ${total} restaurants scored so far.${said ? ` ${said} more are predictions until we've measured them.` : ""}` : said && !done ? `The scores here are predictions from articles and restaurant guides, until we've measured them.` : "",
     (DATA.platforms || []).includes("OpenTable") ? "" : `Covers Resy and SevenRooms${(DATA.partial || []).length ? `, plus the hardest ones on ${DATA.partial.join(" and ")}` : ""}. More to come.`].filter(Boolean).join(" ");
 }
 

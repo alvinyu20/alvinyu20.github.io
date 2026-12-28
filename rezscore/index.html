@@ -253,7 +253,7 @@
         }
         svg.append(g);
         if (el.classList.contains("lead")) lead(el, c, svg, ashore, put);
-        else if (c.top) el.querySelector(".fact").append(markFor(c.top.label), make("span", "top", c.top.name));
+        else if (c.top) el.querySelector(".fact").append(markFor(c.top.label), make("span", "top", c.top.guess ? `${c.top.name}, predicted` : c.top.name));
         else el.querySelector(".fact").innerHTML = c.scored ? `${c.scored} of ${c.restaurants} scored` : `Measuring ${c.restaurants} restaurants`;
       }
       for (const n of document.querySelectorAll("#key .live")) n.hidden = false;
