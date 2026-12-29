@@ -366,7 +366,7 @@
     const svgEl = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [a, v] of Object.entries(attrs)) n.setAttribute(a, v); return n; };
     const square = (label) => { const n = make("span", `sq${whole(label) < 8 ? " k" : ""}`, label); n.style.setProperty("--c", `var(--s${whole(label)})`); n.setAttribute("aria-hidden", "true"); return n; };
     const spoken = (x) => `${x.name}, ${x.guess ? "predicted score" : "score"} ${x.label}`;
-    const short = (name) => name.replace(/ (Prime Rib|menu|NYC|Las Vegas)$/, "");
+    const short = (name) => name.replace(/ (Prime Rib|menu|NYC|Las Vegas)$/i, "");
 
     // ---- Times, in the city's own time zone (Pacific unless it says otherwise).
     const zone = (c) => ({ timeZone: c.tz || "America/Los_Angeles" });
