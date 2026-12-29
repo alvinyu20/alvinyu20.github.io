@@ -58,9 +58,9 @@
        A city is a table, a chair is a restaurant gone the day its tables open. Everything in the room is measured in --u.
        From 1,120 px on --u is 1/1328 of the page's width, so the whole room shows. Below that the room works like a map app: see the end. */
     .wide { display: none; }
-    :root { --wall: #26363d; --seat: #ffffff; --cloth: #ffffff; --chosen: #ffe58f; --on: #17232a; --soft: #3d4c54; --shade: #c9d3d0; --rail: #c4cfd1; --ticket: #fffdf4; --strip: #26363d; --line: #cfd8d6;
+    :root { --wall: #26363d; --seat: #ffffff; --cloth: #ffffff; --chosen: #ffe58f; --on: #17232a; --soft: #3d4c54; --shade: #c9d3d0; --line: #cfd8d6;
       --wood: #e4cda3; --wood2: #cfb381; --chk: #eef1f0; --chk2: #d3dcdc; --rug: #a9c4b2; --rug2: #9ab8a4; --tile: #bfd2de; --tile2: #d6e3ea; --tile3: #9db7c7; }
-    [data-theme="dark"] { --wall: #7d929b; --cloth: #efe9da; --seat: #10181c; --shade: #0a1013; --rail: #7d929b; --ticket: #efe9da; --strip: #1b272d; --line: #33434b;
+    [data-theme="dark"] { --wall: #7d929b; --cloth: #efe9da; --seat: #10181c; --shade: #0a1013; --line: #33434b;
       --wood: #463a27; --wood2: #37301f; --chk: #2c3a41; --chk2: #243037; --rug: #263f35; --rug2: #2e4b3f; --tile: #253a48; --tile2: #2d4554; --tile3: #35505f; }
     @media (min-width: 1120px) {
       .wide { display: block; } .say .wide { display: inline; } .narrow { display: none; }
@@ -87,26 +87,16 @@
     .who span { display: flex; justify-content: center; gap: .3em; min-width: 0; } .who i { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .t10 { color: #600f2b; } .t9 { color: #98212d; } .t8 { color: #b02f1d; } .t7 { color: #a83d16; } .t6 { color: #94490c; } .t5 { color: #7a5200; } .t4 { color: #6b5600; } .t3 { color: #56600f; }
 
-    /* The city you point at: its hardest four, and what opens next. */
-    .book { position: absolute; z-index: 3; left: calc(var(--u) * 636); bottom: calc(var(--u) * 28); width: calc(var(--u) * 314); min-width: 290px; min-height: calc(var(--u) * 286); display: flex; flex-direction: column; padding: .73em 1.2em .15em; font-size: max(15px, calc(var(--u) * 15)); border-radius: 6px; background: var(--land); box-shadow: 0 0 0 2px var(--wall), 6px 8px 0 rgba(16, 26, 31, .22); }
-    .book h3 { margin: 0; font: 800 1.87em/1 var(--display); letter-spacing: -.045em; white-space: nowrap; } .book > p { margin: .3em 0 0; font-size: .95em; color: var(--muted); } .book > p b { color: var(--ink); } .book > p.next { margin-top: 7px; }
+    /* The city you point at: its hardest four. */
+    .book { position: absolute; z-index: 3; left: calc(var(--u) * 636); bottom: calc(var(--u) * 28); width: calc(var(--u) * 314); min-width: 290px; min-height: calc(var(--u) * 256); display: flex; flex-direction: column; padding: .73em 1.2em .15em; font-size: max(15px, calc(var(--u) * 15)); border-radius: 6px; background: var(--land); box-shadow: 0 0 0 2px var(--wall), 6px 8px 0 rgba(16, 26, 31, .22); }
+    .book h3 { margin: 0; font: 800 1.87em/1 var(--display); letter-spacing: -.045em; white-space: nowrap; } .book > p { margin: .3em 0 0; font-size: .95em; color: var(--muted); } .book > p b { color: var(--ink); }
     .book ul { margin: 7px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); } .book li a { display: flex; align-items: center; gap: 10px; min-height: 2.07em; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; font-weight: 700; } .book li i { font: 400 .92em var(--body); color: var(--muted); margin-left: auto; } .book li span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .all { display: flex; align-items: center; white-space: pre; min-height: 2.5em; margin-top: auto; color: inherit; font-weight: 700; text-decoration: none; } .all svg { margin-left: 6px; width: 18px; height: 18px; } @media (hover: hover) { .book a:hover { text-decoration: underline; text-underline-offset: 3px; } }
-    @media (max-width: 1279px) { .book { padding-top: .6em; } .book h3 { font-size: 1.6em; } .book li a { min-height: 28px; } .book li .sq { width: 24px; height: 24px; } .book > p.next { margin-top: 4px; } .all { min-height: 32px; } }
+    @media (max-width: 1279px) { .book { padding-top: .6em; } .book h3 { font-size: 1.6em; } .book li a { min-height: 28px; } .book li .sq { width: 24px; height: 24px; } .all { min-height: 32px; } }
     .book .sq { font-size: 1.07em; width: 1.62em; height: 1.62em; }
     .sq { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; background: var(--c); color: #fff; font: 800 1rem/1 var(--display); } .sq.k, [data-theme="dark"] .sq { color: #10181c; } .book[hidden] { display: none; }
 
-    /* New tables coming up, as the tickets on a kitchen's rail. */
-    .rail { margin-top: 26px; padding: 22px 30px 34px; border-radius: 10px; background: var(--strip); color: #fff; } .rail[hidden] { display: none; } .rail .none { display: none; }
-    .rail > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; } .rail h2 { font-size: 2rem; line-height: 1.05; letter-spacing: -.04em; } .rail p { margin: 0; font-size: 1.08rem; } .rail p b { font-variant-numeric: tabular-nums; }
-    .bar-r { position: relative; z-index: 1; height: 13px; margin-top: 16px; border-radius: 3px; background: var(--rail); }
-    .tickets { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px; margin: -5px 0 0; padding: 0 8px; list-style: none; }
-    .tickets a { display: flex; flex-direction: column; height: 100%; padding: 14px 13px 20px; background: var(--ticket); color: var(--on); text-decoration: none; transform: rotate(var(--r)); transform-origin: 50% 0;
-      --z: calc(100% - 7px); clip-path: polygon(0 0, 100% 0, 100% var(--z), 95% 100%, 90% var(--z), 85% 100%, 80% var(--z), 75% 100%, 70% var(--z), 65% 100%, 60% var(--z), 55% 100%, 50% var(--z), 45% 100%, 40% var(--z), 35% 100%, 30% var(--z), 25% 100%, 20% var(--z), 15% 100%, 10% var(--z), 5% 100%, 0 var(--z)); }
-    .tickets small { font-size: .92rem; color: #56656d; } .tickets time { font: 800 1.55rem/1.1 var(--display); letter-spacing: -.045em; white-space: nowrap; } .tickets time i { font: 700 .8rem var(--body); letter-spacing: 0; } .tickets strong { margin: 9px 0 6px; line-height: 1.25; font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; min-height: 2.5em; } .tickets a > span { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; font-size: .92rem; color: #56656d; }
-    @media (max-width: 1279px) { .tickets { grid-template-columns: repeat(6, minmax(0, 1fr)); } #tickets .last { display: none; } }
-    .tickets .sq { width: 28px; height: 28px; } .tickets a:focus-visible { outline-offset: -5px; } @media (hover: hover) { .tickets a:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
-    @media (prefers-reduced-motion: no-preference) { .tickets a { transition: transform .18s; } @media (hover: hover) { .tickets a:hover { transform: rotate(0) translateY(3px); } } .cloth { transition: fill .15s; } }
+    @media (prefers-reduced-motion: no-preference) { .cloth { transition: fill .15s; } }
     .outer, .in, .under { fill: none; stroke: var(--wall); stroke-width: 10; } .in { stroke-width: 7; } .under { fill: var(--shade); stroke: var(--shade); } .ln { fill: none; stroke: var(--wall); stroke-width: 1.5; } .pane { fill: var(--paper); }
     .wood { fill: var(--wood); } .wood2 { stroke: var(--wood2); stroke-width: 1.5; } .chk { fill: var(--chk); } .chk2 { fill: var(--chk2); } .rug { fill: var(--rug); } .rug2 { fill: var(--rug2); } .tile { fill: var(--tile); } .tile2 { stroke: var(--tile2); stroke-width: 2; } .tile3 { fill: var(--tile3); }
     .pot { fill: #8a5a3b; fill-opacity: 1; } .l1 { fill: #2f6b4f; } .l2 { fill: #3f8562; } .l3 { fill: #28594a; } circle.plate { fill-opacity: 1; }
@@ -134,24 +124,18 @@
       .grab { grid-column: 1 / -1; justify-self: center; display: block; width: 120px; height: 24px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative; } .grab::before { content: ""; position: absolute; left: 41px; top: 9px; width: 38px; height: 5px; border-radius: 3px; background: var(--none); opacity: .55; } .grab::after { content: ""; position: absolute; inset: 0 -20px -20px; } .grab:focus-visible { outline-offset: -3px; }
       .book h3 { position: relative; font-size: 1.95rem; pointer-events: none; } .book > p { margin: 0; font-size: .94rem; white-space: nowrap; } .book ul { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; border: 0; } .book li { min-width: 0; }
       .book li a { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; align-content: center; min-height: 52px; padding: 4px 10px; border: 0; border-radius: 12px; background: var(--paper); line-height: 1.2; } .book li .sq { grid-row: 1 / 3; width: 30px; height: 30px; font-size: 1.1rem; border-radius: 6px; align-self: center; } .book li a > span:nth-child(2) { align-self: end; white-space: normal; font-size: .97rem; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } .book li a > span:nth-child(2):last-child { grid-row: 1 / 3; align-self: center; } .book li i { margin: 0; font-size: .82rem; }
-      .book > p.next { grid-column: 1 / -1; margin-top: 11px; white-space: normal; } .all { grid-column: 1 / -1; justify-content: center; min-height: 50px; margin-top: 11px; border-radius: 25px; background: var(--go); color: var(--go-ink); white-space: pre; } .book a.all:hover { text-decoration: none; }
-      .low .book ul, .low .book > p.next { display: none; } .low .book .all > span { display: none; } .low .book { grid-template-columns: 1fr auto; } .low .book h3 { grid-column: 1; } .low .book > p { grid-column: 1; margin-top: 4px; } .low .book .all { grid-column: 2; grid-row: 2 / 4; align-self: center; min-height: 46px; margin: 0; padding: 0 14px 0 20px; }
+      .all { grid-column: 1 / -1; justify-content: center; min-height: 50px; margin-top: 11px; border-radius: 25px; background: var(--go); color: var(--go-ink); white-space: pre; } .book a.all:hover { text-decoration: none; }
+      .low .book ul { display: none; } .low .book .all > span { display: none; } .low .book { grid-template-columns: 1fr auto; } .low .book h3 { grid-column: 1; } .low .book > p { grid-column: 1; margin-top: 4px; } .low .book .all { grid-column: 2; grid-row: 2 / 4; align-self: center; min-height: 46px; margin: 0; padding: 0 14px 0 20px; }
       #about { display: none; padding: 18px 20px 16px; } body.about #about { display: block; } #about h2 { max-width: none; margin-right: 88px; font-size: 1.2rem; line-height: 1.1; letter-spacing: -.03em; } .say p { margin: 7px 0 11px; font-size: .93rem; line-height: 1.35; } .key { flex-wrap: nowrap; justify-content: space-between; gap: 4px; font-size: 13px; white-space: nowrap; } .key li { gap: 4px; } .key svg { width: 17px; height: 20px; }
-
-      /* Opening next: the kitchen's rail fills the screen. */
-      .rail, .rail[hidden] { display: none; } .next .over { display: none; } body.next .rail { display: block; position: fixed; z-index: 6; inset: 0 0 var(--tabs) 0; margin: 0; padding: calc(max(12px, env(safe-area-inset-top, 0px)) + 74px) var(--gap) 30px; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; }
-      body.next .rail[hidden] :is(.bar-r, p:not(.none)) { display: none; } body.next .rail[hidden] .none { display: block; margin-top: 14px; } .rail > div:first-child { flex-wrap: wrap; gap: 2px 20px; padding: 0 4px; } .rail h2 { font-size: 1.9rem; }
-      #tickets { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 12px; margin-top: -5px; padding: 0 6px; } #tickets li { margin-bottom: 16px; }
 
       .tabs { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; height: var(--tabs); display: flex; justify-content: center; padding: 0 6px env(safe-area-inset-bottom, 0px); background: var(--land); box-shadow: 0 -1px 0 var(--line); } .tabs > * { flex: 1; max-width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; border: 0; background: transparent; color: var(--muted); font: 500 12px var(--body); text-decoration: none; cursor: pointer; } .tabs svg { width: 25px; height: 25px; } .tabs [aria-current] { color: var(--ink); font-weight: 700; } .tabs > :focus-visible { outline-offset: -4px; border-radius: 12px; }
       noscript .others { position: fixed; z-index: 8; inset: 80px 0 auto; margin: 0; padding: 14px 20px; background: var(--land); }
     }
-    @media (max-width: 1119.98px) { #tickets .last { display: block; } .hid { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } }
+    @media (max-width: 1119.98px) { .hid { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } }
     @media (max-width: 1119.98px) and (min-width: 700px) { .book, #about { left: var(--gap); right: auto; bottom: calc(var(--tabs) + 14px); width: 400px; border-radius: 20px; } .over { bottom: calc(var(--tabs) + 14px); } .about .over { bottom: calc(var(--tabs) + 14px + var(--sheet, 130px) - 62px); left: calc(var(--gap) + 300px); right: auto; } }
     @media (prefers-reduced-motion: no-preference) and (max-width: 1119.98px) { .book.up, #about.up { animation: up .28s cubic-bezier(.2, .8, .3, 1); } @keyframes up { from { transform: translateY(40px); } } }
-    @media (min-width: 1120px) { #tickets .extra { display: none; } }
     /* A short phone screen: the two buttons stand in the sheet, so they don't cover the table. */
-    @media (max-width: 699.98px) and (max-height: 740px) { body:not(.low, .about) .over { bottom: calc(var(--tabs) + var(--sheet, 250px) - 72px); box-shadow: none; background: var(--paper); z-index: 5; } body:not(.low) .book > p:not(.next) { grid-column: 1; margin-top: 3px; } }
+    @media (max-width: 699.98px) and (max-height: 740px) { body:not(.low, .about) .over { bottom: calc(var(--tabs) + var(--sheet, 250px) - 72px); box-shadow: none; background: var(--paper); z-index: 5; } body:not(.low) .book > p { grid-column: 1; margin-top: 3px; } }
     @media (max-width: 699.98px) { .plan.far [href^="san-diego"] strong { translate: 10px 4px; } .plan.far [href^="las-vegas"] strong { translate: 8px -2px; } .plan.far [href^="san-francisco"] strong { translate: 5px 0; } }
     @media (max-width: 374px) { #about h2 { font-size: 1.08rem; margin-right: 80px; } .say p { font-size: .88rem; } .book li a > span:nth-child(2) { font-size: .88rem; } .book li a { padding: 4px 8px; gap: 0 8px; } }
   </style>
@@ -181,7 +165,6 @@
       <div id="tables"></div>
       <section class="book" id="book" hidden></section>
     </nav></div>
-    <section class="rail" id="rail" hidden><div><h2>Up next: new tables</h2><p>First ones in <b id="first"></b></p></div><div class="bar-r"></div><ul class="tickets" id="tickets"></ul><p class="none">No known opening times yet</p></section>
    </div>
 
    <div class="narrow" id="chips" role="group" aria-label="Cities, hardest first"></div>
@@ -191,7 +174,6 @@
 
   <nav class="tabs narrow" aria-label="Views">
     <a href="#cities" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="10" rx="2"/><path d="M8 4.500h2M14 4.500h2M8 19.500h2M14 19.500h2"/></svg>Cities</a>
-    <a href="#next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17z"/><path d="M12 7v5l3.500 2"/></svg>Opening next</a>
     <a href="seattle/?tab=saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.700-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.300-7.500 10-7.500 10z"/></svg>My list</a>
     <button type="button" id="to-find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM16 16l4.500 4.500"/></svg>Search</button>
   </nav>
@@ -261,38 +243,22 @@
     const spoken = (x) => `${x.name}, ${x.guess ? "predicted score" : "score"} ${x.label}`;
     const short = (name) => name.replace(/ (Prime Rib|menu|NYC|Las Vegas)$/i, "");
 
-    // ---- Times, in the city's own time zone (Pacific unless it says otherwise).
-    const zone = (c) => ({ timeZone: c.tz || "America/Los_Angeles" });
-    const dayOf = (ms, z) => new Intl.DateTimeFormat("en-CA", z).format(ms);
-    const clock = (ms, z) => new Date(ms).toLocaleTimeString("en-US", { ...(z || {}), hour: "numeric", minute: "2-digit" }).replace(":00", "");
-    /** Said only when the visitor's clock is another: " PT". */
-    const zoneTag = (ms, z) => (clock(ms) === clock(ms, z) ? "" : { "America/New_York": " ET", "America/Chicago": " CT" }[z.timeZone] || " PT");
-    const dayWord = (ms, z, now = Date.now()) => {
-      const d = dayOf(ms, z);
-      if (clock(ms, z) === "12 AM" && dayOf(ms - 6e4, z) === dayOf(now, z)) return "Tonight";
-      return d === dayOf(now, z) ? "Today" : d === dayOf(now + 864e5, z) ? "Tomorrow" : new Date(ms).toLocaleDateString("en-US", { ...z, weekday: "short", month: "short", day: "numeric" });
-    };
-    const until = (ms, now = Date.now()) => { const s = Math.ceil((ms - now) / 1000), m = Math.ceil(s / 60), d = Math.round(m / 1440); return s < 3600 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : m < 1440 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${d} day${d === 1 ? "" : "s"}`; };
-    const nameOnly = (n) => n.split(/ - (?=[^-]+$)/)[0];
-
     function diningRoom(cities) {
       const set = document.getElementById("set"), box = document.getElementById("tables"), book = document.getElementById("book"), link = (c, x) => `${c.id}/#${encodeURIComponent(x.slug)}`;
       set.replaceChildren(); box.replaceChildren();
       for (const c of cities) {
         c.chairs ||= [10, 9, 8, 7, 6].map((n) => (c.pins || []).filter((p) => p[2] === n).length); // before the server says it itself
         c.hard ||= c.top ? [c.top] : [];
-        c.soon = [...(c.drops || []), ...(c.next || [])].filter((x, i, all) => x.slug && x.at > Date.now() && all.findIndex((y) => y.slug === x.slug) === i).sort((a, b) => a.at - b.at);
       }
       const tables = seat(cities), els = {};
       const show = (t) => {
         const { c } = t; room.city = t;
         for (const o of tables) for (const e of els[o.c.id].paint) e.classList.toggle("on", o === t);
-        const ul = make("ul"), soon = c.soon[0], next = make("p", "next", "Next to open: "), all = make("a", "all", "See all"), arrow = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+        const ul = make("ul"), all = make("a", "all", "See all"), arrow = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
         arrow.append(svgEl("path", { d: "m9 6 6 6-6 6", fill: "none", stroke: "currentColor", "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round" })); all.append(make("span", "", ` of ${t.name}`), arrow); all.href = `${c.id}/`;
         for (const x of c.hard) { const li = make("li"), a = make("a"); a.href = link(c, x); a.setAttribute("aria-label", spoken(x)); a.append(square(x.label), make("span", "", broad.matches ? x.name : short(x.name))); if (x.guess) a.append(make("i", "", "predicted")); li.append(a); ul.append(li); }
-        const z = zone(c); next.append(make("b", "", soon ? `${nameOnly(soon.name)}, ${dayWord(soon.at, z).replace(/^To/, "to")} at ${(clock(soon.at, z) + zoneTag(soon.at, z)).replace(/ /g, "\u00a0")}` : "not known yet"));
         const grab = make("button", "grab narrow"); grab.type = "button"; grab.setAttribute("aria-label", "Show less or more"); grab.setAttribute("aria-expanded", String(!document.body.classList.contains("low"))); grab.onclick = () => room.low(!document.body.classList.contains("low"));
-        const known = c.hard.length > 0; book.replaceChildren(grab, make("h3", "", t.name), make("p", "", known ? `${t.n} gone the day they open` : ""), ...(known ? [ul, next] : []), all); book.hidden = !known && broad.matches;
+        const known = c.hard.length > 0; book.replaceChildren(grab, make("h3", "", t.name), make("p", "", known ? `${t.n} gone the day they open` : ""), ...(known ? [ul] : []), all); book.hidden = !known && broad.matches;
         for (const o of tables) { const on = o === t; els[o.c.id].chip.setAttribute("aria-pressed", String(on)); if (!broad.matches) els[o.c.id].a.setAttribute("aria-pressed", String(on)); }
       };
       for (const t of tables) {
@@ -320,22 +286,9 @@
       }
       const rest = cities.filter((c) => !AT[c.id]); document.querySelector(".others")?.remove();
       if (rest.length) { const p = make("p", "others", "Also: "); for (const c of rest) { const a = make("a", "", c.name); a.href = `${c.id}/`; p.append(a); } document.querySelector(".floor").after(p); }
-      const order = [...tables].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+      const order = [...tables].sort((a, b) => b.n - a.n || b.c.chairs[0] - a.c.chairs[0] || b.c.chairs[1] - a.c.chairs[1] || a.name.localeCompare(b.name));
       document.getElementById("chips").replaceChildren(...order.map((t) => els[t.c.id].chip), ...rest.map((c) => { const a = make("a", "", c.name); a.href = `${c.id}/`; return a; }));
       Object.assign(room, { tables, order, els, show }); room.start();
-      // The rail: what opens next anywhere, 6 and up; easier ones only where there are too few of those.
-      const every = (key) => cities.flatMap((c) => (c[key] || []).filter((x) => x.slug && x.at > Date.now()).map((x) => ({ ...x, c })));
-      const byTime = (a, b) => a.at - b.at || whole(b.label || 0) - whole(a.label || 0), hard = every("drops").sort(byTime), id = (x) => `${x.c.id}/${x.slug}`;
-      const all = [...hard, ...every("next").sort(byTime).filter((x) => !hard.some((y) => id(y) === id(x)))], list = all.slice(0, 12).sort(byTime), top = all.slice(0, 7).sort(byTime), rail = document.getElementById("rail");
-      if (!list.length) return;
-      const ul = document.getElementById("tickets"); ul.replaceChildren(); rail.hidden = false;
-      list.forEach((x, i) => {
-        const z = zone(x.c), li = make("li"), a = make("a"), time = make("time", "", clock(x.at, z)), foot = make("span"); a.href = link(x.c, x); a.style.setProperty("--r", `${[-.8, .6, -.4, .9, -.6, .5, -.9][i % 7]}deg`); time.dateTime = new Date(x.at).toISOString();
-        const tag = zoneTag(x.at, z); if (tag) time.append(make("i", "", tag)); foot.append(make("span", "", AT[x.c.id]?.[0] || x.c.name)); if (x.label) foot.append(square(x.label));
-        a.append(make("small", "", dayWord(x.at, z)), time, make("strong", "", nameOnly(x.name)), foot); if (x.label) a.setAttribute("aria-label", `${dayWord(x.at, z)}, ${clock(x.at, z)}${tag}: ${nameOnly(x.name)}, ${x.c.name}, score ${x.label}`); li.append(a); if (!top.includes(x)) li.className = "extra"; else if (x === top[6]) li.className = "last"; ul.append(li);
-      });
-      const first = document.getElementById("first"), tick = () => { const x = (broad.matches ? top : list).find((o) => o.at > Date.now()); if (x) first.textContent = until(x.at); else rail.hidden = true; };
-      tick(); setInterval(tick, 1000);
     }
 
     // ---- Finding a restaurant in any city: the names come when the box is first used.
@@ -414,9 +367,7 @@
         body.classList.toggle("low", innerHeight < 560); room.overview(true);
       },
     };
-    const views = () => { const next = location.hash === "#next"; body.classList.toggle("next", next); for (const a of document.querySelectorAll('.tabs a[href^="#"]')) a.toggleAttribute("aria-current", false); document.querySelector(`.tabs a[href="${next ? "#next" : "#cities"}"]`).setAttribute("aria-current", "page"); };
     $("find").placeholder = broad.matches ? $("find").placeholder : "Find a restaurant";
-    views(); addEventListener("hashchange", views);
     broad.addEventListener("change", () => { if (room.tables) room.start(); });
     let was = innerWidth; addEventListener("resize", () => {
       if (broad.matches || !room.tables || document.activeElement === $("find")) return;
@@ -426,7 +377,7 @@
     document.fonts?.ready.then(() => { if (room.tables && !broad.matches && !room.city) room.overview(true); });
     $("to-find").onclick = () => $("find").focus();
     $("fit").onclick = () => room.overview();
-    document.querySelector('.tabs a[href="#cities"]').addEventListener("click", () => { if (room.city && !body.classList.contains("next")) room.overview(); });
+    document.querySelector('.tabs a[href="#cities"]').addEventListener("click", () => { if (room.city) room.overview(); });
     // The sheet: a swipe down makes it small, a swipe up opens it again.
     { let y = null; const b = $("book"); b.addEventListener("touchstart", (e) => { y = e.touches[0].clientY; }, { passive: true }); b.addEventListener("touchend", (e) => { const d = y == null ? 0 : e.changedTouches[0].clientY - y; y = null; if (!broad.matches && Math.abs(d) > 36 && d > 0 !== body.classList.contains("low")) room.low(d > 0); }, { passive: true }); }
     // Two fingers (or a trackpad's pinch) zoom, around the point between them. A finger on the room stops a glide.
@@ -443,7 +394,7 @@
 
     // Without live data it's still a way into every city.
     fetch(`${API}/api/cities`).then((r) => (r.ok ? r.json() : Promise.reject())).then(({ cities }) => { live = cities; }).catch(() => { /* names and links only */ })
-      .then(() => diningRoom(live || Object.keys(AT).map((id) => ({ id, name: AT[id][0], chairs: [0, 0, 0, 0, 0], hard: [], next: [] }))));
+      .then(() => diningRoom(live || Object.keys(AT).map((id) => ({ id, name: AT[id][0], chairs: [0, 0, 0, 0, 0], hard: [] }))));
   </script>
 </body>
 </html>
