@@ -397,7 +397,7 @@
         const ul = make("ul"), soon = c.soon[0], next = make("p", "next", "Next to open: "), all = make("a", "all", `See all of ${t.name}`), arrow = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
         arrow.append(svgEl("path", { d: "m9 6 6 6-6 6", fill: "none", stroke: "currentColor", "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round" })); all.append(arrow); all.href = `${c.id}/`;
         for (const x of c.hard) { const li = make("li"), a = make("a"); a.href = link(c, x); a.setAttribute("aria-label", spoken(x)); a.append(square(x.label), make("span", "", x.name)); if (x.guess) a.append(make("i", "", "predicted")); li.append(a); ul.append(li); }
-        const z = zone(c); next.append(make("b", "", soon ? `${nameOnly(soon.name)}, ${dayWord(soon.at, z).replace(/^To/, "to")} at ${clock(soon.at, z)}${zoneTag(soon.at, z)}` : "not known yet"));
+        const z = zone(c); next.append(make("b", "", soon ? `${nameOnly(soon.name)}, ${dayWord(soon.at, z).replace(/^To/, "to")} at ${(clock(soon.at, z) + zoneTag(soon.at, z)).replace(/ /g, "\u00a0")}` : "not known yet"));
         book.replaceChildren(make("h3", "", t.name), make("p", "", `${t.n} gone the day they open`), ul, next, all); book.hidden = false;
       };
       for (const t of tables) {
