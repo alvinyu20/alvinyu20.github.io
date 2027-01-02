@@ -1292,12 +1292,33 @@ function loadEvidence(v) {
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((d) => evidence.set(v.slug, { state: "ok", data: d }))
     .catch(() => evidence.set(v.slug, { state: "error" }))
-    .finally(() => { const box = $("evidence"); if (box && S.sel === v.slug) box.innerHTML = evidenceHtml(v); });
+    .finally(() => { const box = $("evidence"); if (box && S.sel === v.slug) { box.innerHTML = evidenceHtml(v); showOnce(v); } });
+}
+/**
+ * The one opening we've timed, in words, for a restaurant without a measured score (Alvin: show it right away, as "seen once").
+ * Not a score and no color. Only when all its Friday and Saturday checks are from a single opening; with two nights, what's
+ * true for both. "Within", because we look at 15 seconds, 1, 5 and 30 minutes and 2 hours.
+ */
+function seenOnce(releases) {
+  const mine = releases.filter((r) => !r.holiday && !r.unreleased && r.releasedAt && [5, 6].includes(new Date(`${r.date}T12:00:00Z`).getUTCDay()));
+  const day = (r) => new Date(r.releasedAt).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  if (new Set(mine.map(day)).size !== 1) return null;
+  const last = mine.map((r) => {
+    const seen = CP_ORDER.filter((c) => r.cps?.[c] >= 0), max = Math.max(0, ...seen.map((c) => r.cps[c])), gone = seen.find((c) => r.cps[c] <= max * 0.25);
+    return gone ? { at: CP_ORDER.indexOf(gone) } : seen.some((c) => CP_ORDER.indexOf(c) >= 4) ? { left: 1 } : null;
+  }).filter(Boolean);
+  if (!last.length) return null;
+  const c = CP_ORDER[Math.max(...last.map((x) => x.at ?? -1))], what = last.some((x) => x.left) ? "Tables left after 2 hours" : CP_ORDER.indexOf(c) >= 4 ? "Gone the same day" : `Gone within ${CP_LABEL[c]}`;
+  return `${what} on ${shortDate(day(mine[0]))} (seen once${mine.some((r) => r.part) ? ", one of its seatings" : ""})`;
+}
+function showOnce(v) {
+  const e = evidence.get(v.slug), li = $("once"), text = li && e?.state === "ok" ? seenOnce(e.data.releases) : null;
+  if (text) { li.lastChild.textContent = glue(text); li.hidden = false; }
 }
 
 function releaseResult(r) {
   if (r.unreleased) return "not released at the expected minute";
-  const seen = CP_ORDER.filter((c) => r.cps?.[c] != null);
+  const seen = CP_ORDER.filter((c) => r.cps?.[c] >= 0);
   if (!seen.length) return null;
   const gone = seen.find((c) => r.cps[c] === 0);
   if (gone === seen[0]) return `no table for two at 6–7:30 left at ${CP_LABEL[gone]}`;
@@ -1327,7 +1348,7 @@ function evidenceHtml(v) {
   const holidays = [...d.releases, ...d.looks].filter((x) => x.holiday).length;
   const line = (cls, night, when, what, full) => `<li class="${cls}" title="${esc(full)}"><b>${esc(prettyDate(night).replace(/^\w+, /, (w) => w.replace(",", "")))}</b><span>${esc(when)}</span><span>${esc(what)}</span></li>`;
   const rel = d.releases.filter((r) => !r.holiday && releaseResult(r)).sort((a, b) => (b.releasedAt || b.date).localeCompare(a.releasedAt || a.date)).map((r) => {
-    const seen = CP_ORDER.filter((c) => r.cps?.[c] != null), gone = seen.find((c) => r.cps[c] === 0);
+    const seen = CP_ORDER.filter((c) => r.cps?.[c] >= 0), gone = seen.find((c) => r.cps[c] === 0);
     return line(r.unreleased ? "" : gone ? "was-gone" : "was-open", r.date, r.releasedAt ? `out ${shortDate(new Date(r.releasedAt).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }))}` : "",
       r.unreleased ? "Not out on time" : LATER_CP.includes(gone) ? "Gone that day" : gone ? `Gone by ${CP_LABEL[gone]}` : LATER_CP.includes(seen.at(-1)) ? "Open that day" : `Open after ${CP_LABEL[seen.at(-1)]}`, releaseResult(r));
   });
@@ -1397,6 +1418,7 @@ function renderDetail() {
   const facts = [vo.score != null && vo.label !== vw.label ? fact(other === "wd" ? "Weeknights" : "Fri & Sat", sm(vo.label)) : "",
     ...(areas.length > 1 && areas.some(([, l]) => l !== areas[0][1]) ? areas.map(([a, l]) => fact(a, sm(l))) : []),
     r ? fact("New tables open", esc(glue(r.block ? blockWhen(r).replace(/^On t/, "T") : `${r.daysOut} days ahead, ${sure(r) ? "" : "around "}${rm === 0 ? "midnight" : hourOf(rm)}`))) : "",
+    (vw.score == null || vw.guess) && v.p && v.id ? '<li id="once" hidden><span>Last opening</span><span></span></li>' : "",
     PRICE(v.price) ? fact("Price", PRICE(v.price)) : "",
     (v.alsoOn || []).length ? fact("Also on", v.alsoOn.map((a) => `<a href="${esc(bookOn(a.url, p.night))}" target="_blank" rel="noopener">${esc(a.platform)}</a>`).join(", ")) : ""].join("");
   const pi = vw.score == null || vw.guess ? progressInfo(v) : null, nights = vw.days ? vw.days.map((d) => DOW[d]).join(" & ") : S.day === "fs" ? "Fri & Sat" : "Tue & Wed";
@@ -1422,7 +1444,8 @@ function renderDetail() {
   renderSpot(v);
   box.scrollTop = scroll;
   shownSlug = v.slug;
-  if (S.open.why) loadEvidence(v);
+  if (S.open.why || $("once")) loadEvidence(v);
+  showOnce(v);
   $("why").ontoggle = (e) => { S.open.why = e.target.open; if (S.open.why) loadEvidence(v); };
 }
 /** Where it is: the drawing around it. */
