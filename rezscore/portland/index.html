@@ -338,8 +338,8 @@
             <li><span class="sc" data-s="9"></span>a minute</li>
             <li><span class="sc" data-s="8"></span>5 minutes</li>
             <li><span class="sc" data-s="7"></span>30 minutes</li>
-            <li><span class="sc" data-s="6"></span>2 hours</li>
-            <li><span class="sc" data-s="6+"></span><span>the same day<i>exact minute not timed yet</i></span></li>
+            <li><span class="sc" data-s="6"></span>the day</li>
+            <li><span class="sc" data-s="6+"></span><span>the day<i>6 or higher: not timed to the minute yet</i></span></li>
           </ul>
         </section>
         <section class="half">
@@ -577,6 +577,9 @@ function looksHard(v, day = S.day) {
   return best;
 }
 
+/** Likely easy, from the Worker (`likely`): on no list, never seen selling out early. Not measured closely; it stands at the end of the list (Alvin, Dec 28: not among the hard ones). */
+const probablyEasy = (v, day = S.day) => v.likely === "easy" && view(v, day).score == null && !looksHard(v, day);
+
 // A release time is sure when the restaurant states it or a timed release confirmed it; otherwise it's marked.
 const sure = (r) => !!(r.known ?? r.exact);
 const approx = (r) => (sure(r) ? "" : " (approx.)");
@@ -687,6 +690,7 @@ function nextText(n) {
   if (n == null) return "";
   if (n === "queued") return "Next look: waiting in the queue.";
   if (n === "daily") return "Looked at daily.";
+  if (n === "weekly") return "Looked at once a week.";
   if (n === "every release") return "Timed at every release.";
   if (typeof n === "number") return `Next look: ${new Date(n).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Los_Angeles" })}.`;
   return "";
@@ -766,8 +770,8 @@ function cityDots(big = 1) {
   return sorted(DATA.venues).filter((x) => x.v.lat != null).reverse().map((x) => { const s = x.vw.score; return [...spot(x.v), (s >= HARD ? 8 : s != null ? 3.6 : x.hard ? 4.6 : 2) * big, s != null ? "s" : x.hard ? "h" : "p", s]; });
 }
 // ---------------------------------------------------------------- what to do about it, in words
-const GONE = { "10": "within 15 seconds", "9": "within a minute", "8": "within 5 minutes", "7": "within 30 minutes", "6": "within 2 hours", "6+": "the same day" };
-const SPEED = { "10": "Gone within 15 sec", "9": "Gone within 1 min", "8": "Gone within 5 min", "7": "Gone within 30 min", "6": "Gone within 2 hours", "6+": "Gone the same day",
+const GONE = { "10": "within 15 seconds", "9": "within a minute", "8": "within 5 minutes", "7": "within 30 minutes", "6": "the same day", "6+": "the same day" };
+const SPEED = { "10": "Gone within 15 sec", "9": "Gone within 1 min", "8": "Gone within 5 min", "7": "Gone within 30 min", "6": "Gone the same day", "6+": "Gone the same day",
   "5": "Gone 4+ weeks ahead", "4": "Gone 2–4 weeks ahead", "3": "Gone 1–2 weeks ahead" };
 const TABLES_GO = { 5: "Tables usually go 4+ weeks ahead.", 4: "Tables usually go 2–4 weeks ahead.", 3: "Tables usually go 1–2 weeks ahead.", 2: "Tables usually go 3–7 days ahead.", 1: "Usually still open a few days before." };
 /** A prediction never reads as something we've seen: "Likely gone within 15 sec". */
@@ -817,9 +821,9 @@ const knownDrop = (v) => (v.release && (sure(v.release) || v.release.block) ? ne
 
 /** The open restaurant: how to get a table, or how that chosen night looks. {label, head, line, remind: opening, night: for the booking link} */
 function plan(v, vw, hard) {
-  const on = v.platform || "Resy", r = v.release, d = dropFor(v), s = vw.score;
+  const on = v.platform || "Resy", r = v.release, d = dropFor(v), s = vw.score, easy = probablyEasy(v);
   const soFar = hard ? (hard.k === 3.5 ? "No score yet: we haven't seen a table at 6:00–7:30. It may be that hard, or not seat then." : `No score yet, but tables were ${hard.text.toLowerCase().replace(", so far", "")} when we looked.`) : "";
-  const goes = vw.guess ? `We predict tables for two ${s >= 6 ? `are gone ${GONE[vw.label]}` : `go ${{ 5: "4+ weeks", 4: "2–4 weeks", 3: "1–2 weeks", 2: "3–7 days", 1: "a few days" }[s]} ahead`}, from what's written about it. Our own checks will confirm or correct that.` : s >= 6 ? `Tables for two are usually gone ${GONE[vw.label]}.` : s != null ? TABLES_GO[s] : soFar || "No score yet.";
+  const goes = vw.guess ? `We predict tables for two ${s >= 6 ? `are gone ${GONE[vw.label]}` : `go ${{ 5: "4+ weeks", 4: "2–4 weeks", 3: "1–2 weeks", 2: "3–7 days", 1: "a few days" }[s]} ahead`}, from what's written about it. Our own checks will confirm or correct that.` : s >= 6 ? `Tables for two are usually gone ${GONE[vw.label]}.` : s != null ? TABLES_GO[s] : easy ? "It's on none of the lists we read, and we haven't seen it sell out early, so we don't measure it closely." : soFar || "No score yet.";
   // "Jan 1 at 12 AM" is easily read as the evening of Jan 1.
   const night = d && d.rm === 0 && !tonight(d) && d.day > ptToday() ? ` That's the night of ${longDate(addDays(d.day, -1))}.` : "";
   const guess = r && !sure(r) ? " That time isn't confirmed yet." : "";
@@ -831,13 +835,14 @@ function plan(v, vw, hard) {
     if (st === "gone") return { ...base, head: "Likely gone", line: `Look for a cancellation on ${on}. ${goes}` };
     if (st === "open") return { ...base, head: "Likely open", line: `${goes}${r ? "" : " It may not take bookings that far ahead yet."}` };
     if (st === "maybe") return { ...base, head: s === 5 ? "Might be gone, look today" : "Going fast, book today", line: goes };
-    return { ...base, head: "Can't say yet", line: goes };
+    return { ...base, head: easy ? "Probably easy" : "Can't say yet", line: goes };
   }
   const label = "How to get a table", from = vw.guess && d ? null : bookFor(v, vw);
   if (from) return { label, head: `Book for ${prettyDate(from)} or later`, line: `${goes} Earlier nights are likely gone.`, night: from };
   if (s === 1) return { label, head: "Easy to book", line: goes };
   if (d && (s >= 2 || hard || r.block)) return { label, head: be(), line: `${r.block ? "New dates open then." : `Tables for ${prettyDate(d.date)} open then, and one more night every day.`}${night}${guess} ${goes}`, remind: d };
   if (s >= 6) return { label, head: vw.guess ? likely(`Gone ${GONE[vw.label]}`) : `Gone ${GONE[vw.label]}`, line: vw.guess ? `${goes} We don't know yet when new tables open.` : "Tables go the day they open. We don't know yet when that is." };
+  if (easy) return { label, head: "Probably easy to book", line: goes };
   if (hard) return { label, head: "Likely hard", line: `${goes} We don't know yet when new tables open.` };
   return { label, head: s != null ? "Book ahead" : "No score yet", line: s != null ? goes : `Not enough checks yet.${d ? ` New tables open ${whenLong(v, d)}.${guess}` : ""}` };
 }
@@ -871,6 +876,7 @@ function todo(x) {
     if (st === "notyet") { const o = dropFor(v); return o ? ["alarm", `Opens ${LOW(whenShort(v, o))}`] : ["wait", "Not open yet"]; }
     if (st === "maybe") return ["now", s === 5 ? "Might be gone, look today" : "Book today"];
     if (st === "open") { const by = addDays(S.date, -LEAD[s][1]); return s === 1 ? ["easy", "Likely open"] : ["now", by <= ptToday() ? "Book today" : `Book by ${shortDate(by)}`]; }
+    if (probablyEasy(v)) return ["easy", "Probably easy"];
     return ["wait", hard ? "Likely hard, can't say yet" : s != null ? SPEED[vw.label] || "Can't say yet" : "Not scored yet"];
   }
   const opens = () => (r.block ? `Opens ${LOW(whenShort(v, d))}` : `Daily at ${atHourOnly(d.rm)}, ${r.daysOut} days ahead`);
@@ -878,6 +884,7 @@ function todo(x) {
   if (s >= 6) return ["wait", vw.guess ? likely(SPEED[vw.label]) : SPEED[vw.label]];
   if (s >= 2) { const from = bookFor(v, vw); return from ? ["now", s === 2 ? "Book a week ahead" : `Book today for ${shortDate(from)} or later`] : d ? ["alarm", opens()] : ["wait", "Book the day it opens"]; }
   if (s === 1) return ["easy", "Easy, a few days ahead"];
+  if (probablyEasy(v)) return ["easy", "Probably easy, not measured"];
   return hard ? ["wait", `Likely hard: ${SO_FAR[hard.k].replace(/^./, (c) => c.toLowerCase())}`] : ["wait", "Not scored yet"];
 }
 const atHourOnly = (rm) => (rm === 0 ? "midnight" : hourOf(rm));
@@ -887,13 +894,13 @@ const LEVEL = { "": () => true, 6: (s) => s >= 6, 3: (s) => s >= 3 && s < 6, 1: 
 const atLevel = (s, l = S.level) => (l[0] === "s" ? s === Number(l.slice(1)) : (LEVEL[l] || LEVEL[""])(s));
 const placesOf = (v) => (v.place || "").split(" / ").filter(Boolean);
 const narrowed = () => !!(S.near || S.food || S.level || S.hide || S.date);
-/** Everything that fits, except what `but` names (each part of the panel counts with the others on). Hardest first; likely hard ones without a score after the 3s. */
+/** Everything that fits, except what `but` names (each part of the panel counts with the others on). Hardest first; likely hard ones without a score after the 3s, probably easy ones last. */
 function fitting(but = "") {
   const q = plain(S.q), out = sorted(DATA.venues.filter((v) => matches(v) && (but === "near" || !S.near || placesOf(v).includes(S.near)) && (but === "food" || !S.food || v.kind === S.food)))
     .filter((x) => (but === "level" || atLevel(x.vw.score)) && (!S.hide || !S.date || dateStatus(x.v, S.date).kind !== "gone"));
   if (q) return out.map((x) => ({ ...x, fit: fits(x.v.full, q) })).sort((a, b) => b.fit - a.fit);
   if (but) return out;
-  return [...out.filter((x) => x.vw.score >= HARD), ...byEvidence(out.filter((x) => x.hard)), ...out.filter((x) => !x.hard && !(x.vw.score >= HARD))];
+  return [...out.filter((x) => x.vw.score >= HARD), ...byEvidence(out.filter((x) => x.hard)), ...out.filter((x) => !x.hard && !(x.vw.score >= HARD) && !probablyEasy(x.v)), ...out.filter((x) => probablyEasy(x.v))];
 }
 
 /** Every list has this one row: score, name, where, what, and what to do. */
@@ -1027,8 +1034,9 @@ function renderList() {
   if (S.tab === "plan") fill($("pool"), poolHtml());
   fill($("results"), S.tab === "map" ? "" : S.tab === "plan" ? planHtml() : finderHtml());
   const say = S.tab === "hard" ? $("n").textContent : ""; if ($("say").textContent !== say) $("say").textContent = say; // read out when it changes
-  const total = DATA.venues.length, all = DATA.venues.map((v) => view(v, "fs")), done = all.filter((x) => x.score != null && !x.guess).length, said = all.filter((x) => x.guess).length;
+  const picked = DATA.venues.filter((v) => !probablyEasy(v, "fs")), total = picked.length, quiet = DATA.venues.length - total, all = picked.map((v) => view(v, "fs")), done = all.filter((x) => x.score != null && !x.guess).length, said = all.filter((x) => x.guess).length;
   $("cover").textContent = S.q || S.tab !== "hard" ? "" : [done && done < total * 0.9 ? `${done} of ${total} restaurants scored so far.${said ? ` ${said} more are predictions until we've measured them.` : ""}` : said && !done ? `The scores here are predictions from articles and restaurant guides, until we've measured them.` : !done && total ? "Scores are on the way." : "",
+    quiet ? `${quiet}${total ? " more" : ""} ${quiet === 1 ? "is" : "are"} probably easy, so we don't measure ${quiet === 1 ? "it" : "them"} closely.` : "",
     DATA.starts === "later" ? "Our own checks haven't started here yet." : DATA.starts ? `Our own checks start on ${shortDate(DATA.starts)}.` : (DATA.platforms || []).includes("OpenTable") ? "" : `Covers Resy and SevenRooms${(DATA.partial || []).length ? `, plus the hardest ones on ${DATA.partial.join(" and ")}` : ""}. More to come.`].filter(Boolean).join(" ");
 }
 
@@ -1274,8 +1282,8 @@ function addPins() {
 
 // ---------------------------------------------------------------- recent checks (why this score)
 const API_BASE = location.hostname.endsWith("workers.dev") ? "" : "https://rezscore.rezscore.workers.dev";
-const CP_ORDER = ["15s", "1m", "5m", "30m", "2h", "1d", "3d", "7d"];
-const CP_LABEL = { "15s": "15 seconds", "1m": "1 minute", "5m": "5 minutes", "30m": "30 minutes", "2h": "2 hours", "1d": "1 day", "3d": "3 days", "7d": "7 days" };
+const CP_ORDER = ["15s", "1m", "5m", "30m", "2h", "4h", "8h", "day", "1d", "3d", "7d"], LATER_CP = ["4h", "8h", "day"]; // (these three: later on opening day)
+const CP_LABEL = { "15s": "15 seconds", "1m": "1 minute", "5m": "5 minutes", "30m": "30 minutes", "2h": "2 hours", "4h": "that day", "8h": "that day", day: "that day", "1d": "1 day", "3d": "3 days", "7d": "7 days" };
 
 function loadEvidence(v) {
   if (evidence.has(v.slug) || !v.p || !v.id) return;
@@ -1293,7 +1301,9 @@ function releaseResult(r) {
   if (!seen.length) return null;
   const gone = seen.find((c) => r.cps[c] === 0);
   if (gone === seen[0]) return `no table for two at 6–7:30 left at ${CP_LABEL[gone]}`;
+  if (LATER_CP.includes(gone)) return "gone later the same day";
   if (gone) return `gone within ${CP_LABEL[gone]}`;
+  if (LATER_CP.includes(seen.at(-1))) return "still open later that day";
   return `still open after ${CP_LABEL[seen.at(-1)]}`;
 }
 function lookResult(l) {
@@ -1319,7 +1329,7 @@ function evidenceHtml(v) {
   const rel = d.releases.filter((r) => !r.holiday && releaseResult(r)).sort((a, b) => (b.releasedAt || b.date).localeCompare(a.releasedAt || a.date)).map((r) => {
     const seen = CP_ORDER.filter((c) => r.cps?.[c] != null), gone = seen.find((c) => r.cps[c] === 0);
     return line(r.unreleased ? "" : gone ? "was-gone" : "was-open", r.date, r.releasedAt ? `out ${shortDate(new Date(r.releasedAt).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }))}` : "",
-      r.unreleased ? "Not out on time" : gone ? `Gone by ${CP_LABEL[gone]}` : `Open after ${CP_LABEL[seen.at(-1)]}`, releaseResult(r));
+      r.unreleased ? "Not out on time" : LATER_CP.includes(gone) ? "Gone that day" : gone ? `Gone by ${CP_LABEL[gone]}` : LATER_CP.includes(seen.at(-1)) ? "Open that day" : `Open after ${CP_LABEL[seen.at(-1)]}`, releaseResult(r));
   });
   const looks = d.looks.filter((l) => !l.holiday && l.date && l.seenOn).sort((a, b) => b.seenOn.localeCompare(a.seenOn) || a.date.localeCompare(b.date)).map((l) => {
     const known = l.prime > 0 || !l.state || l.state === "sold-out";
